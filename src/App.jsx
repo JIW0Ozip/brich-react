@@ -1,8 +1,14 @@
-import "./App.css";
-import AppRouter from "./routers/AppRouter";
+
+// import "./App.css";
+import UserList from "./components/admin/user/UserList";
 
 function App() {
-  return <AppRouter />;
-}
+  return (
+    <>
+//       <UserList></UserList>
+    <AppRouter />
+    </>
+  );
+
 
 export default App;
