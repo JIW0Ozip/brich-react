@@ -1,3 +1,13 @@
+export const fetchGetMyCampaigns = async (id) => {
+  const response = await fetch(
+    `http://localhost:8080/api/v1/campaign/list/${id}`
+  );
+
+  const campaignJson = response.json();
+  console.log(campaignJson);
+  const campaignList = campaignJson.body;
+  return campaignList;
+};
 export const fetchGetCampaignMain = async () => {
   const fetchResult = await fetch(
     `http://192.168.211.11:8080/api/v1/boards?pageNo=${pageNo}&listSize=20`,
