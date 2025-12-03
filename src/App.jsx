@@ -1,4 +1,4 @@
-// import "./App.css";
+import "./App.css";
 import UserList from "./components/admin/user/UserList";
 
 function App() {
