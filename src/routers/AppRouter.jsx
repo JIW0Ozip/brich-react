@@ -1,6 +1,6 @@
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import MainLayout from "../layout/MainLayout.jsx";
-import CampaignMain from "../campaign/CampaignMain.jsx";
+import CampaignMain from "../components/campaign/CampaignMain.jsx";
 
 const routes = createBrowserRouter([
   {

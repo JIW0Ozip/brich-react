@@ -209,7 +209,7 @@ export function LeftNavigation({ children }) {
           </ul>
         </nav>
       </div>
-      <div className="main">{children}</div>
+      <>{children}</>
     </div>
   );
 }
