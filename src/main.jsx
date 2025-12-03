@@ -1,14 +1,10 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
-import MyCamapignApp from "./components/campaign/MyCampaignApp.jsx";
-import ApplicantApp from "./components/campaign/ApplicantApp.jsx";
-import AdoptApp from "./components/campaign/AdoptApp.jsx";
+import App from "./App.jsx";
 
-createRoot(document.getElementById("root")).render(
+createRoot(document.getElementById("wrapper")).render(
   <StrictMode>
-    {/* <MyCamapignApp /> */}
-    {/* <ApplicantApp /> */}
-    <AdoptApp />
+    <App />
   </StrictMode>
 );

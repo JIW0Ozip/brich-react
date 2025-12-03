@@ -253,6 +253,14 @@ body {
     width: 100px;
   }
 }
+/* .root {
+  padding: 0;
+  margin: 0;
+} */
+.body {
+  color: #333;
+  margin: 0;
+}
 
 .campaign-list-content {
   display: grid;
