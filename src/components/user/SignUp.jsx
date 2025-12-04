@@ -1,6 +1,6 @@
 import { useParams } from "react-router-dom";
 import "../../styles/user/regist.css";
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import { fetchCheckId, fetchCreateUser } from "../../http/user/userFetch";
 import {
   fetchCreateEmailCode,
@@ -45,15 +45,53 @@ export default function SignUp() {
 
   const [verify, setVerify] = useState(undefined);
 
+  // 타이머 관련 상태 추가
+  const [timer, setTimer] = useState(0);
+  const [isTimerActive, setIsTimerActive] = useState(false);
+  const [timerMessage, setTimerMessage] = useState("");
+
   // ID 중복 체크 메시지 상태
   const [idCheckMessage, setIdCheckMessage] = useState("");
-  const [idCheckType, setIdCheckType] = useState(""); // "success" 또는 "error"
+  const [idCheckType, setIdCheckType] = useState("");
+
+  // 파일 목록 상태 추가
+  const [fileList, setFileList] = useState([]);
+
+  // 타이머 useEffect
+  useEffect(() => {
+    let interval = null;
+
+    if (isTimerActive && timer > 0) {
+      interval = setInterval(() => {
+        setTimer((prevTimer) => {
+          if (prevTimer <= 1) {
+            setIsTimerActive(false);
+            setTimerMessage("시간 만료");
+            return 0;
+          }
+          return prevTimer - 1;
+        });
+      }, 1000);
+    }
+
+    return () => {
+      if (interval) clearInterval(interval);
+    };
+  }, [isTimerActive, timer]);
+
+  // 타이머 포맷 함수
+  const formatTimer = (seconds) => {
+    const minutes = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${minutes < 10 ? "0" + minutes : minutes}:${
+      secs < 10 ? "0" + secs : secs
+    }`;
+  };
 
   //아이디 중복 검사
   const onClickDuplicateIdCheck = async () => {
     const id = createRef.current.logId?.value;
 
-    // ID 입력 여부 확인
     if (!id?.trim()) {
       setIdCheckMessage("아이디를 입력해주세요.");
       setIdCheckType("error");
@@ -86,9 +124,28 @@ export default function SignUp() {
   const onClickSendEmailCode = async () => {
     const email = createRef.current.eml?.value;
 
+    if (!email || email.trim() === "") {
+      setTimerMessage("이메일을 입력해주세요.");
+      return;
+    }
+
+    const emailRegex =
+      /^[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/;
+
+    if (!emailRegex.test(email)) {
+      setTimerMessage("적절하지 않은 이메일입니다.");
+      return;
+    }
+
+    // 이메일 형식이 맞으면 바로 타이머 시작
+    setTimer(180);
+    setIsTimerActive(true);
+    setTimerMessage("");
+
     try {
-      const res = await fetchCreateEmailCode(email);
-      console.log(res);
+      fetchCreateEmailCode(email).then((res) => {
+        console.log(res);
+      });
     } catch (err) {
       console.error("이메일 생성오류", err);
     }
@@ -102,11 +159,56 @@ export default function SignUp() {
     try {
       const res = await fetchVerifytEmailCode(email, code);
       console.log(res.success);
-      setVerify(res.success);
-      console.log("verify: ", verify);
+
+      if (res.success) {
+        setVerify(true);
+        setIsTimerActive(false);
+        setTimerMessage("");
+      } else {
+        setVerify(false);
+        setTimerMessage(res.message || "인증번호가 일치하지 않습니다.");
+      }
     } catch (err) {
       console.error("이메일 인증 오류", err);
+      setVerify(false);
+      setTimerMessage("인증에 실패했습니다.");
     }
+  };
+
+  // 파일 변경 핸들러
+  const handleFileChange = () => {
+    const files = createRef.current.file?.files;
+    if (files && files.length > 0) {
+      const newFileList = Array.from(files).map((file, index) => ({
+        id: Date.now() + index,
+        file: file,
+        name: file.name,
+      }));
+      setFileList(newFileList);
+      setTouched((prev) => ({ ...prev, file: true }));
+
+      const error = validateField("file", files);
+      setErrors((prev) => ({ ...prev, file: error }));
+    }
+  };
+
+  // 파일 삭제 핸들러
+  const handleFileRemove = (fileId) => {
+    const newFileList = fileList.filter((item) => item.id !== fileId);
+    setFileList(newFileList);
+
+    const dataTransfer = new DataTransfer();
+    newFileList.forEach((item) => {
+      dataTransfer.items.add(item.file);
+    });
+
+    if (createRef.current.file) {
+      createRef.current.file.files = dataTransfer.files;
+    }
+
+    // 유효성 검사 업데이트
+    const error = validateField("file", dataTransfer.files);
+    setErrors((prev) => ({ ...prev, file: error }));
   };
 
   // 필드별 유효성 검사
@@ -172,22 +274,19 @@ export default function SignUp() {
     return error;
   };
 
-  // 입력 변경 처리 - 값이 한번이라도 입력되면 touched를 true로
+  // 입력 변경 처리
   const handleChange = (fieldName) => {
     let value;
     if (fieldName === "file") {
       value = createRef.current.file?.files;
-      // 파일이 선택되면 touched를 true로
       if (value && value.length > 0) {
         setTouched((prev) => ({ ...prev, [fieldName]: true }));
       }
     } else {
       value = createRef.current[fieldName]?.value;
-      // 값이 입력되면 touched를 true로 (빈칸이어도 한번이라도 입력하면 true)
       setTouched((prev) => ({ ...prev, [fieldName]: true }));
     }
 
-    // touched가 true인 경우에만 에러 표시
     if (touched[fieldName] || value) {
       const error = validateField(fieldName, value);
       setErrors((prev) => ({ ...prev, [fieldName]: error }));
@@ -197,7 +296,7 @@ export default function SignUp() {
   // ID 입력 시 중복 체크 메시지 초기화
   const handleIdChange = () => {
     handleChange("logId");
-    setIdCheckMessage(""); // ID 입력 시 메시지 초기화
+    setIdCheckMessage("");
     setIdCheckType("");
   };
 
@@ -205,7 +304,6 @@ export default function SignUp() {
   const handlePasswordChange = () => {
     handleChange("pswrd");
 
-    // 비밀번호 확인이 이미 입력된 경우 재검증
     if (touched.pswrdConfirm || createRef.current.pswrdConfirm?.value) {
       const confirmError = validateField(
         "pswrdConfirm",
@@ -215,7 +313,7 @@ export default function SignUp() {
     }
   };
 
-  // 전체 폼 유효성 검사 (회원가입 버튼 클릭 시)
+  // 전체 폼 유효성 검사
   const validateForm = () => {
     const newErrors = {
       logId: validateField("logId", createRef.current.logId?.value),
@@ -261,7 +359,6 @@ export default function SignUp() {
       if (role === "advertiser") {
         formData.append("cmpny", createRef.current.cmpny?.value);
 
-        // 모든 파일을 FormData에 추가
         if (createRef.current.file?.files?.length > 0) {
           Array.from(createRef.current.file.files).forEach((file) => {
             formData.append("file", file);
@@ -363,9 +460,44 @@ export default function SignUp() {
                 name="file"
                 multiple
                 ref={(element) => (createRef.current.file = element)}
-                onChange={() => handleChange("file")}
+                onChange={handleFileChange}
               />
-              <div id="fileList"></div>
+              <div id="fileList">
+                {fileList.map((fileItem) => (
+                  <div
+                    key={fileItem.id}
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "8px",
+                      marginTop: "5px",
+                    }}
+                  >
+                    <span
+                      style={{
+                        fontSize: "10px",
+                        color: "black",
+                      }}
+                    >
+                      {fileItem.name}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleFileRemove(fileItem.id)}
+                      style={{
+                        border: "none",
+                        background: "none",
+                        cursor: "pointer",
+                        fontSize: "12px",
+                        color: "#999",
+                        padding: "0",
+                      }}
+                    >
+                      ✕
+                    </button>
+                  </div>
+                ))}
+              </div>
               {touched.file && errors.file && (
                 <span className="error-message">{errors.file}</span>
               )}
@@ -396,34 +528,42 @@ export default function SignUp() {
               </div>
             </div>
 
-            <div className="right-flex">
-              <div className="input-flex short">
-                <label htmlFor="email-confirm" className="email-confirm">
-                  인증번호 입력
-                </label>
-                <input
-                  type="text"
-                  id="email-confirm"
-                  name="emailConfirm"
-                  placeholder="인증번호를 입력하세요"
-                  ref={(element) => (createRef.current.emailConfirm = element)}
-                />
-              </div>
-              {!verify ? (
-                <div
-                  className="regist-side-btn email-verify"
-                  onClick={() => onClickVerifyEmailCode()}
-                >
-                  <div>인증 확인</div>
+            {!verify ? (
+              <>
+                <div className="right-flex">
+                  <div className="input-flex short">
+                    <label htmlFor="email-confirm" className="email-confirm">
+                      인증번호 입력
+                    </label>
+                    <input
+                      type="text"
+                      id="email-confirm"
+                      name="emailConfirm"
+                      placeholder="인증번호를 입력하세요"
+                      ref={(element) =>
+                        (createRef.current.emailConfirm = element)
+                      }
+                    />
+                  </div>
+                  <div
+                    className="regist-side-btn email-verify"
+                    onClick={() => onClickVerifyEmailCode()}
+                  >
+                    <div>인증 확인</div>
+                  </div>
                 </div>
-              ) : (
-                <span className={"success-message"}>
-                  인증이 완료되었습니다!
-                </span>
-              )}
-            </div>
-            <span className="email-check-timer"></span>
-            <span className="email-confirm-message"></span>
+                {isTimerActive && timer > 0 && (
+                  <span className="email-check-timer">
+                    {formatTimer(timer)}
+                  </span>
+                )}
+                {timerMessage && (
+                  <span className="email-confirm-message">{timerMessage}</span>
+                )}
+              </>
+            ) : (
+              <span className="success-message">인증이 완료되었습니다!</span>
+            )}
 
             <div className="input-flex">
               <label htmlFor="password" className="require">
@@ -544,28 +684,42 @@ export default function SignUp() {
               </div>
             </div>
 
-            <div className="right-flex">
-              <div className="input-flex short">
-                <label htmlFor="email-confirm" className="require">
-                  인증번호 입력
-                </label>
-                <input
-                  type="text"
-                  id="email-confirm"
-                  name="emailConfirm"
-                  placeholder="인증번호를 입력하세요"
-                  ref={(element) => (createRef.current.emailConfirm = element)}
-                />
-              </div>
-              <div
-                className="regist-side-btn email-verify blogger"
-                onClick={() => onClickVerifyEmailCode()}
-              >
-                <div>인증 확인</div>
-              </div>
-            </div>
-            <span className="email-check-timer"></span>
-            <span className="email-confirm-message"></span>
+            {!verify ? (
+              <>
+                <div className="right-flex">
+                  <div className="input-flex short">
+                    <label htmlFor="email-confirm" className="require">
+                      인증번호 입력
+                    </label>
+                    <input
+                      type="text"
+                      id="email-confirm"
+                      name="emailConfirm"
+                      placeholder="인증번호를 입력하세요"
+                      ref={(element) =>
+                        (createRef.current.emailConfirm = element)
+                      }
+                    />
+                  </div>
+                  <div
+                    className="regist-side-btn email-verify blogger"
+                    onClick={() => onClickVerifyEmailCode()}
+                  >
+                    <div>인증 확인</div>
+                  </div>
+                </div>
+                {isTimerActive && timer > 0 && (
+                  <span className="email-check-timer">
+                    {formatTimer(timer)}
+                  </span>
+                )}
+                {timerMessage && (
+                  <span className="email-confirm-message">{timerMessage}</span>
+                )}
+              </>
+            ) : (
+              <span className="success-message">인증이 완료되었습니다!</span>
+            )}
 
             <div className="input-flex">
               <label htmlFor="password" className="require">
