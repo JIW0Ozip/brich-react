@@ -1,9 +1,10 @@
 import "./App.css";
-import AppRouter from "./routers/AppRouter";
+import AppRouter from "./routers/AppRouter.jsx";
 
 function App() {
   return (
     <>
+
       <AppRouter />
     </>
   );

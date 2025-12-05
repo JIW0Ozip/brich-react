@@ -1,3 +1,4 @@
+import { ViewPost } from "../../ui/Modal.jsx";
 import AdoptList from "./AdoptList.jsx";
 
 export default function AdoptApp() {
@@ -17,6 +18,7 @@ export default function AdoptApp() {
             chtRmId="test"
           />
         </AdoptList>
+        <ViewPost title="test" cnfmDt="2025-12-04" cmpnCdNm="test" />
       </div>
     </div>
   );
