@@ -1,4 +1,4 @@
-export default function Pagenator({
+export default function Paginator({
   havePrevPageGroup,
   prevGroupStartPageNo,
   groupStartPageNo,

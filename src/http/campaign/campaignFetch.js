@@ -1,16 +1,36 @@
+import { API_PORT } from "../../common/commonVariables.js";
+
 // ========================================================================= 석진
 export const fetchGetMyCampaigns = async ({
   usrId,
   pageNo = 0,
   searchKeyword = "",
+  filter = "",
 }) => {
   const fetchResult = await fetch(
-    `http://localhost:8080/api/v1/campaign/list/${usrId}?pageNo=${pageNo}&searchKeyword=${searchKeyword}`
+    API_PORT +
+      `/api/v1/campaign/list/${usrId}?pageNo=${pageNo}&searchKeyword=${searchKeyword}&sortBy=${filter}`
   );
 
-  const campaignJson = await fetchResult.json();
-  // console.log(campaignJson);
-  return campaignJson;
+  const json = await fetchResult.json();
+  // console.log(json);
+  return json;
+};
+
+export const fetchGetApplicants = async ({
+  cmpnId,
+  sortCol = "",
+  order = "",
+  pageNo = 0,
+}) => {
+  const fetchResult = await fetch(
+    API_PORT +
+      `/api/v1/campaign/applicant/${cmpnId}?pageNo=${pageNo}&sortCol=${sortCol}&order=${order}`
+  );
+
+  const json = await fetchResult.json();
+  console.log(json);
+  return json;
 };
 // ========================================================================= 태현
 export const fetchGetCampaignMain = async () => {

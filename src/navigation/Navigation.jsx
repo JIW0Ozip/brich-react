@@ -135,10 +135,10 @@ export function LeftNavigation({ children }) {
                   <a href="/campaignmain">캠페인</a>
                 </li>
                 <li className="menu-my-campaign-list">
-                  <a href="/adv/campaign/list">MY 캠페인</a>
+                  <a href="/campaign/list">MY 캠페인</a>
                 </li>
                 <li className="menu-my-campaign-write">
-                  <a href="/adv/campaign/write">캠페인 만들기</a>
+                  <a href="/campaign/write">캠페인 만들기</a>
                 </li>
                 <li className="menu-message-selected">
                   <a href="/adv/chat/campaigns">메세지</a>
