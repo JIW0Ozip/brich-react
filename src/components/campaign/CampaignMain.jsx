@@ -33,7 +33,7 @@ export default function CampaignMain() {
       if (!hasMore) return;
       setIsLoading(true);
       try {
-        const result = await fetchGetCampaignMain({
+        const fetchResult = await fetchGetCampaignMain({
           category,
           sortBy,
           searchKeyword,
@@ -41,9 +41,11 @@ export default function CampaignMain() {
           listSize: 16,
         });
 
-        const newList = result.responseCampaignList ?? [];
+        const newList = fetchResult.responseCampaignList ?? [];
 
         if (pageNo === 0) {
+          // 최초1회 카테고리, 리스트 넣어주기
+          setCategoryList(fetchResult.categoryList);
           setCampaignList(newList);
         } else {
           setCampaignList((prev) => [...prev, ...newList]);
@@ -67,13 +69,13 @@ export default function CampaignMain() {
     if (!hasMore || isLoading) return;
 
     const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0];
-        if (entry.isIntersecting && !isLoading && hasMore) {
+      (elements) => {
+        const element = elements[0];
+        if (element.isIntersecting && !isLoading && hasMore) {
           setPageNo((prev) => prev + 1);
         }
       },
-      { threshold: 1 } // 거의 완전히 보일 때
+      { threshold: 0.5 }
     );
 
     if (loadMoreRef.current) {
@@ -82,20 +84,6 @@ export default function CampaignMain() {
 
     return () => observer.disconnect();
   }, [hasMore, isLoading]);
-
-  // 캠페인 list fetch
-  useEffect(() => {
-    (async () => {
-      const fetchResult = await fetchGetCampaignMain({
-        category,
-        sortBy,
-        searchKeyword,
-      });
-      setCategoryList(fetchResult.categoryList);
-      setCampaignList(fetchResult.responseCampaignList);
-      console.log("fetch 진행됨");
-    })();
-  }, [category, sortBy, searchKeyword]);
 
   // 검색 Keyword 변경
   const onChangeSearchKeyword = (event) => {
