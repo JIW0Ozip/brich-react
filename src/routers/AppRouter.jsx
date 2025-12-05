@@ -10,6 +10,10 @@ import CampaignWrite from "../components/campaign/CampaignWrite.jsx";
 import RoleType from "../components/user/RoleType.jsx";
 import SignUp from "../components/user/SignUp.jsx";
 import RegistApp from "../components/user/RegistApp.jsx";
+import Login from "../components/user/LoginApp.jsx";
+import LoginApp from "../components/user/LoginApp.jsx";
+import UserContextProvider from "../contexts/UserContextProvider.jsx";
+import DashboardApp from "../components/dashboard/DashboardApp.jsx";
 
 const routes = createBrowserRouter([
   {
@@ -83,6 +87,15 @@ const routes = createBrowserRouter([
         element: <></>,
         children: [],
       },
+      {
+        path: "dashboard",
+        element: (
+          <UserContextProvider>
+            <DashboardApp />
+          </UserContextProvider>
+        ),
+        children: [],
+      },
     ],
   },
   // MainLayout공유 안함
@@ -99,6 +112,14 @@ const routes = createBrowserRouter([
         element: <SignUp />,
       },
     ],
+  },
+  {
+    path: "/login",
+    element: (
+      <UserContextProvider>
+        <LoginApp />
+      </UserContextProvider>
+    ),
   },
 ]);
 
