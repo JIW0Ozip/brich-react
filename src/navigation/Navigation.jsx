@@ -160,7 +160,7 @@ export function LeftNavigation({ children }) {
               <span className="menu-admin-header">ADMIN MENU</span>
               <ul className="menu-content">
                 <li className="menu-admin-user-selected">
-                  <a href="/admin/user_list">회원 관리</a>
+                  <NavLink to="/admin/user-list">회원 관리</NavLink>
                 </li>
                 <li className="menu-admin-inqr-selected">
                   <a href="/admin/inqr_list">문의 관리</a>
