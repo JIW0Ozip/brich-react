@@ -5,6 +5,9 @@ import MyCampaignApp from "../components/campaign/MyCampaignApp.jsx";
 import ApplicantApp from "../components/campaign/ApplicantApp.jsx";
 import AdoptApp from "../components/campaign/AdoptApp.jsx";
 import CampaignWrite from "../components/campaign/CampaignWrite.jsx";
+import RoleType from "../components/user/RoleType.jsx";
+import SignUp from "../components/user/SignUp.jsx";
+import RegistApp from "../components/user/RegistApp.jsx";
 
 const routes = createBrowserRouter([
   {
@@ -33,6 +36,53 @@ const routes = createBrowserRouter([
             element: <CampaignWrite />,
           },
         ],
+      },
+        path: "chat",
+        element: <></>,
+        children: [
+          {
+            path: "",
+            element: <></>,
+          },
+          {
+            path: "campaigns",
+            element: <></>,
+          },
+          {
+            path: ":chtRmId",
+            element: <></>,
+          },
+        ],
+      },
+      {
+        path: "inquire",
+        element: <></>,
+        children: [],
+      },
+      {
+        path: "report",
+        element: <></>,
+        children: [],
+      },
+      {
+        path: "mypage",
+        element: <></>,
+        children: [],
+      },
+    ],
+  },
+  // MainLayout공유 안함
+  {
+    path: "/regist",
+    element: <RegistApp />,
+    children: [
+      {
+        path: "",
+        element: <RoleType />,
+      },
+      {
+        path: ":role",
+        element: <SignUp />,
       },
     ],
   },
