@@ -1,6 +1,8 @@
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import MainLayout from "../layout/MainLayout.jsx";
 import CampaignMain from "../components/campaign/CampaignMain.jsx";
+import UserList from "../components/admin/user/UserList.jsx";
+import UserDetail from "../components/admin/user/UserDetail.jsx";
 import MyCampaignApp from "../components/campaign/MyCampaignApp.jsx";
 import ApplicantApp from "../components/campaign/ApplicantApp.jsx";
 import AdoptApp from "../components/campaign/AdoptApp.jsx";
@@ -20,6 +22,15 @@ const routes = createBrowserRouter([
         children: [],
       },
       {
+        path: "admin/user-list",
+        element: <UserList />,
+        children: [],
+      },
+      {
+        path: "admin/user-detail/:{usrId}",
+        element: <UserDetail />,
+        children: [],
+      },
         path: "campaign",
         children: [
           { path: "list", element: <MyCampaignApp /> },

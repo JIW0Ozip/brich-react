@@ -148,6 +148,7 @@ a {
     minmax(150px, 2.5fr) /* 아이디 */
     minmax(90px, 1.2fr) /* 이름 */
     minmax(100px, 1.2fr) /* 가입 승인 */
+    minmax(100px, 1.2fr) /* 상호명 */
     minmax(120px, 1.5fr) /* 진행 중 */
     minmax(120px, 1.5fr) /* 총 진행 */
     minmax(160px, 2.5fr) /* 최근 로그인 */
