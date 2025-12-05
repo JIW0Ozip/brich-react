@@ -1,3 +1,4 @@
+// ========================================================================= 석진
 export const fetchGetMyCampaigns = async ({
   usrId,
   pageNo = 0,
@@ -11,7 +12,7 @@ export const fetchGetMyCampaigns = async ({
   // console.log(campaignJson);
   return campaignJson;
 };
-
+// ========================================================================= 태현
 export const fetchGetCampaignMain = async () => {
   const fetchResult = await fetch(
     `http://192.168.211.11:8080/api/v1/boards?pageNo=${pageNo}&listSize=20`,

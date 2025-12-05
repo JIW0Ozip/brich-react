@@ -64,10 +64,10 @@ function CampaignList({ campaign, setCampaignList }) {
   }, []);
 
   const onClickMovePageHandler = async (pageNo) => {
-    const fetchResult = await fetchGetMyCampaigns(
-      "USR-20240413-000007",
-      pageNo
-    );
+    const fetchResult = await fetchGetMyCampaigns({
+      usrId: "USR-20240413-000007",
+      pageNo,
+    });
     setCampaignList(fetchResult);
   };
 

@@ -31,6 +31,8 @@ const routes = createBrowserRouter([
         element: <UserDetail />,
         children: [],
       },
+
+      {
         path: "campaign",
         children: [
           { path: "list", element: <MyCampaignApp /> },
@@ -48,6 +50,7 @@ const routes = createBrowserRouter([
           },
         ],
       },
+      {
         path: "chat",
         element: <></>,
         children: [
