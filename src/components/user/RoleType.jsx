@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 export default function RoleType() {
   const navigate = useNavigate();
   const onClickRoleType = (roleType) => {
-    navigate(roleType);
+    navigate("term", { state: { roleType: roleType } });
   };
 
   return (

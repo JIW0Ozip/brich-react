@@ -10,6 +10,10 @@ import CampaignWrite from "../components/campaign/CampaignWrite.jsx";
 import RoleType from "../components/user/RoleType.jsx";
 import SignUp from "../components/user/SignUp.jsx";
 import RegistApp from "../components/user/RegistApp.jsx";
+import FindApp from "../components/user/FindApp.jsx";
+import Find from "../components/user/Find.jsx";
+import FindResult from "../components/user/FindResult.jsx";
+import Term from "../components/user/Term.jsx";
 
 const routes = createBrowserRouter([
   {
@@ -95,8 +99,26 @@ const routes = createBrowserRouter([
         element: <RoleType />,
       },
       {
+        path: "term",
+        element: <Term />,
+      },
+      {
         path: ":role",
         element: <SignUp />,
+      },
+    ],
+  },
+  {
+    path: "/find",
+    element: <FindApp />,
+    children: [
+      {
+        path: ":type",
+        element: <Find />,
+      },
+      {
+        path: "result",
+        element: <FindResult />,
       },
     ],
   },

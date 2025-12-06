@@ -40,3 +40,17 @@ export const fetchCheckId = async (id) => {
 
   return json.body;
 };
+
+//카테고리 지역 리스트
+export const fetchGetCategoriesAndAreas = async () => {
+  const fetchResult = await fetch(
+    `${API_PORT}/api/v1/user/categories-and-cities`
+  );
+  if (!fetchResult.ok) {
+    throw new Error("서버와 통신에 실패했습니다.");
+  }
+
+  const json = await fetchResult.json();
+
+  return json.body;
+};
