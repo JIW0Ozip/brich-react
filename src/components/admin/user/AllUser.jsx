@@ -23,7 +23,6 @@ export default function AllUser() {
       try {
         const fetchResult = await fetchGetAllUserList();
         setUserList(fetchResult);
-        console.log("list fetch: " + fetchResult);
       } catch (err) {
         setError(err.message);
       } finally {

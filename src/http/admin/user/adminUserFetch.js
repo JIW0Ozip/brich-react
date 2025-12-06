@@ -1,8 +1,10 @@
+import { API_PORT } from "../../../common/commonVariables";
+
 /**
  * 회원 리스트 - 전체
  */
 export const fetchGetAllUserList = async () => {
-  const fetchResult = await fetch("http://localhost:8080/api/admin/users", {
+  const fetchResult = await fetch(`${API_PORT}/api/admin/users`, {
     // headers: {
     //   Authorization: localStorage.getItem("__token__"),
     // },
@@ -18,8 +20,6 @@ export const fetchGetAllUserList = async () => {
     throw new Error(JSON.stringify(json.error));
   }
 
-  console.log("fetch - json.body: ", json.body);
-
   return json.body;
 };
 
@@ -27,7 +27,7 @@ export const fetchGetAllUserList = async () => {
  * 회원 리스트 - 블로거
  */
 export const fetchGetBloggerList = async () => {
-  const fetchResult = await fetch("http://localhost:8080/api/admin/bloggers", {
+  const fetchResult = await fetch(`${API_PORT}/api/admin/bloggers`, {
     // headers: {
     //   Authorization: localStorage.getItem("__token__"),
     // },
@@ -50,14 +50,11 @@ export const fetchGetBloggerList = async () => {
  * 회원 리스트 - 광고주
  */
 export const fetchGetAdvertiserList = async () => {
-  const fetchResult = await fetch(
-    "http://localhost:8080/api/admin/advertisers",
-    {
-      // headers: {
-      //   Authorization: localStorage.getItem("__token__"),
-      // },
-    }
-  );
+  const fetchResult = await fetch(`${API_PORT}/api/admin/advertisers`, {
+    // headers: {
+    //   Authorization: localStorage.getItem("__token__"),
+    // },
+  });
 
   if (!fetchResult.ok) {
     throw new Error("서버 연결 실패");
@@ -77,7 +74,7 @@ export const fetchGetAdvertiserList = async () => {
  */
 export const fetchGetUserDetail = async (usrId) => {
   const fetchResult = await fetch(
-    `http://localhost:8080/api/admin/user-detail/${usrId}`,
+    `${API_PORT}/api/admin/user-detail/${usrId}`,
     {
       // headers: {
       //   Authorization: localStorage.getItem("__token__"),
@@ -94,7 +91,7 @@ export const fetchGetUserDetail = async (usrId) => {
   if (json.error) {
     throw new Error(JSON.stringify(json.error));
   }
-
+  console.log(json.body);
   return json.body;
 };
 

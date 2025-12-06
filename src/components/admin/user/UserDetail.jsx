@@ -1,9 +1,18 @@
+import { useState, useEffect } from "react";
+import { useParams } from "react-router-dom";
+import { fetchGetUserDetail } from "../../../http/admin/user/adminUserFetch.js";
+import "@/styles/admin/admin_detail.css";
+
 import BloggerDetail from "./BloggerDetail.jsx";
 import AdvertiserDetail from "./AdvertiserDetail.jsx";
-import { useState, useEffect } from "react";
 
 export default function UserDetail() {
   console.log("UserDetail 렌더링 완료");
+
+  const { usrId } = useParams();
+
+  // 사용자 정보를 담을 state
+  const [userInfo, setUserInfo] = useState({});
 
   // 로딩 상태
   const [loading, setLoading] = useState(true);
@@ -13,7 +22,20 @@ export default function UserDetail() {
 
   // fetch
   useEffect(() => {
-    (async () => {})();
+    (async () => {
+      setLoading(true);
+      setError(undefined);
+
+      try {
+        const fetchResult = await fetchGetUserDetail(usrId);
+        setUserInfo(fetchResult);
+        console.log("UserDetail fetch: ", fetchResult);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    })();
   }, []);
 
   // 로딩 중일 경우
@@ -32,93 +54,98 @@ export default function UserDetail() {
 
   return (
     <>
-      <div class="wrapper">
-        <div class="admin-title">회원 상세</div>
-        <div class="container">
-          <div class="detail-info">
-            <div class="detail-row">
-              <div class="detail-key">아이디</div>
-              {/* <div class="detail-value">{userInfo.logId}</div> */}
+      <div className="wrapper">
+        <div className="admin-title">회원 상세</div>
+        <div className="container">
+          <div className="detail-info">
+            <div className="detail-row">
+              <div className="detail-key">아이디</div>
+              <div className="detail-value">{userInfo.logId}</div>
             </div>
 
-            <div class="detail-row">
-              <div class="detail-key">이메일</div>
-              {/* <div class="detail-value">{userInfo.eml}</div> */}
+            <div className="detail-row">
+              <div className="detail-key">이메일</div>
+              <div className="detail-value">{userInfo.eml}</div>
             </div>
 
-            <div class="detail-row">
-              <div class="detail-key">이름</div>
-              {/* <div class="detail-value">{userInfo.nm}</div> */}
-            </div>
-
-            <div class="detail-row">
-              <div class="detail-key">상호명</div>
-              {/* <div class="detail-value">{userInfo.cmpny}</div> */}
+            <div className="detail-row">
+              <div className="detail-key">이름</div>
+              <div className="detail-value">{userInfo.nm}</div>
             </div>
 
             {/* 블로거/광고주 전용 정보 들어갈 곳 */}
             {/* 블로거 전용 정보 */}
-            <BloggerDetail />
+            {!userInfo.cmpny && <BloggerDetail userInfo={userInfo} />}
             {/* 광고주 전용 정보 */}
-            <AdvertiserDetail />
+            {userInfo.cmpny && <AdvertiserDetail userInfo={userInfo} />}
 
-            <div class="detail-row section-separator-top">
-              <div class="detail-key">최근 로그인</div>
-              {/* <div class="detail-value">{userInfo.rcntLgnScsDt}</div> */}
+            <div className="detail-row section-separator-top">
+              <div className="detail-key">최근 로그인</div>
+              <div className="detail-value">{userInfo.rcntLgnScsDt}</div>
             </div>
 
-            <div class="detail-row">
-              <div class="detail-key">징계 횟수</div>
-              {/* <div class="detail-value">{userInfo.pnltCnt}</div> */}
+            <div className="detail-row">
+              <div className="detail-key">징계 횟수</div>
+              <div className="detail-value">{userInfo.pnltCnt}</div>
             </div>
 
-            <div class="detail-row">
-              <div class="detail-key">가입 일시</div>
-              {/* <div class="detail-value">{userInfo.crtDt}</div> */}
+            <div className="detail-row">
+              <div className="detail-key">가입 일시</div>
+              <div className="detail-value">{userInfo.crtDt}</div>
             </div>
           </div>
 
-          <div class="btn-group">
+          <div className="btn-group">
             {/* 그 상태 코드가 N일 경우에만 출력 */}
-            <div class="penalty-options">
-              <label for="warning">경고</label>
-              <input
-                type="radio"
-                id="warning"
-                name="penalty-option"
-                class="option_item"
-                value="warning"
-              />
+            {userInfo.accntBlckStts === "N" && (
+              <>
+                <div className="penalty-options">
+                  <label htmlFor="warning">경고</label>
+                  <input
+                    type="radio"
+                    id="warning"
+                    name="penalty-option"
+                    className="option_item"
+                    value="warning"
+                  />
 
-              <label for="ban">정지</label>
-              <input
-                type="radio"
-                id="ban"
-                name="penalty-option"
-                class="option_item"
-                value="ban"
-              />
+                  <label htmlFor="ban">정지</label>
+                  <input
+                    type="radio"
+                    id="ban"
+                    name="penalty-option"
+                    className="option_item"
+                    value="ban"
+                  />
 
-              <button class="penalty-btn control-btn save-btn">처리</button>
-            </div>
+                  <button className="penalty-btn control-btn save-btn">
+                    처리
+                  </button>
+                </div>
 
-            <a href="/admin/user_modify/{usrId}">
-              <button class="control-btn modify-btn">수정</button>
-            </a>
+                <a href="/admin/user_modify/{usrId}">
+                  <button className="control-btn modify-btn">수정</button>
+                </a>
+              </>
+            )}
 
             {/* 광고주이고, 그 상태 코드가 P인 경우에만 출력 */}
-            <button
-              class="regist-yn-group-btn control-btn reject-btn"
-              data-action="reject"
-            >
-              가입 반려
-            </button>
-            <button
-              class="regist-yn-group-btn control-btn approve-btn"
-              data-action="approve"
-            >
-              가입 승인
-            </button>
+            {userInfo.accntBlckStts === "P" && (
+              <>
+                <button
+                  className="regist-yn-group-btn control-btn reject-btn"
+                  data-action="reject"
+                >
+                  가입 반려
+                </button>
+                <button
+                  className="regist-yn-group-btn control-btn approve-btn"
+                  data-action="approve"
+                >
+                  가입 승인
+                </button>
+              </>
+            )}
           </div>
         </div>
       </div>
