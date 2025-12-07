@@ -1,7 +1,12 @@
 import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
-import { fetchGetUserDetail } from "../../../http/admin/user/adminUserFetch.js";
+import {
+  fetchApproveUser,
+  fetchGetUserDetail,
+  fetchRejectUser,
+} from "../../../http/admin/user/adminUserFetch.js";
 import "@/styles/admin/admin_detail.css";
+// import { CheckModal } from "../../../ui/Modal.jsx";
 
 import BloggerDetail from "./BloggerDetail.jsx";
 import AdvertiserDetail from "./AdvertiserDetail.jsx";
@@ -11,16 +16,66 @@ export default function UserDetail() {
 
   const { usrId } = useParams();
 
-  // 사용자 정보를 담을 state
+  // 사용자 정보
   const [userInfo, setUserInfo] = useState({});
 
-  // 로딩 상태
+  // 페이지 로딩 상태
   const [loading, setLoading] = useState(true);
 
   // 에러 상태
   const [error, setError] = useState(undefined);
 
-  // fetch
+  // 처리 로딩 상태
+  const [isProcessing, setIsProcessing] = useState(false);
+
+  // 모달 상태/값 제어 state
+  // const [modalState, setModalState] = useState({
+  //   isOpen: false,
+  //   action: undefined,
+  //   title: "",
+  //   content: "",
+  // });
+
+  // 가입 반려/승인 fetch
+  const openAlertHandler = async (type) => {
+    const actionText = type === "APPROVE" ? "승인" : "반려";
+
+    if (
+      !confirm(`[${userInfo.nm}] 님의 가입을 ${actionText} 처리하시겠습니까?`)
+    ) {
+      return;
+    }
+
+    setIsProcessing(true);
+    setError(undefined); // 에러 초기화
+
+    try {
+      let message = "";
+
+      if (type === "APPROVE") {
+        await fetchApproveUser(usrId, CURRENT_ADMIN_ID);
+        message = `가입 ${actionText} 처리가 완료되었습니다.`;
+      } else if (type === "REJECT") {
+        await fetchRejectUser(usrId, CURRENT_ADMIN_ID);
+        message = `가입 ${actionText} 처리가 완료되었습니다.`;
+      }
+
+      // 성공 후 처리
+      window.alert(message);
+      window.location.reload(); // 새로고침으로 목록 상태 갱신
+    } catch (err) {
+      // 실패 후 처리
+      const errorMessage =
+        err.message || `${actionText} 처리 중 알 수 없는 오류 발생.`;
+      setError(errorMessage);
+      window.alert(`처리 실패: ${errorMessage}`);
+    } finally {
+      // 처리 종료
+      setIsProcessing(false);
+    }
+  };
+
+  // 회원 정보 가져오는 fetch
   useEffect(() => {
     (async () => {
       setLoading(true);
@@ -75,9 +130,15 @@ export default function UserDetail() {
 
             {/* 블로거/광고주 전용 정보 들어갈 곳 */}
             {/* 블로거 전용 정보 */}
-            {!userInfo.cmpny && <BloggerDetail userInfo={userInfo} />}
+            {(userInfo.autr === "ROLE-20251203-000002" ||
+              userInfo.autr === "ROLE-20251203-000003") && (
+              <BloggerDetail userInfo={userInfo} />
+            )}
             {/* 광고주 전용 정보 */}
-            {userInfo.cmpny && <AdvertiserDetail userInfo={userInfo} />}
+            {userInfo.autr === "ROLE-20251203-000004" &&
+              userInfo.accntBlckStts !== "R" && (
+                <AdvertiserDetail userInfo={userInfo} />
+              )}
 
             <div className="detail-row section-separator-top">
               <div className="detail-key">최근 로그인</div>
@@ -135,20 +196,32 @@ export default function UserDetail() {
                 <button
                   className="regist-yn-group-btn control-btn reject-btn"
                   data-action="reject"
+                  onClick={() => openAlertHandler("REJECT")}
+                  disabled={isProcessing || loading}
                 >
-                  가입 반려
+                  {isProcessing ? "반려 처리 중..." : "가입 반려"}
                 </button>
                 <button
                   className="regist-yn-group-btn control-btn approve-btn"
                   data-action="approve"
+                  onClick={() => openAlertHandler("APPROVE")}
+                  disabled={isProcessing || loading}
                 >
-                  가입 승인
+                  {isProcessing ? "승인 처리 중..." : "가입 승인"}
                 </button>
               </>
             )}
           </div>
         </div>
       </div>
+
+      {/* <CheckModal
+        isOpen={modalState.isOpen}
+        action={modalState.action}
+        title={modalState.title}
+        content={modalState.content}
+        // isProcessing={isProcessing}
+      /> */}
     </>
   );
 }

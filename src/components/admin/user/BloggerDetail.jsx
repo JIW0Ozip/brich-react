@@ -53,8 +53,11 @@ export default function BloggerDetail({ userInfo }) {
 
       <div className="detail-row">
         <div className="detail-key">구독 만료일</div>
-        <div className="detail-value">{userInfo.sbscrptnExprsDt}</div>
-        {/* 없으면 하이픈 */}
+        {userInfo.sbscrptnExprsDt ? (
+          <div className="detail-value">{userInfo.sbscrptnExprsDt}</div>
+        ) : (
+          <div className="detail-value">-</div>
+        )}
       </div>
 
       <div className="detail-row">
@@ -76,9 +79,15 @@ export default function BloggerDetail({ userInfo }) {
 
       <div className="detail-row">
         <div className="detail-key">최근 블로그 인증일</div>
-        <div className="detail-value" id="rcntBlgCrtfctnDt">
-          {userInfo.rcntBlgCrtfctnDt ? "미인증" : userInfo.rcntBlgCrtfctnDt}
-        </div>
+        {userInfo.rcntBlgCrtfctnDt ? (
+          <div className="detail-value" id="rcntBlgCrtfctnDt">
+            {userInfo.rcntBlgCrtfctnDt}
+          </div>
+        ) : (
+          <div className="detail-value" id="rcntBlgCrtfctnDt">
+            -
+          </div>
+        )}
       </div>
 
       <div className="detail-row">
@@ -89,7 +98,9 @@ export default function BloggerDetail({ userInfo }) {
 
           {/* 반복 필요 */}
           {userInfo.usrAr.length > 0 ? (
-            userInfo.usrAr.map((area) => <span>[{area.cdNm}]&nbsp;</span>)
+            userInfo.usrAr.map((area) => (
+              <span key={area.cdId}>[{area.cdNm}]&nbsp;</span>
+            ))
           ) : (
             <span>-</span>
           )}
@@ -106,7 +117,7 @@ export default function BloggerDetail({ userInfo }) {
           {/* 반복 필요 */}
           {userInfo.usrBlgCtg.length > 0 ? (
             userInfo.usrBlgCtg.map((category) => (
-              <span>[{category.cdNm}]&nbsp;</span>
+              <span key={category.cdId}>[{category.cdNm}]&nbsp;</span>
             ))
           ) : (
             <span>-</span>

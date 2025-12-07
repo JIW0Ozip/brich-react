@@ -1,5 +1,6 @@
 import { createPortal } from "react-dom";
 import CampaignBlock from "../components/campaign/CampaignBlock";
+import checkModalStyle from "./CheckModal.module.css";
 
 export function Area({ cdId, cdNm }) {
   const area = (
@@ -82,4 +83,40 @@ export function ViewPost({ title, cnfmDt, cmpnCdNm }) {
   );
 
   return <>{createPortal(post, document.querySelector("#modals"))}</>;
+}
+
+// 임시
+export function CheckModal({ title, content }) {
+  const checkModal = (
+    <div className={checkModalStyle["check-modal-overlay"]}>
+      <div className={checkModalStyle["check-modal-area"]}>
+        {/* 메인 텍스트 */}
+        <div className={checkModalStyle["check-modal-title-area"]}>
+          <span className={checkModalStyle["check-modal-title"]}>{title}</span>
+        </div>
+        {/* 서브 텍스트 */}
+        <div className={checkModalStyle["check-modal-content-area"]}>
+          <span className={checkModalStyle["check-modal-content"]}>
+            {content}
+          </span>
+        </div>
+        <div className={checkModalStyle["check-modal-button-area"]}>
+          <button
+            type="button"
+            className={`${checkModalStyle["check-modal-button"]} ${checkModalStyle["check-modal-cancel-button"]}`}
+          >
+            취소
+          </button>
+          <button
+            type="button"
+            className={`${checkModalStyle["check-modal-button"]} ${checkModalStyle["check-modal-done-button"]}`}
+          >
+            확인
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+
+  return <>{createPortal(checkModal, document.querySelector("#modals"))}</>;
 }

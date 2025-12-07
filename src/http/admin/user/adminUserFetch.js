@@ -102,8 +102,18 @@ export const fetchGetUserDetail = async (usrId) => {
  * 회원 정보 수정 - 광고주
  */
 
-// 블로거 - 블로그 주소 수동 인증
+/**
+ * 블로거 - 블로그 주소 수동 인증
+ */
 
-// 광고주 - 가입 승인/반려 처리
+/**
+ * 광고주 - 가입 승인
+ */
+export const fetchApproveUser = async (usrId, adminId) => {};
+
+/**
+ * 광고주 - 가입 반려
+ */
+export const fetchRejectUser = async (usrId, adminId) => {};
 
 // 회원 징계
