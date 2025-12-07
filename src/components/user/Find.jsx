@@ -1,12 +1,14 @@
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { useRef, useState, useEffect } from "react";
 import {
   fetchCreateEmailCode,
   fetchVerifytEmailCode,
 } from "../../http/email/emailFetch";
+import { fetchGetUserId, fetchUpdatePassword } from "../../http/user/userFetch";
 
 export default function Find() {
   const { type } = useParams("type");
+  const navigate = useNavigate();
 
   const findRef = useRef({
     nm: undefined,
@@ -21,6 +23,10 @@ export default function Find() {
   const [timer, setTimer] = useState(0);
   const [isTimerActive, setIsTimerActive] = useState(false);
   const [timerMessage, setTimerMessage] = useState("");
+  const [passwordErrors, setPasswordErrors] = useState({
+    pswrd: "",
+    pswrdConfirm: "",
+  });
 
   // 타이머 useEffect
   useEffect(() => {
@@ -104,6 +110,111 @@ export default function Find() {
     }
   };
 
+  const onClickFindId = async () => {
+    const name = findRef.current.nm?.value;
+    const email = findRef.current.eml?.value;
+
+    // 입력값 체크 먼저
+    if (!name || !email) {
+      alert("이름과 이메일을 모두 입력해주세요.");
+      return;
+    }
+
+    if (!verify) {
+      alert("이메일 인증을 완료해주세요.");
+      return;
+    }
+
+    try {
+      const maskedId = await fetchGetUserId(name, email);
+      navigate("/find/result", {
+        state: {
+          userId: maskedId,
+        },
+      });
+    } catch (err) {
+      console.error("아이디 찾기 오류:", err);
+      alert("아이디를 찾을 수 없습니다.");
+    }
+  };
+
+  const onClickResetPassword = async () => {
+    const logId = findRef.current.logId?.value;
+    const password = findRef.current.pswrd?.value;
+    const passwordConfirm = findRef.current.pswrdConfirm?.value;
+
+    // 입력값 체크 먼저
+    if (!logId || !password || !passwordConfirm) {
+      alert("모든 항목을 입력해주세요.");
+      return;
+    }
+
+    if (!verify) {
+      alert("이메일 인증을 완료해주세요.");
+      return;
+    }
+
+    // 유효성 검사
+    let errors = {
+      pswrd: "",
+      pswrdConfirm: "",
+    };
+
+    if (password.length < 8 || password.length > 16) {
+      errors.pswrd = "비밀번호는 8~16자리로 입력해주세요.";
+    }
+
+    if (password !== passwordConfirm) {
+      errors.pswrdConfirm = "비밀번호가 일치하지 않습니다.";
+    }
+
+    setPasswordErrors(errors);
+
+    if (errors.pswrd || errors.pswrdConfirm) {
+      return;
+    }
+
+    try {
+      await fetchUpdatePassword(logId, password);
+      alert("비밀번호가 재설정되었습니다.");
+      navigate("/login");
+    } catch (err) {
+      console.error("비밀번호 재설정 오류:", err);
+      alert("비밀번호 재설정에 실패했습니다.");
+    }
+  };
+
+  const handlePasswordChange = () => {
+    const password = findRef.current.pswrd?.value;
+
+    if (password) {
+      if (password.length < 8 || password.length > 16) {
+        setPasswordErrors((prev) => ({
+          ...prev,
+          pswrd: "비밀번호는 8~16자리로 입력해주세요.",
+        }));
+      } else {
+        setPasswordErrors((prev) => ({ ...prev, pswrd: "" }));
+      }
+    }
+  };
+
+  const handlePasswordConfirmChange = () => {
+    const password = findRef.current.pswrd?.value;
+    const passwordConfirm = findRef.current.pswrdConfirm?.value;
+
+    if (passwordConfirm) {
+      if (password !== passwordConfirm) {
+        setPasswordErrors((prev) => ({
+          ...prev,
+          pswrdConfirm: "비밀번호가 일치하지 않습니다.",
+        }));
+      } else {
+        setPasswordErrors((prev) => ({ ...prev, pswrdConfirm: "" }));
+      }
+    }
+  };
+
   return (
     <>
       {type === "id" ? (
@@ -180,7 +291,11 @@ export default function Find() {
               )}
               <br />
 
-              <button type="button" className="find-btn">
+              <button
+                type="button"
+                className="find-btn"
+                onClick={onClickFindId}
+              >
                 아이디 찾기
               </button>
             </form>
@@ -279,16 +394,30 @@ export default function Find() {
                   placeholder="8~16자리 비밀번호 입력"
                   maxLength="16"
                   ref={(element) => (findRef.current.pswrd = element)}
+                  onChange={handlePasswordChange}
                 />
+                {passwordErrors.pswrd && (
+                  <span className="error-message">{passwordErrors.pswrd}</span>
+                )}
                 <input
                   type="password"
                   id="password-confirm"
                   name="pswrdConfirm"
                   placeholder="비밀번호 확인"
                   ref={(element) => (findRef.current.pswrdConfirm = element)}
+                  onChange={handlePasswordConfirmChange}
                 />
+                {passwordErrors.pswrdConfirm && (
+                  <span className="error-message">
+                    {passwordErrors.pswrdConfirm}
+                  </span>
+                )}
               </div>
-              <button type="button" className="do-reset-btn">
+              <button
+                type="button"
+                className="do-reset-btn"
+                onClick={onClickResetPassword}
+              >
                 비밀번호 재설정
               </button>
             </form>
