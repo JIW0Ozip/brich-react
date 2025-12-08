@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { fetchGetCampaignDetail } from "../../http/campaign/campaignFetch";
+import CampaignRightBar from "./CampaignRightBar";
 
 export default function CampaignDetail() {
   const [detail, setDetail] = useState();
@@ -178,6 +179,7 @@ export default function CampaignDetail() {
 					    <jsp:param value="${detail.rtrnRsn}" name="rtrnRsn" />
 	                </jsp:include>
 	              <!-- 오른쪽 창 --> */}
+                <CampaignRightBar detail={detail} />
               </div>
             </div>
           </div>

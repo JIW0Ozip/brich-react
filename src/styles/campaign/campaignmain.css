@@ -80,8 +80,6 @@
       height: 50px;
       padding: 10px 0 10px 0;
       gap: 20px;
-      & > .sortBy {
-      }
     }
   }
 
@@ -90,7 +88,7 @@
     padding-top: 25px;
   }
 
-  .campaign-main-list-area > .campaign-main-block {
+  .campaign-main-list-area .campaign-main-block {
     transition: transform 180ms ease, box-shadow 180ms ease;
     transform: translateY(0);
     cursor: pointer;
@@ -100,7 +98,7 @@
     vertical-align: top;
   }
 
-  .campaign-main-list-area > .campaign-main-block > .campaign-thumbnail {
+  .campaign-main-list-area .campaign-main-block .campaign-thumbnail {
     height: 200px;
     width: 320px;
     background-color: #dde1ff;
@@ -109,9 +107,9 @@
   }
 
   .campaign-main-list-area
-    > .campaign-main-block
-    > .campaign-thumbnail
-    > .cmpn-image {
+    .campaign-main-block
+    .campaign-thumbnail
+    .cmpn-image {
     height: 100%;
     width: 100%;
     object-fit: cover;
@@ -122,9 +120,9 @@
     }
   }
 
-  .campaign-main-list-area > .campaign-main-block:hover,
-  .campaign-main-list-area > .campaign-main-block:focus,
-  .campaign-main-list-area > .campaign-main-block:focus-within {
+  .campaign-main-list-area .campaign-main-block:hover,
+  .campaign-main-list-area .campaign-main-block:focus,
+  .campaign-main-list-area .campaign-main-block:focus-within {
     outline: none;
     transform: translate3d(0, -10px, 0);
   }
@@ -495,8 +493,6 @@
 }
 .italic {
   font-style: italic;
-}
-.gap5px {
 }
 
 .subscribe-area {

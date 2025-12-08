@@ -51,36 +51,36 @@ export default function CampaignList({ campaignList }) {
       />
     );
   }
-
   return (
-    <div className="campaign-main-list-area">
-      {campaignList.map((campaignList) => (
-        <NavLink to={`/campaign/detail/${campaignList.cmpnId}`}>
-          <div>{campaignList.id} ddd</div>
+    <>
+      <div className="campaign-main-list-area">
+        {campaignList.map((campaignList) => (
           <div
             className="campaign-main-block"
             data-cmpn-id={campaignList.cmpnId}
           >
-            <div className="campaign-thumbnail">
-              {cmpnImage(campaignList.fileVoList, campaignList.flGrpId)}
+            <NavLink to={`/campaign/detail/${campaignList.cmpnId}`}>
+              <div className="campaign-thumbnail">
+                {cmpnImage(campaignList.fileVoList, campaignList.flGrpId)}
 
-              {/* <c:if
+                {/* <c:if
               test="${(sessionScope.__LOGIN_USER__.autr == 1002 
             or sessionScope.__LOGIN_USER__.autr == 1003)}"
             > */}
-              {/* <c:if test="${not empty sessionScope.__LOGIN_USER__ }"> */}
-              <c:set var="love" value="${campaignList.favYn eq 'Y'}" />
-              <div
-                className="campaign-fav love-${campaignList.favYn}"
-                data-usr-id="${sessionScope.__LOGIN_USER__.usrId}"
-                data-cmpn-id="${campaignList.cmpnId}"
-              >
-                <div className="love-on ${love ? '' : 'display-none'}"></div>
-                <div className="love-off ${love ? 'display-none' : ''}"></div>
+                {/* <c:if test="${not empty sessionScope.__LOGIN_USER__ }"> */}
+                <c:set var="love" value="${campaignList.favYn eq 'Y'}" />
+                <div
+                  className="campaign-fav love-${campaignList.favYn}"
+                  data-usr-id="${sessionScope.__LOGIN_USER__.usrId}"
+                  data-cmpn-id="${campaignList.cmpnId}"
+                >
+                  <div className="love-on ${love ? '' : 'display-none'}"></div>
+                  <div className="love-off ${love ? 'display-none' : ''}"></div>
+                </div>
+                {/* </c:if> */}
+                {/* </c:if> */}
               </div>
-              {/* </c:if> */}
-              {/* </c:if> */}
-            </div>
+            </NavLink>
             <div className="campaign-one-title padding-10px">
               <c:if test="${not empty campaignList.parentArea}">
                 {campaignList.parentArea}
@@ -104,8 +104,8 @@ export default function CampaignList({ campaignList }) {
               </div>
             </div>
           </div>
-        </NavLink>
-      ))}
-    </div>
+        ))}
+      </div>
+    </>
   );
 }

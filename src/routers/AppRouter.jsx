@@ -11,6 +11,7 @@ import RoleType from "../components/user/RoleType.jsx";
 import SignUp from "../components/user/SignUp.jsx";
 import RegistApp from "../components/user/RegistApp.jsx";
 import CampaignDetail from "../components/campaign/CampaignDetail.jsx";
+import BlogSubmittedMyCampaign from "../components/campaign/BlogSubmittedMyCampaign.jsx";
 
 const routes = createBrowserRouter([
   {
@@ -27,7 +28,24 @@ const routes = createBrowserRouter([
         element: <UserDetail />,
         children: [],
       },
-
+      {
+        path: "blog",
+        children: [
+          {
+            path: "submitted",
+            element: <BlogSubmittedMyCampaign />,
+          },
+          // {
+          //   path: "ongoing",
+          //   element: <BlogCampaignOnGoing />,
+          // },
+          // { path: "closed", element: <ClosedCampaign /> },
+          // {
+          //   path: "fav",
+          //   element: <FavCampaign />,
+          // },
+        ],
+      },
       {
         path: "campaign",
         children: [
