@@ -14,6 +14,10 @@ import FindApp from "../components/user/FindApp.jsx";
 import Find from "../components/user/Find.jsx";
 import FindResult from "../components/user/FindResult.jsx";
 import Term from "../components/user/Term.jsx";
+import ReportApp from "../components/report/ReportApp.jsx";
+import ReportWrite from "../components/report/ReportWrite.jsx";
+import ReportList from "../components/report/ReportList.jsx";
+import ReportView from "../components/report/ReportView.jsx";
 
 const routes = createBrowserRouter([
   {
@@ -79,8 +83,21 @@ const routes = createBrowserRouter([
       },
       {
         path: "report",
-        element: <></>,
-        children: [],
+        element: <ReportApp />,
+        children: [
+          {
+            path: "",
+            element: <ReportList />,
+          },
+          {
+            path: "view/:reportId",
+            element: <ReportView />,
+          },
+          {
+            path: "write",
+            element: <ReportWrite />,
+          },
+        ],
       },
       {
         path: "mypage",
