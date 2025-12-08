@@ -17,8 +17,14 @@ export default function UserDetail() {
 
   const { usrId } = useParams();
 
-  // 사용자 정보
+  // 사용자 정보 (원본)
   const [userInfo, setUserInfo] = useState({});
+
+  // 수정 상태 체크용
+  const [isModify, setIsmodify] = useState(false);
+
+  // 수정 상태 때 사용할 로컬 상태
+  const [localModifedData, setLocalModifedData] = useState();
 
   // 페이지 로딩 상태
   const [loading, setLoading] = useState(true);
@@ -28,9 +34,6 @@ export default function UserDetail() {
 
   // 처리 로딩 상태
   const [isProcessing, setIsProcessing] = useState(false);
-
-  // 수정 모드 체크용
-  const [isModify, setIsmodify] = useState(false);
 
   // 모달 상태/값 제어 state
   // const [modalState, setModalState] = useState({
@@ -99,13 +102,39 @@ export default function UserDetail() {
     })();
   }, []);
 
-  // (수정 모드) 일반 텍스트/숫자 필드 핸들러
+  // 수정 상태일 경우,
+  useEffect(() => {
+    if (isModify && userInfo.usrId) {
+      // 수정 전의 복사본 데이터 생성
+      setLocalModifedData(JSON.parse(JSON.stringify(userInfo)));
+    }
+  }, [isModify, userInfo.usrId]); // 페이지 진입/모드 변경될 시에 실행
+
+  // 수정 상태에서의 텍스트 필드 공통 핸들러
+  // BloggerDetail, AdvertiserDetail로 props 전달 위함
   const handleInputChange = (event) => {
     const { name, value } = event.target;
     setUserInfo((prev) => ({
       ...prev,
       [name]: value,
     }));
+  };
+
+  // 수정 상태에서 "완료" 버튼 클릭 시,
+  const handleComplete = () => {
+    if (!confirm(`${userInfo.nm}의 정보를 수정하시겠습니까?`)) {
+      return;
+    } else {
+      // UserDetail의 최종 데이터(userInfo)를 덮어씌움
+      setUserInfo(localModifedData);
+
+      try {
+        // 수정 fetch
+        setIsmodify(false); // 수정 상태 해제
+      } catch (err) {
+        console.log("사용자 정보 수정 실패: ", err);
+      }
+    }
   };
 
   // 로딩 중일 경우
@@ -179,18 +208,20 @@ export default function UserDetail() {
             {(userInfo.autr === "ROLE-20251203-000002" ||
               userInfo.autr === "ROLE-20251203-000003") && (
               <BloggerDetail
-                userInfo={userInfo}
+                userInfo={isModify ? localModifedData : userInfo}
+                // 수정 데이터를 담기 위한 setter 전달
+                setLocalModifedData={setLocalModifedData}
                 isModify={isModify}
-                setUserInfo={setUserInfo}
               />
             )}
             {/* 광고주 전용 정보 */}
             {userInfo.autr === "ROLE-20251203-000004" &&
               userInfo.accntBlckStts !== "R" && (
                 <AdvertiserDetail
-                  userInfo={userInfo}
+                  userInfo={isModify ? localModifedData : userInfo}
+                  // 수정 데이터를 담기 위한 setter 전달
+                  setLocalModifedData={setLocalModifedData}
                   isModify={isModify}
-                  setUserInfo={setUserInfo}
                 />
               )}
 
@@ -262,7 +293,11 @@ export default function UserDetail() {
                   취소
                 </button>
 
-                <button type="button" className="control-btn save-btn">
+                <button
+                  type="button"
+                  className="control-btn save-btn"
+                  onClick={handleComplete}
+                >
                   완료
                 </button>
               </>

@@ -13,6 +13,16 @@ export default function AdvertiserDetail({ userInfo }) {
   // 삭제할 파일 ID들을 저장할 상태 추가
   const [filesToDelete, setFilesToDelete] = useState([]);
 
+  // 텍스트 필드 onChange 핸들러 (UserDetail의 setModifedData 호출)
+  const handleInputChange = (event) => {
+    const { name, value } = event.target;
+    // 부모의 localModifiedData를 직접 업데이트하도록 요청
+    setModifiedData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
   return (
     <>
       <div className="detail-row">

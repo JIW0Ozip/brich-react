@@ -2,17 +2,13 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { fetchGetBlogCategoryList } from "../../../http/admin/user/adminUserFetch";
 
-export default function BloggerDetail({ userInfo, setUserInfo, isModify }) {
+export default function BloggerDetail({ userInfo, setModifedData, isModify }) {
   // 블로그 전체 카테고리
   const [blogCategory, setBlogCategory] = useState([]);
-
-  // 수정될 항목들의 임시 데이터 관리
-  const [localUserInfo, setLocalUserInfo] = useState({});
 
   // 블로그 전체 카테고리 받아오는 fetch
   useEffect(() => {
     if (isModify) {
-      setLocalUserInfo(JSON.parse(JSON.stringify(userInfo))); // 에러!!!
       (async () => {
         try {
           const fetchResult = await fetchGetBlogCategoryList();
@@ -30,8 +26,10 @@ export default function BloggerDetail({ userInfo, setUserInfo, isModify }) {
   const categoryChangeHandler = (event) => {
     const { value, checked } = event.target; // value: cdId
 
-    setLocalUserInfo((prev) => {
-      let newCategories = [...prev.usrBlgCtg]; // 기존 카테고리 복사
+    // UserDetail의 setModifedData에 콜백 함수 전달 ==> usrBlgCtg만 업데이트
+    setModifedData((prev) => {
+      // 기존 카테고리 복사 (빈 배열은 에러 때문에... 방어 용도)
+      let newCategories = [...(prev.usrBlgCtg || [])];
 
       if (checked) {
         newCategories.push({
@@ -39,12 +37,12 @@ export default function BloggerDetail({ userInfo, setUserInfo, isModify }) {
           cdNm: event.target.getAttribute("data-cd-nm"),
         });
       } else {
-        // 체크 해제 시: 해당 카테고리 제거
-        newCategories = newCategories.filter((cat) => cat.cdId !== value);
+        // 체크 해제 시 해당 카테고리 제거
+        newCategories = newCategories.filter((ctg) => ctg.cdId !== value);
       }
 
       return {
-        ...prev,
+        ...prev, // prev === UserDetail.localModifedData
         usrBlgCtg: newCategories,
       };
     });
@@ -54,14 +52,14 @@ export default function BloggerDetail({ userInfo, setUserInfo, isModify }) {
     <>
       <div className="detail-row">
         <div className="detail-key">진행 중인 캠페인 수</div>
-        <div className="detail-value">{userInfo.cmpnProgressCnt}</div>
+        <div className="detail-value">{userInfo?.cmpnProgressCnt || "-"}</div>
       </div>
 
       <div className="detail-row campaign-list-row">
         <div className="detail-key">진행 중인 캠페인</div>
         <div className="detail-value">
           {/* 반복 필요 */}
-          {userInfo.cmpnProgressList.length > 0 ? (
+          {userInfo?.cmpnProgressList?.length > 0 ? (
             userInfo.cmpnProgressList.map((campaign) => (
               <Link
                 key={campaign.cmpnId}
@@ -78,14 +76,14 @@ export default function BloggerDetail({ userInfo, setUserInfo, isModify }) {
 
       <div className="detail-row">
         <div className="detail-key">완료한 캠페인 수</div>
-        <div className="detail-value">{userInfo.cmpnCompletedCnt}</div>
+        <div className="detail-value">{userInfo?.cmpnCompletedCnt || "-"}</div>
       </div>
 
       <div className="detail-row campaign-list-row">
         <div className="detail-key">완료한 캠페인</div>
         <div className="detail-value">
           {/* 반복 필요 */}
-          {userInfo.cmpnCompletedList.length > 0 ? (
+          {userInfo?.cmpnCompletedList?.length > 0 ? (
             userInfo.cmpnCompletedList.map((campaign) => (
               <Link
                 key={campaign.cmpnId}
@@ -102,7 +100,7 @@ export default function BloggerDetail({ userInfo, setUserInfo, isModify }) {
 
       <div className="detail-row">
         <div className="detail-key">구독 만료일</div>
-        {userInfo.sbscrptnExprsDt ? (
+        {userInfo?.sbscrptnExprsDt ? (
           <div className="detail-value">{userInfo.sbscrptnExprsDt}</div>
         ) : (
           <div className="detail-value">-</div>
@@ -117,7 +115,7 @@ export default function BloggerDetail({ userInfo, setUserInfo, isModify }) {
             type="text"
             className="modify-values"
             name="blgAddr"
-            defaultValue={userInfo.blgAddrs}
+            defaultValue={userInfo?.blgAddrs || "-"}
             readOnly
           />
           <button type="button" className="blog-crtfctn-active-btn">
@@ -128,7 +126,7 @@ export default function BloggerDetail({ userInfo, setUserInfo, isModify }) {
 
       <div className="detail-row">
         <div className="detail-key">최근 블로그 인증일</div>
-        {userInfo.rcntBlgCrtfctnDt ? (
+        {userInfo?.rcntBlgCrtfctnDt ? (
           <div className="detail-value" id="rcntBlgCrtfctnDt">
             {userInfo.rcntBlgCrtfctnDt}
           </div>
@@ -145,7 +143,7 @@ export default function BloggerDetail({ userInfo, setUserInfo, isModify }) {
           {!isModify ? (
             <>
               {/* 반복 필요 */}
-              {userInfo.usrAr.length > 0 ? (
+              {userInfo?.usrAr?.length > 0 ? (
                 userInfo.usrAr.map((area) => (
                   <span key={area.cdId}>[{area.cdNm}]&nbsp;</span>
                 ))
@@ -166,7 +164,7 @@ export default function BloggerDetail({ userInfo, setUserInfo, isModify }) {
           {!isModify ? (
             <>
               {/* 반복 필요 */}
-              {userInfo.usrBlgCtg.length > 0 ? (
+              {userInfo?.usrBlgCtg?.length > 0 ? (
                 userInfo.usrBlgCtg.map((category) => (
                   <span key={category.cdId}>[{category.cdNm}]&nbsp;</span>
                 ))
@@ -184,7 +182,7 @@ export default function BloggerDetail({ userInfo, setUserInfo, isModify }) {
                   id={`category-${category.cdId}`}
                   value={category.cdId}
                   data-cd-nm={category.cdNm}
-                  defaultChecked={localUserInfo.usrBlgCtg?.some(
+                  defaultChecked={userInfo?.usrBlgCtg?.some(
                     (selectedCategory) =>
                       selectedCategory.cdId === category.cdId
                   )}
@@ -202,17 +200,17 @@ export default function BloggerDetail({ userInfo, setUserInfo, isModify }) {
 
       <div className="detail-row">
         <div className="detail-key">평균 방문자 수</div>
-        <div className="detail-value">{userInfo.avrgVstrCnt}</div>
+        <div className="detail-value">{userInfo?.avrgVstrCnt || "-"}</div>
       </div>
 
       <div className="detail-row">
         <div className="detail-key">블로그 이웃 수</div>
-        <div className="detail-value">{userInfo.blgNghbrCnt}</div>
+        <div className="detail-value">{userInfo?.blgNghbrCnt || "-"}</div>
       </div>
 
       <div className="detail-row last-row">
         <div className="detail-key">스크랩 수</div>
-        <div className="detail-value">{userInfo.scrpCnt}</div>
+        <div className="detail-value">{userInfo?.scrpCnt || "-"}</div>
       </div>
     </>
   );
