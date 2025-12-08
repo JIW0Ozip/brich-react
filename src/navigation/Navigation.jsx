@@ -1,11 +1,12 @@
 import { Children, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
+import MenuItem from "../navigation/MenuItem.jsx";
 
 export default function TopNavigation() {
   return (
     // <nav classNameName="menu-navigation">
     //   <ul>
-    //       <NavLink to="/">Articles</NavLink>
+    //       <MenuItem to="/">Articles</MenuItem>
     //   </ul>
     // </nav>
 
@@ -71,7 +72,7 @@ export function LeftNavigation({ children }) {
                   </a>
                 </li>
                 <li className="menu-campaignmain-selected">
-                  <NavLink to="/campaign/main">캠페인</NavLink>
+                  <MenuItem to="/campaign/main">캠페인</MenuItem>
                 </li>
               </ul>
             </li>
@@ -94,7 +95,7 @@ export function LeftNavigation({ children }) {
                   </a>
                 </li>
                 <li className="menu-campaignmain-selected">
-                  <NavLink to="/campaign/main">캠페인</NavLink>
+                  <MenuItem to="/campaign/main">캠페인</MenuItem>
                 </li>
                 <li className="my-campaign" onClick={handleToggle}>
                   <div className="flex-row flex-space-between height-center">
@@ -108,16 +109,22 @@ export function LeftNavigation({ children }) {
                   </div>
                   <ul className={`my-sub-menu ${open ? "" : "display-none"}`}>
                     <li className="menu-my-submitted-campaign-selected">
-                      <NavLink to="/blog/submitted">신청한 캠페인</NavLink>
+                      <MenuItem to="/blog/mycampaign/submitted">
+                        신청한 캠페인
+                      </MenuItem>
                     </li>
                     <li className="menu-my-ongoing-campaign-selected">
-                      <NavLink to="/blog/ongoing">진행중 캠페인</NavLink>
+                      <MenuItem to="/blog/mycampaign/ongoing">
+                        진행중 캠페인
+                      </MenuItem>
                     </li>
                     <li className="menu-my-closed-campaign-selected">
-                      <NavLink to="/blog/closed">마감된 캠페인</NavLink>
+                      <MenuItem to="/blog/mycampaign/closed">
+                        마감된 캠페인
+                      </MenuItem>
                     </li>
                     <li className="last-item menu-my-fav-campaign-selected">
-                      <NavLink to="/blog/fav"> 관심캠페인</NavLink>
+                      <MenuItem to="/blog/mycampaign/fav"> 관심캠페인</MenuItem>
                     </li>
                   </ul>
                 </li>
@@ -141,7 +148,7 @@ export function LeftNavigation({ children }) {
               <span>MENU</span>
               <ul className="menu-content">
                 <li className="menu-campaignmain-selected">
-                  <NavLink to="/campaign/main">캠페인</NavLink>{" "}
+                  <MenuItem to="/campaign/main">캠페인</MenuItem>{" "}
                 </li>
                 <li className="menu-my-campaign-list">
                   <a href="/adv/campaign/list">MY 캠페인</a>
@@ -169,7 +176,7 @@ export function LeftNavigation({ children }) {
               <span className="menu-admin-header">ADMIN MENU</span>
               <ul className="menu-content">
                 <li className="menu-admin-user-selected">
-                  <NavLink to="/admin/user-list">회원 관리</NavLink>
+                  <MenuItem to="/admin/user-list">회원 관리</MenuItem>
                 </li>
                 <li className="menu-admin-inqr-selected">
                   <a href="/admin/inqr_list">문의 관리</a>

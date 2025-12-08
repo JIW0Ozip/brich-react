@@ -29,7 +29,7 @@ const routes = createBrowserRouter([
         children: [],
       },
       {
-        path: "blog",
+        path: "blog/mycampaign",
         children: [
           {
             path: "submitted",
@@ -67,7 +67,7 @@ const routes = createBrowserRouter([
             element: <CampaignMain />,
           },
           {
-            path: "detail/:campaignId",
+            path: "main/detail/:campaignId",
             element: <CampaignDetail />,
           },
         ],

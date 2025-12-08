@@ -59,7 +59,8 @@ export default function CampaignList({ campaignList }) {
             className="campaign-main-block"
             data-cmpn-id={campaignList.cmpnId}
           >
-            <NavLink to={`/campaign/detail/${campaignList.cmpnId}`}>
+            {/* 경로추적해야함! */}
+            <NavLink to={`/campaign/main/detail/${campaignList.cmpnId}`}>
               <div className="campaign-thumbnail">
                 {cmpnImage(campaignList.fileVoList, campaignList.flGrpId)}
 
