@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { fetchGetReportList } from "../../http/report/reportFetch";
-import Pagenator from "../common/Paginator";
-import { useParams, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import styles from "../common/Paginator.module.css";
+import StyledPaginator from "../common/StyledPaginator";
 
 export default function ReportList() {
   const [reportList, setReportList] = useState(null);
@@ -82,8 +83,8 @@ export default function ReportList() {
         ))
       )}
 
-      <div className="paginator-wrapper">
-        <Pagenator
+      <div className={styles.paginatorWrapper}>
+        <StyledPaginator
           havePrevPageGroup={searchVO.havePrevPageGroup}
           prevGroupStartPageNo={searchVO.prevGroupStartPageNo}
           groupStartPageNo={searchVO.groupStartPageNo}

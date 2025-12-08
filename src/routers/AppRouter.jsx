@@ -18,6 +18,11 @@ import ReportApp from "../components/report/ReportApp.jsx";
 import ReportWrite from "../components/report/ReportWrite.jsx";
 import ReportList from "../components/report/ReportList.jsx";
 import ReportView from "../components/report/ReportView.jsx";
+import HelpApp from "../components/help/HelpApp.jsx";
+import InqrList from "../components/help/InqrList.jsx";
+import InqrView from "../components/help/InqrView.jsx";
+import InqrWrite from "../components/help/InqrWrite.jsx";
+import Faq from "../components/help/Faq.jsx";
 
 const routes = createBrowserRouter([
   {
@@ -77,9 +82,26 @@ const routes = createBrowserRouter([
         ],
       },
       {
-        path: "inquire",
-        element: <></>,
-        children: [],
+        path: "help",
+        element: <HelpApp />,
+        children: [
+          {
+            path: "",
+            element: <InqrList />,
+          },
+          {
+            path: "detail",
+            element: <InqrView />,
+          },
+          {
+            path: "write",
+            element: <InqrWrite />,
+          },
+          {
+            path: "faq",
+            element: <Faq />,
+          },
+        ],
       },
       {
         path: "report",
