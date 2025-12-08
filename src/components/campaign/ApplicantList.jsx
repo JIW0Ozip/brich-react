@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export default function ApplicantList({ children }) {
   return <div>{children}</div>;
@@ -9,7 +9,10 @@ ApplicantList.header = function ApplicantHeader({
   adptCnt,
   rcrtPrsnn,
   onSort,
+  onSearch,
 }) {
+  const keywordRef = useRef();
+
   const [sort, setSort] = useState({
     PNLT_CNT: "asc",
     AVRG_VSTR_CNT: "desc",
@@ -21,7 +24,7 @@ ApplicantList.header = function ApplicantHeader({
 
   const [changeKey, setChangeKey] = useState();
 
-  const onClickOrderChangeHandler = (col) => {
+  const onOrderChangeHandler = (col) => {
     setChangeKey(col);
     setSort((prev) => ({
       [col]: prev[col] === "asc" ? "desc" : "asc",
@@ -40,33 +43,33 @@ ApplicantList.header = function ApplicantHeader({
       </div>
 
       <div className="id-search">
-        <input type="text" placeholder="ID를 입력하세요." />
-        <img src="/img/Search.png" />
+        <input type="text" placeholder="ID를 입력하세요." ref={keywordRef} />
+        <img src="/img/Search.png" onClick={onSearch.bind(this, keywordRef)} />
       </div>
 
       <div className="list-header grid-list-header list-applicant">
-        <div onClick={onClickOrderChangeHandler.bind(this, "PNLT_CNT")}>
+        <div onClick={onOrderChangeHandler.bind(this, "PNLT_CNT")}>
           신뢰도
           <img className={sort["PNLT_CNT"]} src="/img/arrow-bottom.png" />
         </div>
         <div>블로거</div>
-        <div onClick={onClickOrderChangeHandler.bind(this, "AVRG_VSTR_CNT")}>
+        <div onClick={onOrderChangeHandler.bind(this, "AVRG_VSTR_CNT")}>
           평균 방문자 수
           <img className={sort["AVRG_VSTR_CNT"]} src="/img/arrow-bottom.png" />
         </div>
-        <div onClick={onClickOrderChangeHandler.bind(this, "BLG_NGHBR_CNT")}>
+        <div onClick={onOrderChangeHandler.bind(this, "BLG_NGHBR_CNT")}>
           이웃 수
           <img className={sort["BLG_NGHBR_CNT"]} src="/img/arrow-bottom.png" />
         </div>
-        <div onClick={onClickOrderChangeHandler.bind(this, "SCRP_CNT")}>
+        <div onClick={onOrderChangeHandler.bind(this, "SCRP_CNT")}>
           스크랩 수
           <img className={sort["SCRP_CNT"]} src="/img/arrow-bottom.png" />
         </div>
-        <div onClick={onClickOrderChangeHandler.bind(this, "TTL_VSTR_CNT")}>
+        <div onClick={onOrderChangeHandler.bind(this, "TTL_VSTR_CNT")}>
           전체 방문자 수
           <img className={sort["TTL_VSTR_CNT"]} src="/img/arrow-bottom.png" />
         </div>
-        <div onClick={onClickOrderChangeHandler.bind(this, "ADPT_YN")}>
+        <div onClick={onOrderChangeHandler.bind(this, "ADPT_YN")}>
           채택 <span className="adopt-count">{adptCnt}</span>
           {" / "}
           <span className="total-adopt-count">{rcrtPrsnn}</span>{" "}
@@ -89,7 +92,24 @@ ApplicantList.item = function applicantItem({
   ttlVstrCnt,
   sttsCd,
   adptYn,
+  onAdopt,
+  adptCnt,
+  rcrtPrsnn,
+  cmpnId,
 }) {
+  const onClickAdopt = () => {
+    if (adptYn === "N" && adptCnt === rcrtPrsnn) {
+      alert("채택 인원이 모두 선택하셨습니다.");
+    } else {
+      const params = {
+        cmpnPstAdptId: `${cmpnPstAdptId}`,
+        adptYn: `${adptYn}`,
+        cmpnId: `${cmpnId}`,
+      };
+      onAdopt(params);
+    }
+  };
+
   return (
     <>
       <div className="grid-list-header list-applicant applicant">
@@ -127,6 +147,7 @@ ApplicantList.item = function applicantItem({
             className={
               adptYn === "Y" ? "button_50_30 adopted" : "button_50_30 unadopted"
             }
+            onClick={onClickAdopt}
           >
             채택
           </button>

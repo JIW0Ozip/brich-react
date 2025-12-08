@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import ApplicantList from "./ApplicantList.jsx";
-import { fetchGetApplicants } from "../../http/campaign/campaignFetch.js";
+import {
+  fetchGetApplicants,
+  fetchPutAdopt,
+} from "../../http/campaign/campaignFetch.js";
 import Paginator from "../common/Paginator.jsx";
 
 export default function ApplicantApp() {
@@ -8,6 +11,8 @@ export default function ApplicantApp() {
   const [sortCol, setSortCol] = useState();
   const [order, setOrder] = useState();
   const [pageNo, setPageNo] = useState();
+  const [keyword, setKeyword] = useState();
+  const [isChangeAdopt, setIsChangeAdopt] = useState(false);
 
   const onClickSortHandler = ({ col, ord }) => {
     setSortCol(col);
@@ -15,9 +20,26 @@ export default function ApplicantApp() {
   };
 
   const onClickMovePageHandler = (pageNo) => {
-    console.log(pageNo);
     setPageNo(pageNo);
   };
+
+  const onClickSearchHandler = (keyword) => {
+    setKeyword(keyword.current.value);
+  };
+
+  const onClickAdoptHandler = async (params) => {
+    params["usrId"] = "USR-20240413-000007";
+    const fetchResult = await fetchPutAdopt(params);
+    if (fetchResult) {
+      setIsChangeAdopt(true);
+    }
+  };
+
+  useEffect(() => {
+    if (isChangeAdopt === true) {
+      setIsChangeAdopt(false);
+    }
+  }, [isChangeAdopt]);
 
   useEffect(() => {
     const getFetch = async () => {
@@ -26,37 +48,45 @@ export default function ApplicantApp() {
         sortCol,
         order,
         pageNo,
+        keyword,
       });
       setApplicant(fetchResult);
     };
     getFetch();
-  }, [sortCol, order, pageNo]);
+  }, [sortCol, order, pageNo, keyword, isChangeAdopt]);
 
   return (
     <div className="campaign-wrapper">
       <div className="campaign-list-wrapper">
-        <ApplicantList.header
-          rcrtEndDt={applicant?.body.campaignInfo.rcrtEndDt}
-          adptCnt={applicant?.body.adoptCount}
-          rcrtPrsnn={applicant?.body.campaignInfo.rcrtPrsnn}
-          onSort={onClickSortHandler}
-        />
-        {applicant?.body.applicantList.map((blogger) => (
-          <ApplicantList.item
-            key={blogger.cmpnPstAdptId}
-            pnltCnt={blogger.userInfo.pnltCnt}
-            cmpnPstAdptId={blogger.cmpnPstAdptId}
-            logId={blogger.userInfo.logId}
-            usrId={blogger.userInfo.usrId}
-            blgAddrs={blogger.userInfo.blgAddrs}
-            avrgVstrCnt={blogger.userInfo.avrgVstrCnt}
-            blgNghbrCnt={blogger.userInfo.blgNghbrCnt}
-            scrpCnt={blogger.userInfo.scrpCnt}
-            ttlVstrCnt={blogger.userInfo.ttlVstrCnt}
-            sttsCd={applicant?.body.campaignInfo.sttsCd}
-            adptYn={blogger.adptYn}
+        <ApplicantList>
+          <ApplicantList.header
+            rcrtEndDt={applicant?.body.campaignInfo.rcrtEndDt}
+            adptCnt={applicant?.body.adoptCount}
+            rcrtPrsnn={applicant?.body.campaignInfo.rcrtPrsnn}
+            onSort={onClickSortHandler}
+            onSearch={onClickSearchHandler}
           />
-        ))}
+          {applicant?.body.applicantList.map((blogger) => (
+            <ApplicantList.item
+              key={blogger.cmpnPstAdptId}
+              pnltCnt={blogger.userInfo.pnltCnt}
+              cmpnPstAdptId={blogger.cmpnPstAdptId}
+              logId={blogger.userInfo.logId}
+              usrId={blogger.userInfo.usrId}
+              blgAddrs={blogger.userInfo.blgAddrs}
+              avrgVstrCnt={blogger.userInfo.avrgVstrCnt}
+              blgNghbrCnt={blogger.userInfo.blgNghbrCnt}
+              scrpCnt={blogger.userInfo.scrpCnt}
+              ttlVstrCnt={blogger.userInfo.ttlVstrCnt}
+              sttsCd={applicant?.body.campaignInfo.sttsCd}
+              adptYn={blogger.adptYn}
+              onAdopt={onClickAdoptHandler}
+              adptCnt={applicant?.body.adoptCount}
+              rcrtPrsnn={applicant?.body.campaignInfo.rcrtPrsnn}
+              cmpnId={applicant?.body.campaignInfo.cmpnId}
+            />
+          ))}
+        </ApplicantList>
       </div>
       <Paginator
         havePrevPageGroup={applicant?.paginator.havePrevPageGroup}
