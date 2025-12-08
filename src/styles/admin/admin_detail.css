@@ -73,7 +73,21 @@ pre {
   flex-wrap: wrap;
 }
 
+/* 블로그 수동 인증 input */
 .detail-value input[type="text"] {
+  padding: 8px 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  font-size: 0.95rem;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 300px;
+  transition: border-color 0.2s;
+}
+
+/* 수정 가능한 정보 */
+.modify-value {
+  color: #333;
   padding: 8px 10px;
   border: 1px solid #d1d5db;
   border-radius: 4px;

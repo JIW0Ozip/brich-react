@@ -96,6 +96,29 @@ export const fetchGetUserDetail = async (usrId) => {
 };
 
 /**
+ * 블로그 전체 카테고리 리스트
+ */
+export const fetchGetBlogCategoryList = async () => {
+  const fetchResult = await fetch(`${API_PORT}/api/admin/blogcategory-list`, {
+    // headers: {
+    //   Authorization: localStorage.getItem("__token__"),
+    // },
+  });
+
+  if (!fetchResult.ok) {
+    throw new Error("서버 연결 실패");
+  }
+
+  const json = await fetchResult.json();
+
+  if (json.error) {
+    throw new Error(JSON.stringify(json.error));
+  }
+  console.log(json.body);
+  return json.body;
+};
+
+/**
  * 회원 정보 수정 - 블로거
  */
 /**
@@ -109,11 +132,57 @@ export const fetchGetUserDetail = async (usrId) => {
 /**
  * 광고주 - 가입 승인
  */
-export const fetchApproveUser = async (usrId, adminId) => {};
+export const fetchApproveUser = async (usrId, adminId) => {
+  const fetchResult = await fetch(
+    `${API_PORT}/api/admin/regist-approve/${usrId}`,
+    {
+      method: "PUT",
+      body: JSON.stringify({ adminId: adminId }),
+      headers: {
+        "Content-Type": "application/json",
+        // Authorization: localStorage.getItem("__token__"),
+      },
+    }
+  );
+
+  if (!fetchResult.ok) {
+    throw new Error("서버와 통신에 실패했습니다.");
+  }
+
+  const json = await fetchResult.json();
+  if (json.error) {
+    throw new Error(JSON.stringify(json.error));
+  }
+
+  return json.body;
+};
 
 /**
  * 광고주 - 가입 반려
  */
-export const fetchRejectUser = async (usrId, adminId) => {};
+export const fetchRejectUser = async (usrId, adminId) => {
+  const fetchResult = await fetch(
+    `${API_PORT}/api/admin/regist-reject/${usrId}`,
+    {
+      method: "PUT",
+      body: JSON.stringify({ adminId: adminId }),
+      headers: {
+        "Content-Type": "application/json",
+        // Authorization: localStorage.getItem("__token__"),
+      },
+    }
+  );
+
+  if (!fetchResult.ok) {
+    throw new Error("서버와 통신에 실패했습니다.");
+  }
+
+  const json = await fetchResult.json();
+  if (json.error) {
+    throw new Error(JSON.stringify(json.error));
+  }
+
+  return json.body;
+};
 
 // 회원 징계

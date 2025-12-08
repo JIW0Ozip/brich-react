@@ -2,17 +2,18 @@ import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import {
   fetchApproveUser,
-  fetchGetUserDetail,
   fetchRejectUser,
+  fetchGetUserDetail,
 } from "../../../http/admin/user/adminUserFetch.js";
 import "@/styles/admin/admin_detail.css";
-// import { CheckModal } from "../../../ui/Modal.jsx";
-
 import BloggerDetail from "./BloggerDetail.jsx";
 import AdvertiserDetail from "./AdvertiserDetail.jsx";
 
 export default function UserDetail() {
   console.log("UserDetail 렌더링 완료");
+
+  // 임시 관리자 usrId
+  const CURRENT_ADMIN_ID = "SYSTEM";
 
   const { usrId } = useParams();
 
@@ -28,6 +29,9 @@ export default function UserDetail() {
   // 처리 로딩 상태
   const [isProcessing, setIsProcessing] = useState(false);
 
+  // 수정 모드 체크용
+  const [isModify, setIsmodify] = useState(false);
+
   // 모달 상태/값 제어 state
   // const [modalState, setModalState] = useState({
   //   isOpen: false,
@@ -36,7 +40,7 @@ export default function UserDetail() {
   //   content: "",
   // });
 
-  // 가입 반려/승인 fetch
+  // 가입 반려, 승인 fetch
   const openAlertHandler = async (type) => {
     const actionText = type === "APPROVE" ? "승인" : "반려";
 
@@ -51,6 +55,7 @@ export default function UserDetail() {
 
     try {
       let message = "";
+      let redirectPath = undefined;
 
       if (type === "APPROVE") {
         await fetchApproveUser(usrId, CURRENT_ADMIN_ID);
@@ -58,17 +63,18 @@ export default function UserDetail() {
       } else if (type === "REJECT") {
         await fetchRejectUser(usrId, CURRENT_ADMIN_ID);
         message = `가입 ${actionText} 처리가 완료되었습니다.`;
+        redirectPath = "/admin/user-list";
       }
 
       // 성공 후 처리
-      window.alert(message);
-      window.location.reload(); // 새로고침으로 목록 상태 갱신
+      alert(message);
+      redirectPath ? (window.location.href = redirectPath) : location.reload();
     } catch (err) {
       // 실패 후 처리
       const errorMessage =
         err.message || `${actionText} 처리 중 알 수 없는 오류 발생.`;
       setError(errorMessage);
-      window.alert(`처리 실패: ${errorMessage}`);
+      alert(`처리 실패: ${errorMessage}`);
     } finally {
       // 처리 종료
       setIsProcessing(false);
@@ -93,6 +99,15 @@ export default function UserDetail() {
     })();
   }, []);
 
+  // (수정 모드) 일반 텍스트/숫자 필드 핸들러
+  const handleInputChange = (event) => {
+    const { name, value } = event.target;
+    setUserInfo((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
   // 로딩 중일 경우
   if (loading) {
     return <div className="loading-msg">회원 정보를 불러오는 중입니다...</div>;
@@ -115,29 +130,68 @@ export default function UserDetail() {
           <div className="detail-info">
             <div className="detail-row">
               <div className="detail-key">아이디</div>
-              <div className="detail-value">{userInfo.logId}</div>
+
+              <div className="detail-value">
+                {!isModify ? (
+                  userInfo.logId
+                ) : (
+                  <input
+                    text="text"
+                    className="modify-value"
+                    defaultValue={userInfo.logId}
+                  />
+                )}
+              </div>
             </div>
 
             <div className="detail-row">
               <div className="detail-key">이메일</div>
-              <div className="detail-value">{userInfo.eml}</div>
+              <div className="detail-value">
+                {!isModify ? (
+                  userInfo.eml
+                ) : (
+                  <input
+                    text="text"
+                    className="modify-value"
+                    defaultValue={userInfo.eml}
+                  />
+                )}
+              </div>
             </div>
 
             <div className="detail-row">
               <div className="detail-key">이름</div>
-              <div className="detail-value">{userInfo.nm}</div>
+              <div className="detail-value">
+                {!isModify ? (
+                  userInfo.nm
+                ) : (
+                  <input
+                    text="text"
+                    className="modify-value"
+                    defaultValue={userInfo.nm}
+                  />
+                )}
+              </div>
             </div>
 
             {/* 블로거/광고주 전용 정보 들어갈 곳 */}
             {/* 블로거 전용 정보 */}
             {(userInfo.autr === "ROLE-20251203-000002" ||
               userInfo.autr === "ROLE-20251203-000003") && (
-              <BloggerDetail userInfo={userInfo} />
+              <BloggerDetail
+                userInfo={userInfo}
+                isModify={isModify}
+                setUserInfo={setUserInfo}
+              />
             )}
             {/* 광고주 전용 정보 */}
             {userInfo.autr === "ROLE-20251203-000004" &&
               userInfo.accntBlckStts !== "R" && (
-                <AdvertiserDetail userInfo={userInfo} />
+                <AdvertiserDetail
+                  userInfo={userInfo}
+                  isModify={isModify}
+                  setUserInfo={setUserInfo}
+                />
               )}
 
             <div className="detail-row section-separator-top">
@@ -158,35 +212,59 @@ export default function UserDetail() {
 
           <div className="btn-group">
             {/* 그 상태 코드가 N일 경우에만 출력 */}
-            {userInfo.accntBlckStts === "N" && (
-              <>
-                <div className="penalty-options">
-                  <label htmlFor="warning">경고</label>
-                  <input
-                    type="radio"
-                    id="warning"
-                    name="penalty-option"
-                    className="option_item"
-                    value="warning"
-                  />
+            {!isModify ? (
+              userInfo.accntBlckStts === "N" && (
+                <>
+                  <div className="penalty-options">
+                    <label htmlFor="warning">경고</label>
+                    <input
+                      type="radio"
+                      id="warning"
+                      name="penalty-option"
+                      className="option_item"
+                      value="warning"
+                    />
 
-                  <label htmlFor="ban">정지</label>
-                  <input
-                    type="radio"
-                    id="ban"
-                    name="penalty-option"
-                    className="option_item"
-                    value="ban"
-                  />
+                    <label htmlFor="ban">정지</label>
+                    <input
+                      type="radio"
+                      id="ban"
+                      name="penalty-option"
+                      className="option_item"
+                      value="ban"
+                    />
 
-                  <button className="penalty-btn control-btn save-btn">
-                    처리
+                    <button className="penalty-btn control-btn save-btn">
+                      처리
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    className="control-btn modify-btn"
+                    onClick={() => {
+                      setIsmodify(true);
+                    }}
+                  >
+                    수정
                   </button>
-                </div>
+                </>
+              )
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className="control-btn cancel-btn modify-btn"
+                  onClick={() => {
+                    setIsmodify(false);
+                  }}
+                >
+                  취소
+                </button>
 
-                <a href="/admin/user_modify/{usrId}">
-                  <button className="control-btn modify-btn">수정</button>
-                </a>
+                <button type="button" className="control-btn save-btn">
+                  완료
+                </button>
               </>
             )}
 

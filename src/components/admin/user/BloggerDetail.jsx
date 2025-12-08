@@ -1,6 +1,55 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { fetchGetBlogCategoryList } from "../../../http/admin/user/adminUserFetch";
 
-export default function BloggerDetail({ userInfo }) {
+export default function BloggerDetail({ userInfo, setUserInfo, isModify }) {
+  // 블로그 전체 카테고리
+  const [blogCategory, setBlogCategory] = useState([]);
+
+  // 수정될 항목들의 임시 데이터 관리
+  const [localUserInfo, setLocalUserInfo] = useState({});
+
+  // 블로그 전체 카테고리 받아오는 fetch
+  useEffect(() => {
+    if (isModify) {
+      setLocalUserInfo(JSON.parse(JSON.stringify(userInfo))); // 에러!!!
+      (async () => {
+        try {
+          const fetchResult = await fetchGetBlogCategoryList();
+          setBlogCategory(fetchResult);
+        } catch (err) {
+          console.log("블로그 전체 카테고리 로딩 실패: ", err);
+        }
+      })();
+    } else {
+      return;
+    }
+  }, [isModify]);
+
+  // 수정 항목들의 onChange 이벤트 발생 시 실행
+  const categoryChangeHandler = (event) => {
+    const { value, checked } = event.target; // value: cdId
+
+    setLocalUserInfo((prev) => {
+      let newCategories = [...prev.usrBlgCtg]; // 기존 카테고리 복사
+
+      if (checked) {
+        newCategories.push({
+          cdId: value,
+          cdNm: event.target.getAttribute("data-cd-nm"),
+        });
+      } else {
+        // 체크 해제 시: 해당 카테고리 제거
+        newCategories = newCategories.filter((cat) => cat.cdId !== value);
+      }
+
+      return {
+        ...prev,
+        usrBlgCtg: newCategories,
+      };
+    });
+  };
+
   return (
     <>
       <div className="detail-row">
@@ -93,16 +142,20 @@ export default function BloggerDetail({ userInfo }) {
       <div className="detail-row">
         <div className="detail-key">활동 지역</div>
         <div className="detail-value">
-          {/* <!-- 활동 지역 수정 영역 모달 필요 (복잡한 로직은 JS에서 처리된다고 가정) --> */}
-          {/* <span className="placeholder-text">[수정 로직 필요]</span>   */}
-
-          {/* 반복 필요 */}
-          {userInfo.usrAr.length > 0 ? (
-            userInfo.usrAr.map((area) => (
-              <span key={area.cdId}>[{area.cdNm}]&nbsp;</span>
-            ))
+          {!isModify ? (
+            <>
+              {/* 반복 필요 */}
+              {userInfo.usrAr.length > 0 ? (
+                userInfo.usrAr.map((area) => (
+                  <span key={area.cdId}>[{area.cdNm}]&nbsp;</span>
+                ))
+              ) : (
+                <span>-</span>
+              )}
+            </>
           ) : (
-            <span>-</span>
+            // 회원 지역 설정 모달 필요
+            <input type="text" defaultValue="모달 필요" readOnly />
           )}
         </div>
       </div>
@@ -110,17 +163,39 @@ export default function BloggerDetail({ userInfo }) {
       <div className="detail-row">
         <div className="detail-key">블로그 카테고리</div>
         <div className="detail-value">
-          {/* 수정 시 fetch 및 반복 필요 */}
-          {/* <input type="checkbox" className="modify-values category-checkbox" name="blogCategory" 
-                          value="${categoryInfo.cdId}" />
-                   <label className="category-label">${categoryInfo.cdNm}</label> */}
-          {/* 반복 필요 */}
-          {userInfo.usrBlgCtg.length > 0 ? (
-            userInfo.usrBlgCtg.map((category) => (
-              <span key={category.cdId}>[{category.cdNm}]&nbsp;</span>
-            ))
+          {!isModify ? (
+            <>
+              {/* 반복 필요 */}
+              {userInfo.usrBlgCtg.length > 0 ? (
+                userInfo.usrBlgCtg.map((category) => (
+                  <span key={category.cdId}>[{category.cdNm}]&nbsp;</span>
+                ))
+              ) : (
+                <span>-</span>
+              )}
+            </>
           ) : (
-            <span>-</span>
+            // 2. 수정 모드
+            blogCategory.map((category) => (
+              <span key={category.cdId}>
+                <input
+                  type="checkbox"
+                  name="blogcategory"
+                  id={`category-${category.cdId}`}
+                  value={category.cdId}
+                  data-cd-nm={category.cdNm}
+                  defaultChecked={localUserInfo.usrBlgCtg?.some(
+                    (selectedCategory) =>
+                      selectedCategory.cdId === category.cdId
+                  )}
+                  onChange={categoryChangeHandler}
+                />
+                <label htmlFor={`category-${category.cdId}`}>
+                  {category.cdNm}
+                </label>
+                &nbsp;
+              </span>
+            ))
           )}
         </div>
       </div>
