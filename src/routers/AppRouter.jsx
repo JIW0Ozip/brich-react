@@ -10,17 +10,13 @@ import CampaignWrite from "../components/campaign/CampaignWrite.jsx";
 import RoleType from "../components/user/RoleType.jsx";
 import SignUp from "../components/user/SignUp.jsx";
 import RegistApp from "../components/user/RegistApp.jsx";
+import CampaignDetail from "../components/campaign/CampaignDetail.jsx";
 
 const routes = createBrowserRouter([
   {
     path: "/",
     element: <MainLayout />,
     children: [
-      {
-        path: "CampaignMain",
-        element: <CampaignMain />,
-        children: [],
-      },
       {
         path: "admin/user-list",
         element: <UserList />,
@@ -47,6 +43,14 @@ const routes = createBrowserRouter([
           {
             path: "write",
             element: <CampaignWrite />,
+          },
+          {
+            path: "main",
+            element: <CampaignMain />,
+          },
+          {
+            path: "detail/:campaignId",
+            element: <CampaignDetail />,
           },
         ],
       },

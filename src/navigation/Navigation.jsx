@@ -65,7 +65,7 @@ export function LeftNavigation({ children }) {
                   </a>
                 </li>
                 <li className="menu-campaignmain-selected">
-                  <NavLink to="/campaignmain">캠페인</NavLink>
+                  <NavLink to="/campaign/main">캠페인</NavLink>
                 </li>
               </ul>
             </li>

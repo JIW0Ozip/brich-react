@@ -94,13 +94,18 @@ export default function CampaignMain() {
   const onChangeSortBy = (event) => {
     setSortBy(event.target.value);
   };
+  const onSubmit = (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+    }
+  };
 
   return (
     <>
-      <div class="main flex-column side-padding">
-        <div class="px36blue campaign-title-area height-center">캠페인</div>
-        <form class="search-section">
-          <div class="category-area flex-row text-align">
+      <div className="main flex-column side-padding">
+        <div className="px36blue campaign-title-area height-center">캠페인</div>
+        <form className="search-section">
+          <div className="category-area flex-row text-align">
             {categoryList.map((item) => (
               <label className="category-radio ">
                 <input
@@ -124,16 +129,17 @@ export default function CampaignMain() {
             ))}
           </div>
 
-          <div class="search-area flex-row">
+          <div className="search-area flex-row">
             <input
-              class="search-input"
+              className="search-input"
               type="text"
               name="searchKeyword"
               placeholder="Search"
               onChange={onChangeSearchKeyword}
+              onSubmit={onSubmit}
             />
             <select
-              class="sortBy"
+              className="sortBy"
               name="sortBy"
               value={sortBy}
               onChange={onChangeSortBy}
