@@ -81,6 +81,16 @@ export const fetchGetPostDenyHistories = async ({ cmpnPstAdptId }) => {
   return json.body;
 };
 
+export const fetchPutPostApprove = async ({ cmpnPstAdptId }) => {
+  const fetchResult = await fetch(
+    API_PORT + `/api/v1/campaign/post-approve/${cmpnPstAdptId}`,
+    { method: "PUT" }
+  );
+
+  const json = await fetchResult.json();
+  return json;
+};
+
 // ========================================================================= 태현
 export const fetchGetCampaignMain = async () => {
   const fetchResult = await fetch(

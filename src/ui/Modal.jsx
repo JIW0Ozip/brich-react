@@ -1,7 +1,7 @@
 import { createPortal } from "react-dom";
 import CampaignBlock from "../components/campaign/CampaignBlock";
-import { useEffect, useImperativeHandle, useState } from "react";
-import { fetchGetPostDenyHistories } from "../http/campaign/campaignFetch";
+import { useImperativeHandle, useState } from "react";
+import { fetchPutPostApprove } from "../http/campaign/campaignFetch";
 
 export function Area({ cdId, cdNm }) {
   const area = (
@@ -46,6 +46,8 @@ export function ViewPost({
   onClose,
   denyHist,
   pstSttsCd,
+  cmpnPstAdptId,
+  onResponse
 }) {
   const [show, setShow] = useState();
   const [showDeny, setDenyShow] = useState(false);
@@ -67,6 +69,15 @@ export function ViewPost({
   const onShowContainerHandler = () => {
     setShowContainer(showContainer === false ? true : false);
   };
+  
+  const onPostApproveHandler = async () => {
+    const update = await fetchPutPostApprove({cmpnPstAdptId: cmpnPstAdptId});
+
+    if (update) {
+      onClose();
+      onResponse();
+    }
+  }
 
   const modalStyle = {
     display: show ? "flex" : "none",
@@ -94,7 +105,7 @@ export function ViewPost({
         <div className="button-list"></div>
         {denyCount < 3 && pstSttsCd !== "6004" && (
           <div className="button-list">
-            <button type="button" className="button_120_50 post-approve">
+            <button type="button" className="button_120_50 post-approve" onClick={onPostApproveHandler}>
               승인
             </button>
             <button

@@ -55,6 +55,7 @@ AdoptList.item = function AdoptItem({
   cnfmDt,
   cmpnCdNm,
   denyCount,
+  onResponse
 }) {
   const modalRef = useRef();
 
@@ -161,6 +162,8 @@ AdoptList.item = function AdoptItem({
         onClose={onCloseModalHandler}
         denyHist={denyHist}
         pstSttsCd={pstSttsCd}
+        cmpnPstAdptId={cmpnPstAdptId}
+        onResponse={onResponse}
       />
     </>
   );

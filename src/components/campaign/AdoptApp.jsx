@@ -4,10 +4,12 @@ import { fetchGetAdopts } from "../../http/campaign/campaignFetch.js";
 import Paginator from "../common/Paginator.jsx";
 
 export default function AdoptApp() {
+  
   const [adoptList, setAdoptList] = useState();
   const [sortCol, setSortCol] = useState();
   const [order, setOrder] = useState();
   const [pageNo, setPageNo] = useState();
+  const [isPostResponse, setIsPostResponse] = useState(false);
 
   const onClickSortHandler = ({ col, ord }) => {
     setSortCol(col);
@@ -17,6 +19,16 @@ export default function AdoptApp() {
   const onClickMovePageHandler = (pageNo) => {
     setPageNo(pageNo);
   };
+
+  const onPostResponse = () => {
+    setIsPostResponse(true);
+  }
+
+  useEffect(() => {
+    if(isPostResponse) {
+      setIsPostResponse(false);
+    }
+  }, [isPostResponse]);
 
   useEffect(() => {
     const getFetch = async () => {
@@ -29,7 +41,7 @@ export default function AdoptApp() {
       setAdoptList(fetchResult);
     };
     getFetch();
-  }, [sortCol, order, pageNo]);
+  }, [sortCol, order, pageNo, isPostResponse]);
 
   return (
     <div className="campaign-wrapper">
@@ -55,6 +67,7 @@ export default function AdoptApp() {
               title={adoptList?.body.campaignInfo.cmpnTitle}
               cnfmDt={adoptList?.body.campaignInfo.cnfmDt}
               cmpnCdNm={adoptList?.body.cmpnCdNm}
+              onResponse={onPostResponse}
             />
           ))}
         </AdoptList>
