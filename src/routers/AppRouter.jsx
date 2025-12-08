@@ -89,11 +89,7 @@ const routes = createBrowserRouter([
       },
       {
         path: "dashboard",
-        element: (
-          <UserContextProvider>
-            <DashboardApp />
-          </UserContextProvider>
-        ),
+        element: <DashboardApp />,
         children: [],
       },
     ],

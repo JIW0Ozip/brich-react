@@ -189,11 +189,6 @@ export default function DashboardApp() {
           <span class="sub-info">▲ 2.1% 지난 주 대비</span>
           <canvas id="dailyVisitorChart"></canvas>
         </div>
-        // 블로그 지수 const labels = [
-        {/* <c:forEach items="${index}" var="row" varStatus="st">
-					"${row.statDt}"<c:if test="${!st.last}">,</c:if>
-				</c:forEach> */}
-        ];
       </div>
     </div>
   );

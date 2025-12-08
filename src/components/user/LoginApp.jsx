@@ -5,7 +5,7 @@ import { UserContext } from "../../contexts/UserContext.jsx";
 import { Link, useNavigate } from "react-router-dom";
 
 export default function LoginApp() {
-  const { login } = useContext(UserContext);
+  const { login, user } = useContext(UserContext);
   const navigate = useNavigate();
   const loginRef = useRef({
     logId: undefined,
@@ -19,7 +19,15 @@ export default function LoginApp() {
     const jwt = await fetchJwt(logId, pswrd);
     localStorage.setItem("_token_", jwt);
     onPostLogin();
-    navigate("/dashboard ");
+    if (user && user.roles.includes("ROLE_BLG")) {
+      navigate("/dashboard");
+    }
+    if (user && user.roles.includes("ROLE_ADMIN")) {
+      navigate("/admin/user-list");
+    }
+    if (user && user.roles.includes("ROLE_ADV")) {
+      navigate("/campaignmain");
+    }
   };
   return (
     <div className="login-body">
