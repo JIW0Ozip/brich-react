@@ -44,12 +44,8 @@ export function ViewPost({
   title,
   cnfmDt,
   cmpnCdNm,
-  pstUrl,
-  denyCount,
   onClose,
   denyHist,
-  pstSttsCd,
-  cmpnPstAdptId,
   onResponse,
   cmpnId,
 }) {
@@ -59,13 +55,21 @@ export function ViewPost({
     file: undefined,
   });
 
+  const [require, setRequire] = useState({
+    pstUrl: undefined,
+    denyCount: undefined,
+    pstSttsCd: undefined,
+    cmpnPstAdptId: undefined,
+  });
+
   const [show, setShow] = useState();
   const [showDeny, setDenyShow] = useState(false);
   const [showContainer, setShowContainer] = useState(false);
   const [autoActive, setAutoActive] = useState(false);
 
   useImperativeHandle(modalRef, () => ({
-    open() {
+    open({ cmpnPstAdptId, pstUrl, denyCount, pstSttsCd }) {
+      setRequire({ cmpnPstAdptId, pstUrl, denyCount, pstSttsCd });
       setShow(true);
     },
     close() {
@@ -92,7 +96,9 @@ export function ViewPost({
   };
 
   const postApproveHandler = async () => {
-    const update = await fetchPutPostApprove({ cmpnPstAdptId: cmpnPstAdptId });
+    const update = await fetchPutPostApprove({
+      cmpnPstAdptId: require.cmpnPstAdptId,
+    });
 
     if (update) {
       onClose();
@@ -131,7 +137,7 @@ export function ViewPost({
   const onPostDenyHandler = async () => {
     if (autoActive) {
       const update = await fetchPostPostDeny({
-        cmpnPstAdptId,
+        cmpnPstAdptId: require.cmpnPstAdptId,
         cmpnId,
         reason: denyRef.current.reason.value,
         pstDdln: denyRef.current.pstDdln.value,
@@ -171,12 +177,12 @@ export function ViewPost({
         <div>포스팅 보기</div>
         <div>
           포스팅 URL :
-          <a className="post-url" href={pstUrl} target="_blank">
-            {pstUrl}
+          <a className="post-url" href={require.pstUrl} target="_blank">
+            {require.pstUrl}
           </a>
         </div>
         <div className="button-list"></div>
-        {denyCount < 3 && pstSttsCd !== "6004" && (
+        {require.denyCount < 3 && require.pstSttsCd !== "6004" && (
           <div className="button-list">
             <button
               type="button"
@@ -199,7 +205,7 @@ export function ViewPost({
           <img src="/img/arrow-bottom.png" />
         </div>
         <div className="deny-history" style={denyHistStyle}>
-          <div>{`반려: ${denyCount} 회`}</div>
+          <div>{`반려: ${require.denyCount} 회`}</div>
           <div>반려는 3회까지 가능합니다.</div>
 
           {denyHist?.map((hist, index) => (

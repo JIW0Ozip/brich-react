@@ -1,8 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import AdoptList from "./AdoptList.jsx";
-import { fetchGetAdopts } from "../../http/campaign/campaignFetch.js";
+import {
+  fetchGetAdopts,
+  fetchGetPostDenyHistories,
+} from "../../http/campaign/campaignFetch.js";
 import StyledPaginator from "../common/StyledPaginator.jsx";
 import paginatorStyle from "../common/Paginator.module.css";
+import { ViewPost } from "../../ui/Modal.jsx";
 
 export default function AdoptApp() {
   const [adoptList, setAdoptList] = useState();
@@ -22,6 +26,30 @@ export default function AdoptApp() {
 
   const onPostResponse = () => {
     setIsPostResponse(true);
+  };
+
+  const modalRef = useRef();
+
+  const [denyHist, setDenyHist] = useState();
+
+  const onShowModalHandler = async ({
+    cmpnPstAdptId,
+    pstUrl,
+    denyCount,
+    pstSttsCd,
+  }) => {
+    modalRef.current.open({
+      cmpnPstAdptId,
+      pstUrl,
+      denyCount,
+      pstSttsCd,
+    });
+    const fetchResult = await fetchGetPostDenyHistories({ cmpnPstAdptId });
+    setDenyHist(fetchResult);
+  };
+
+  const onCloseModalHandler = () => {
+    modalRef.current.close();
   };
 
   useEffect(() => {
@@ -44,49 +72,62 @@ export default function AdoptApp() {
   }, [sortCol, order, pageNo, isPostResponse]);
 
   return (
-    <div className="campaign-wrapper">
-      <div className="campaign-list-wrapper">
-        <AdoptList>
-          <AdoptList.header
-            cmpnEndDt={adoptList?.body.campaignInfo.cmpnEndDt}
-            onSort={onClickSortHandler}
-          />
-          {adoptList?.body.adoptList.map((adopt) => (
-            <AdoptList.item
-              key={adopt.cmpnPstAdptId}
-              cmpnPstAdptId={adopt.cmpnPstAdptId}
-              usrId={adopt.userInfo.usrId}
-              logId={adopt.userInfo.logId}
-              blgAddrs={adopt.userInfo.blgAddrs}
-              pstSttsCd={adopt.pstSttsCd}
-              postCdNm={adopt.postCdNm}
-              pstDdln={adopt.pstDdln}
-              chtRmId={adopt.chtRmId}
-              pstUrl={adopt.pstUrl}
-              denyCount={adopt.denyCount}
-              title={adoptList?.body.campaignInfo.cmpnTitle}
-              cnfmDt={adoptList?.body.campaignInfo.cnfmDt}
-              cmpnCdNm={adoptList?.body.cmpnCdNm}
-              onResponse={onPostResponse}
-              cmpnId={adoptList?.body.campaignInfo.cmpnId}
+    <>
+      <div className="campaign-wrapper">
+        <div className="campaign-list-wrapper">
+          <AdoptList>
+            <AdoptList.header
+              cmpnEndDt={adoptList?.body.campaignInfo.cmpnEndDt}
+              onSort={onClickSortHandler}
             />
-          ))}
-        </AdoptList>
+            {adoptList?.body.adoptList.map((adopt) => (
+              <AdoptList.item
+                key={adopt.cmpnPstAdptId}
+                cmpnPstAdptId={adopt.cmpnPstAdptId}
+                usrId={adopt.userInfo.usrId}
+                logId={adopt.userInfo.logId}
+                blgAddrs={adopt.userInfo.blgAddrs}
+                pstSttsCd={adopt.pstSttsCd}
+                postCdNm={adopt.postCdNm}
+                pstDdln={adopt.pstDdln}
+                chtRmId={adopt.chtRmId}
+                pstUrl={adopt.pstUrl}
+                denyCount={adopt.denyCount}
+                title={adoptList?.body.campaignInfo.cmpnTitle}
+                cnfmDt={adoptList?.body.campaignInfo.cnfmDt}
+                cmpnCdNm={adoptList?.body.cmpnCdNm}
+                onResponse={onPostResponse}
+                cmpnId={adoptList?.body.campaignInfo.cmpnId}
+                onShow={onShowModalHandler}
+              />
+            ))}
+          </AdoptList>
 
-        <div className={paginatorStyle.paginatorWrapper}>
-          <StyledPaginator
-            havePrevPageGroup={adoptList?.paginator.havePrevPageGroup}
-            prevGroupStartPageNo={adoptList?.paginator.prevGroupStartPageNo}
-            groupStartPageNo={adoptList?.paginator.groupStartPageNo}
-            groupEndPageNo={adoptList?.paginator.groupEndPageNo}
-            pageNo={adoptList?.paginator.pageNo}
-            haveNextPageGroup={adoptList?.paginator.haveNextPageGroup}
-            nextGroupStartPageNo={adoptList?.paginator.nextGroupStartPageNo}
-            pageCount={adoptList?.paginator.pageCount}
-            onMove={onClickMovePageHandler}
-          />
+          <div className={paginatorStyle.paginatorWrapper}>
+            <StyledPaginator
+              havePrevPageGroup={adoptList?.paginator.havePrevPageGroup}
+              prevGroupStartPageNo={adoptList?.paginator.prevGroupStartPageNo}
+              groupStartPageNo={adoptList?.paginator.groupStartPageNo}
+              groupEndPageNo={adoptList?.paginator.groupEndPageNo}
+              pageNo={adoptList?.paginator.pageNo}
+              haveNextPageGroup={adoptList?.paginator.haveNextPageGroup}
+              nextGroupStartPageNo={adoptList?.paginator.nextGroupStartPageNo}
+              pageCount={adoptList?.paginator.pageCount}
+              onMove={onClickMovePageHandler}
+            />
+          </div>
         </div>
       </div>
-    </div>
+      <ViewPost
+        modalRef={modalRef}
+        title={adoptList?.body.campaignInfo.cmpnTitle}
+        cnfmDt={adoptList?.body.campaignInfo.cnfmDt}
+        cmpnCdNm={adoptList?.body.cmpnCdNm}
+        onClose={onCloseModalHandler}
+        denyHist={denyHist}
+        onResponse={onPostResponse}
+        cmpnId={adoptList?.body.campaignInfo.cmpnId}
+      />
+    </>
   );
 }
