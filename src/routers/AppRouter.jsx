@@ -29,6 +29,10 @@ import InqrList from "../components/help/InqrList.jsx";
 import InqrView from "../components/help/InqrView.jsx";
 import InqrWrite from "../components/help/InqrWrite.jsx";
 import Faq from "../components/help/Faq.jsx";
+import ChatApp from "../components/chat/ChatApp.jsx";
+import ChatRoomList from "../components/chat/ChatRoomList.jsx";
+import ChatRoom from "../components/chat/ChatRoom.jsx";
+import CampaignList from "../components/chat/CampaignList.jsx";
 
 const routes = createBrowserRouter([
   {
@@ -81,19 +85,19 @@ const routes = createBrowserRouter([
       },
       {
         path: "chat",
-        element: <></>,
+        element: <ChatApp />,
         children: [
           {
             path: "",
-            element: <></>,
+            element: <ChatRoomList />,
           },
           {
             path: "campaigns",
-            element: <></>,
+            element: <CampaignList />,
           },
           {
             path: ":chtRmId",
-            element: <></>,
+            element: <ChatRoom />,
           },
         ],
       },

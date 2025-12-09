@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { fetchGetReportDetail } from "../../http/report/reportFetch";
+import { fetchGetReportDetail } from "../../http/report/reportFetch.js";
 import { useNavigate, useParams } from "react-router-dom";
-import { handleFileDownload } from "../../common/fileDownload";
+import { handleFileDownload } from "../../common/fileDownload.js";
 
 export default function ReportView() {
   const [reportDetail, setReportDetail] = useState(null);
@@ -27,7 +27,7 @@ export default function ReportView() {
 
   return (
     <div className="chat-main">
-      <div className="content-box">
+      <div className="content-box-c content-box-r">
         <div className="report-input">
           <label className="report-title">신고 제목</label>
           <input
@@ -41,7 +41,6 @@ export default function ReportView() {
         {/* TODO ROLE에따른 컬럼 구분  */}
         <div className="report-input">
           <label className="report-title">신고 대상</label>
-
           <input
             className="report-input-tag view-detail"
             id="rptedUsrId"
@@ -49,15 +48,6 @@ export default function ReportView() {
             value={reportDetail?.rptedUsrNm}
             disabled
           />
-
-          <input
-            className="report-input-tag view-detail"
-            id="rptedUsrId"
-            name="rptedUsrId"
-            value={reportDetail?.rptedUsrCmpny}
-            disabled
-          />
-
           <input
             type="hidden"
             id="rptedUsrIdHidden"
@@ -76,7 +66,7 @@ export default function ReportView() {
         <div className="report-input">
           <label className="report-title">신고 내용</label>
           <textarea
-            className="report-input-tag text view-detail"
+            className="report-input-tag text view-detail textarea-c"
             id="rptCn"
             name="rptCn"
             disabled

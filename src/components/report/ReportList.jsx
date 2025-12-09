@@ -1,25 +1,24 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { fetchGetReportList } from "../../http/report/reportFetch";
 import { useNavigate } from "react-router-dom";
 import styles from "../common/Paginator.module.css";
 import StyledPaginator from "../common/StyledPaginator";
+import { UserContext } from "../../contexts/UserContext";
 
 export default function ReportList() {
   const [reportList, setReportList] = useState(null);
-  // const { usrId } = useParams();
   // usercontext에서 가져오는 usrId
-  const usrId = "USR-20250919-000019";
+  const { user } = useContext(UserContext);
+  const usrId = user?.usrId;
   const navigate = useNavigate();
 
   useEffect(() => {
+    if (!usrId) return;
     (async () => {
       const fetchResult = await fetchGetReportList({
         usrId: usrId,
       });
       setReportList(fetchResult);
-      console.log("전체 응답:", fetchResult);
-      console.log("리스트:", fetchResult.body.reportList);
-      console.log("검색 조건:", fetchResult.body.reportSearch);
     })();
   }, [usrId]);
 
