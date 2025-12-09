@@ -40,3 +40,51 @@ export const fetchCheckId = async (id) => {
 
   return json.body;
 };
+
+//카테고리 지역 리스트
+export const fetchGetCategoriesAndAreas = async () => {
+  const fetchResult = await fetch(
+    `${API_PORT}/api/v1/user/categories-and-cities`
+  );
+  if (!fetchResult.ok) {
+    throw new Error("서버와 통신에 실패했습니다.");
+  }
+
+  const json = await fetchResult.json();
+
+  return json.body;
+};
+
+//아이디 찾기
+export const fetchGetUserId = async (name, email) => {
+  const fetchResult = await fetch(
+    `${API_PORT}/api/v1/user/id?nm=${name}&eml=${email}`
+  );
+  if (!fetchResult.ok) {
+    throw new Error("서버와 통신에 실패했습니다.");
+  }
+  const json = await fetchResult.json();
+
+  return json.body;
+};
+
+//비밀번호 재설정
+export const fetchUpdatePassword = async (logId, password) => {
+  const fetchResult = await fetch(`${API_PORT}/api/v1/user/password`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      logId: logId,
+      pswrd: password,
+    }),
+  });
+
+  if (!fetchResult.ok) {
+    throw new Error("서버와 통신에 실패했습니다.");
+  }
+  const json = await fetchResult.json();
+
+  return json.body;
+};
