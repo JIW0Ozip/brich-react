@@ -10,6 +10,8 @@ import CampaignWrite from "../components/campaign/CampaignWrite.jsx";
 import RoleType from "../components/user/RoleType.jsx";
 import SignUp from "../components/user/SignUp.jsx";
 import RegistApp from "../components/user/RegistApp.jsx";
+import CampaignDetail from "../components/campaign/CampaignDetail.jsx";
+import BlogSubmittedMyCampaign from "../components/campaign/BlogSubmittedMyCampaign.jsx";
 import Login from "../components/user/LoginApp.jsx";
 import LoginApp from "../components/user/LoginApp.jsx";
 import UserContextProvider from "../contexts/UserContextProvider.jsx";
@@ -34,9 +36,22 @@ const routes = createBrowserRouter([
     element: <MainLayout />,
     children: [
       {
-        path: "CampaignMain",
-        element: <CampaignMain />,
-        children: [],
+        path: "blog/mycampaign",
+        children: [
+          {
+            path: "submitted",
+            element: <BlogSubmittedMyCampaign />,
+          },
+          // {
+          //   path: "ongoing",
+          //   element: <BlogCampaignOnGoing />,
+          // },
+          // { path: "closed", element: <ClosedCampaign /> },
+          // {
+          //   path: "fav",
+          //   element: <FavCampaign />,
+          // },
+        ],
       },
       {
         path: "campaign",
@@ -53,6 +68,14 @@ const routes = createBrowserRouter([
           {
             path: "write",
             element: <CampaignWrite />,
+          },
+          {
+            path: "main",
+            element: <CampaignMain />,
+          },
+          {
+            path: "main/detail/:campaignId",
+            element: <CampaignDetail />,
           },
         ],
       },

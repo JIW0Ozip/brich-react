@@ -91,14 +91,43 @@ export const fetchPutPostApprove = async ({ cmpnPstAdptId }) => {
   return json;
 };
 
-// ========================================================================= 태현
-export const fetchGetCampaignMain = async () => {
+
+// ==============================================================================
+// ==================================== 태현 =====================================
+// ==============================================================================
+
+// 캠페인 메인 목록 가져오기
+export const fetchGetCampaignMain = async ({
+  category,
+  sortBy,
+  searchKeyword,
+  pageNo,
+  listSize = 16,
+}) => {
+  const fetchResult = await fetch(`${API_PORT}/api/v1/campaign/main`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ category, sortBy, searchKeyword, pageNo, listSize }),
+  });
+
+  if (!fetchResult.ok) {
+    throw new Error("서버와 통신에 실패했습니다.");
+  }
+
+  const json = await fetchResult.json();
+  if (json.error) {
+    throw new Error(JSON.stringify(json.error));
+  }
+
+  return json.body;
+};
+
+export const fetchGetCampaignDetail = async ({ campaignId }) => {
   const fetchResult = await fetch(
-    `http://192.168.211.11:8080/api/v1/boards?pageNo=${pageNo}&listSize=20`,
+    `${API_PORT}/api/v1/campaign/detail/${campaignId}`,
     {
-      headers: {
-        Authorization: localStorage.getItem("_token_"),
-      },
+      method: "GET",
+      headers: { "Content-Type": "application/json" },
     }
   );
 
@@ -111,5 +140,5 @@ export const fetchGetCampaignMain = async () => {
     throw new Error(JSON.stringify(json.error));
   }
 
-  return json;
+  return json.body;
 };

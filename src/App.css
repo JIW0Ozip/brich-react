@@ -119,7 +119,7 @@ ul {
         & li.other-item {
           width: 218px;
         }
-        & > li > a {
+        & > li a {
           padding-left: 55px;
         }
       }
@@ -135,7 +135,7 @@ ul {
           & > .last-item {
             margin-bottom: 15px;
           }
-          & > li > a {
+          & > li a {
             padding: 0 0 0 38px;
           }
         }

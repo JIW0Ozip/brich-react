@@ -1,5 +1,7 @@
-import { Children, useContext } from "react";
+import { Children, useState , useContext} from "react";
 import { Link, NavLink } from "react-router-dom";
+import MenuItem from "../navigation/MenuItem.jsx";
+
 import { UserContext } from "../contexts/UserContext";
 
 export default function TopNavigation() {
@@ -16,7 +18,7 @@ export default function TopNavigation() {
   return (
     // <nav classNameName="menu-navigation">
     //   <ul>
-    //       <NavLink to="/">Articles</NavLink>
+    //       <MenuItem to="/">Articles</MenuItem>
     //   </ul>
     // </nav>
 
@@ -59,7 +61,14 @@ export default function TopNavigation() {
     </div>
   );
 }
+
 export function LeftNavigation({ children }) {
+  const [open, setOpen] = useState(false);
+
+  const handleToggle = () => {
+    setOpen(!open);
+  };
+
   const { login, user } = useContext(UserContext);
 
   const token = localStorage.getItem("_token_");
@@ -106,13 +115,17 @@ export function LeftNavigation({ children }) {
                   <li className="menu-campaignmain-selected">
                     <a href="/campaignmain">캠페인</a>
                   </li>
-                  <li className="my-campaign ">
-                    <div className="flex-row flex-space-between height-center">
-                      MY 캠페인
-                      <div className="caret-down"></div>
-                      <div className="caret-up display-none"></div>
-                    </div>
-                    <ul className="my-sub-menu display-none">
+                <li className="my-campaign" onClick={handleToggle}>
+                  <div className="flex-row flex-space-between height-center">
+                    MY 캠페인
+                    <div
+                      className={`caret-down ${open ? "display-none" : ""}`}
+                    ></div>
+                    <div
+                      className={`caret-up ${open ? "" : "display-none"}`}
+                    ></div>
+                  </div>
+                  <ul className={`my-sub-menu ${open ? "" : "display-none"}`}>
                       <li className="menu-my-submitted-campaign-selected">
                         <a href="/blgr/submittedmycampaign">신청한 캠페인</a>
                       </li>
