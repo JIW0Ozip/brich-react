@@ -6,11 +6,10 @@ export default function UserContextProvider({ children }) {
   const [user, setUser] = useState();
   const contextActions = {
     user,
-    login() {
-      (async () => {
-        const userInfo = await fetchUserInfo();
-        setUser(userInfo);
-      })();
+    login: async () => {
+      const userInfo = await fetchUserInfo();
+      setUser(userInfo);
+      return userInfo;
     },
     logout() {
       setUser(null);

@@ -146,7 +146,7 @@ const routes = createBrowserRouter([
         path: "dashboard",
         element: <DashboardApp />,
         children: [],
-      }
+      },
       {
         path: "admin",
         children: [
@@ -183,7 +183,7 @@ const routes = createBrowserRouter([
         <LoginApp />
       </UserContextProvider>
     ),
-  }
+  },
   {
     path: "/find",
     element: <FindApp />,
