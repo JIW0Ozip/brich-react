@@ -4,7 +4,7 @@ body {
   margin: 0 auto;
   box-sizing: border-box;
   color: #333;
-  /* overflow: hidden; */
+  overflow: hidden;
 }
 
 .wrapper {
