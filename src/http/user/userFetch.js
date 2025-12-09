@@ -1,4 +1,4 @@
-import { API_PORT } from "../../common/commonVariables";
+import { API_PORT } from "../../common/commonVariables.js";
 
 export const fetchCreateUser = async (formData, roleType) => {
   const fetchResult = await fetch(
@@ -68,6 +68,8 @@ export const fetchUserInfo = async () => {
   console.log(fetchResult);
   const json = await fetchResult.json();
   console.log(json);
+  return json.body; // <-- return the user info body so callers receive it
+};
 //카테고리 지역 리스트
 export const fetchGetCategoriesAndAreas = async () => {
   const fetchResult = await fetch(

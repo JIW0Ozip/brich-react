@@ -18,15 +18,35 @@ export default function LoginApp() {
 
     const jwt = await fetchJwt(logId, pswrd);
     localStorage.setItem("_token_", jwt);
-    onPostLogin();
-    if (user && user.roles.includes("ROLE_BLG")) {
+
+    // wait for the UserContext.login to complete and return the user info
+    const returnedUser = await onPostLogin();
+
+    // returnedUser might already be the body (with roles) or an object with .body
+    // also fall back to context user which may have been updated
+    console.log("returnedUser:", returnedUser, "context user:", user);
+    const roles =
+      returnedUser?.roles ??
+      returnedUser?.body?.roles ??
+      user?.roles ??
+      user?.body?.roles ??
+      [];
+    console.log(roles);
+
+    if (roles.includes("ROLE_BLG")) {
+      console.log("블로거 로그인 성공");
       navigate("/dashboard");
+      return;
     }
-    if (user && user.roles.includes("ROLE_ADMIN")) {
+    if (roles.includes("ROLE_ADMIN")) {
+      console.log("관리자 로그인 성공");
       navigate("/admin/user-list");
+      return;
     }
-    if (user && user.roles.includes("ROLE_ADV")) {
+    if (roles.includes("ROLE_ADV")) {
+      console.log("광고주 로그인 성공");
       navigate("/campaignmain");
+      return;
     }
   };
   return (
@@ -34,7 +54,6 @@ export default function LoginApp() {
       <div className="login-wrapper">
         <div className="login-area">
           <form method="post" id="login">
-            {/* JSP의 <sec:csrfInput/>은 React에서는 제외 */}
             <div className="login-input-box">
               <img src="/img/user.png" alt="user-icon" />
               <label htmlFor="logId" className="require-login"></label>
