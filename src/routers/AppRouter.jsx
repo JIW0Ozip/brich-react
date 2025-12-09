@@ -10,6 +10,10 @@ import CampaignWrite from "../components/campaign/CampaignWrite.jsx";
 import RoleType from "../components/user/RoleType.jsx";
 import SignUp from "../components/user/SignUp.jsx";
 import RegistApp from "../components/user/RegistApp.jsx";
+import Login from "../components/user/LoginApp.jsx";
+import LoginApp from "../components/user/LoginApp.jsx";
+import UserContextProvider from "../contexts/UserContextProvider.jsx";
+import DashboardApp from "../components/dashboard/DashboardApp.jsx";
 import FindApp from "../components/user/FindApp.jsx";
 import Find from "../components/user/Find.jsx";
 import FindResult from "../components/user/FindResult.jsx";
@@ -116,6 +120,11 @@ const routes = createBrowserRouter([
         children: [],
       },
       {
+        path: "dashboard",
+        element: <DashboardApp />,
+        children: [],
+      }
+      {
         path: "admin",
         children: [
           { path: "user-list", element: <UserList /> },
@@ -144,6 +153,14 @@ const routes = createBrowserRouter([
       },
     ],
   },
+  {
+    path: "/login",
+    element: (
+      <UserContextProvider>
+        <LoginApp />
+      </UserContextProvider>
+    ),
+  }
   {
     path: "/find",
     element: <FindApp />,

@@ -1,5 +1,5 @@
 import { useParams } from "react-router-dom";
-import "../../styles/user/regist.css";
+// import "../../styles/user/regist.css";
 import { useRef, useState, useEffect } from "react";
 import { fetchCheckId, fetchCreateUser } from "../../http/user/userFetch";
 import {

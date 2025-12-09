@@ -41,6 +41,33 @@ export const fetchCheckId = async (id) => {
   return json.body;
 };
 
+export const fetchJwt = async (logId, pswrd) => {
+  const fetchResult = await fetch(`${API_PORT}/auth`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ logId, pswrd }),
+  });
+  if (!fetchResult.ok) {
+    throw new Error("서버와 통신에 실패했습니다.");
+  }
+  const json = await fetchResult.json();
+  return json.body;
+};
+
+export const fetchUserInfo = async () => {
+  const fetchResult = await fetch(`${API_PORT}/api/v1/account`, {
+    headers: {
+      Authorization: localStorage.getItem("_token_"),
+    },
+  });
+  if (!fetchResult.ok) {
+    throw new Error("서버와 통신에 실패했습니다.");
+  }
+  console.log(fetchResult);
+  const json = await fetchResult.json();
+  console.log(json);
 //카테고리 지역 리스트
 export const fetchGetCategoriesAndAreas = async () => {
   const fetchResult = await fetch(
