@@ -43,7 +43,7 @@ export default function ApplicantApp() {
   }, [isChangeAdopt]);
 
   useEffect(() => {
-    const getFetch = async () => {
+    (async () => {
       const fetchResult = await fetchGetApplicants({
         cmpnId: "CMPN-20251109-000212",
         sortCol,
@@ -52,8 +52,7 @@ export default function ApplicantApp() {
         keyword,
       });
       setApplicant(fetchResult);
-    };
-    getFetch();
+    })();
   }, [sortCol, order, pageNo, keyword, isChangeAdopt]);
 
   return (

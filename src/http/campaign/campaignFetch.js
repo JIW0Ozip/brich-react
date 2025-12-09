@@ -119,6 +119,14 @@ export const fetchPostPostDeny = async ({
   return json;
 };
 
+export const fetchGetCreatePage = async () => {
+  const fetchResult = await fetch(API_PORT + "/api/v1/campaign/write");
+
+  const json = await fetchResult.json();
+  console.log(json.body);
+  return json.body;
+};
+
 // ==============================================================================
 // ==================================== 태현 =====================================
 // ==============================================================================

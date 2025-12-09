@@ -59,7 +59,7 @@ export default function AdoptApp() {
   }, [isPostResponse]);
 
   useEffect(() => {
-    const getFetch = async () => {
+    (async () => {
       const fetchResult = await fetchGetAdopts({
         cmpnId: "CMPN-20251109-000213",
         sortCol,
@@ -67,8 +67,7 @@ export default function AdoptApp() {
         pageNo,
       });
       setAdoptList(fetchResult);
-    };
-    getFetch();
+    })();
   }, [sortCol, order, pageNo, isPostResponse]);
 
   return (

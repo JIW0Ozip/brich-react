@@ -1,6 +1,32 @@
+import { useEffect, useRef, useState } from "react";
 import { Area } from "../../ui/Modal.jsx";
+import { fetchGetCreatePage } from "../../http/campaign/campaignFetch.js";
 
-export default function CampaignWrite({ categoryList, personPrice }) {
+export default function CampaignWrite() {
+  const inputRef = useRef({
+    cmpnTitle: null,
+    category: null,
+    area: null,
+    roadAddr: null,
+    detailAddr: null,
+    image: null,
+    rcrtPrsnn: 0,
+    cmpnCn: null,
+    offrPrc: 0,
+    offrCn: null,
+    pstMssn: null,
+    hstg: null,
+    ntfcn: null,
+  });
+
+  const [common, setCommon] = useState();
+  useEffect(() => {
+    (async () => {
+      const com = await fetchGetCreatePage();
+      setCommon(com);
+    })();
+  }, []);
+
   return (
     <>
       <div className="campaign-wrapper">
@@ -12,14 +38,17 @@ export default function CampaignWrite({ categoryList, personPrice }) {
               type="text"
               className="text-input require-input"
               name="cmpnTitle"
+              ref={(element) => (inputRef.current.cmpnTitle = element)}
             />
 
             <div className="campaign-sub-title require-after">카테고리</div>
             <div>
-              {/* <c:forEach items="${common.categoryList}" var="category" begin="1">
-              <input type="radio" name="ctgCd" value="${category.cdId}" />$
-              {category.cdNm}
-            </c:forEach> */}
+              {common?.categoryList.map((cate) => (
+                <>
+                  <input type="radio" name="ctgCd" value={cate.cdId} />
+                  {cate.cdNm}
+                </>
+              ))}
             </div>
 
             <div className="area">
@@ -63,7 +92,11 @@ export default function CampaignWrite({ categoryList, personPrice }) {
 
             <div>
               <span className="campaign-sub-title">이미지</span>
-              <input type="file" name="file" />
+              <input
+                type="file"
+                name="file"
+                ref={(element) => (inputRef.current.file = element)}
+              />
             </div>
 
             <div className="require-after">
@@ -72,7 +105,8 @@ export default function CampaignWrite({ categoryList, personPrice }) {
                 type="number"
                 name="rcrtPrsnn"
                 className="require-input"
-                data-person-price={personPrice}
+                // data-person-price={personPrice}
+                ref={(element) => (inputRef.current.rcrtPrsnn = element)}
               />
               <span>
                 예상 인원 가격 : <span className="rcrtPrsnn-price">0</span>원
@@ -83,31 +117,41 @@ export default function CampaignWrite({ categoryList, personPrice }) {
             <textarea
               className="text-input write-input require-input "
               name="cmpnCn"
+              ref={(element) => (inputRef.current.cmpnCn = element)}
             ></textarea>
             <div className="require-after">
               <span className="campaign-sub-title">제공</span>
               <span>금액</span>
-              <input type="number" name="offrPrc" className="require-input" />
+              <input
+                type="number"
+                name="offrPrc"
+                className="require-input"
+                ref={(element) => (inputRef.current.offrPrc = element)}
+              />
               <span>원</span>
             </div>
             <textarea
               className="text-input write-input require-input"
               name="offrCn"
+              ref={(element) => (inputRef.current.offrCn = element)}
             ></textarea>
             <div className="campaign-sub-title require-after">미션</div>
             <textarea
               className="text-input write-input require-input"
               name="pstMssn"
+              ref={(element) => (inputRef.current.pstMssn = element)}
             ></textarea>
             <div className="campaign-sub-title require-after">해시태그</div>
             <textarea
               className="text-input write-input require-input"
               name="hstg"
+              ref={(element) => (inputRef.current.hstg = element)}
             ></textarea>
             <div className="campaign-sub-title require-after">안내사항</div>
             <textarea
               className="text-input write-input require-input"
               name="ntfcn"
+              ref={(element) => (inputRef.current.ntfcn = element)}
             ></textarea>
 
             <div className="create-button-list grid-item">

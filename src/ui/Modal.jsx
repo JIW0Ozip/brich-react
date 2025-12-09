@@ -8,27 +8,27 @@ import {
 
 export function Area({ cdId, cdNm }) {
   const area = (
-    <div classNameName="modal">
-      <div classNameName="modal-area">
-        <div classNameName="grid-item">지역</div>
-        <div classNameName="do-city grid-item">
+    <div className="modal">
+      <div className="modal-area">
+        <div className="grid-item">지역</div>
+        <div className="do-city grid-item">
           <c:forEach items="${doCityList}" var="doCity">
             <input type="radio" name="do-city" id={cdId} data-do-name={cdNm} />
-            <label htmlFor={cdId} classNameName="button_120_50">
+            <label htmlFor={cdId} className="button_120_50">
               {cdNm}
             </label>
           </c:forEach>
         </div>
 
-        <div classNameName="city-gu-gun grid-item"></div>
+        <div className="city-gu-gun grid-item"></div>
 
-        <div classNameName="checked-cities grid-item"></div>
+        <div className="checked-cities grid-item"></div>
 
-        <div classNameName="modal-button-list grid-item">
-          <button type="button" classNameName="modal-close area-close">
+        <div className="modal-button-list grid-item">
+          <button type="button" className="modal-close area-close">
             닫기
           </button>
-          <button type="button" classNameName="modal-submit">
+          <button type="button" className="modal-submit">
             선택
           </button>
         </div>
@@ -79,12 +79,16 @@ export function ViewPost({
     },
   }));
 
-  useEffect(() => {
+  const ddlnInit = () => {
     const date = new Date();
     date.setDate(date.getDate() + 3);
     const defaultDdln = date.toISOString().substr(0, 10);
 
     denyRef.current.pstDdln.value = defaultDdln;
+  };
+
+  useEffect(() => {
+    ddlnInit();
   }, []);
 
   const showDenyHistoryHandler = () => {
@@ -147,6 +151,9 @@ export function ViewPost({
       if (update) {
         onClose();
         onResponse();
+        denyRef.current.reason.value = "";
+        denyRef.current.file.value = null;
+        ddlnInit();
       }
     } else {
       alert("반려 사유와 포스팅 제출일을 작성해주세요.");

@@ -27,7 +27,7 @@ export default function MyCamapignApp() {
   };
 
   useEffect(() => {
-    const getFetch = async () => {
+    (async () => {
       const campaign = await fetchGetMyCampaigns({
         usrId: "USR-20240413-000007",
         pageNo,
@@ -35,9 +35,7 @@ export default function MyCamapignApp() {
         filter,
       });
       setCampaign(campaign);
-    };
-
-    getFetch();
+    })();
   }, [pageNo, keyword, filter]);
 
   return (
