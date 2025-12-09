@@ -4,7 +4,8 @@ import {
   fetchGetApplicants,
   fetchPutAdopt,
 } from "../../http/campaign/campaignFetch.js";
-import Paginator from "../common/Paginator.jsx";
+import StyledPaginator from "../common/StyledPaginator.jsx";
+import paginatorStyle from "../common/Paginator.module.css";
 
 export default function ApplicantApp() {
   const [applicant, setApplicant] = useState();
@@ -88,17 +89,20 @@ export default function ApplicantApp() {
           ))}
         </ApplicantList>
       </div>
-      <Paginator
-        havePrevPageGroup={applicant?.paginator.havePrevPageGroup}
-        prevGroupStartPageNo={applicant?.paginator.prevGroupStartPageNo}
-        groupStartPageNo={applicant?.paginator.groupStartPageNo}
-        groupEndPageNo={applicant?.paginator.groupEndPageNo}
-        pageNo={applicant?.paginator.pageNo}
-        haveNextPageGroup={applicant?.paginator.haveNextPageGroup}
-        nextGroupStartPageNo={applicant?.paginator.nextGroupStartPageNo}
-        pageCount={applicant?.paginator.pageCount}
-        onMove={onClickMovePageHandler}
-      />
+
+      <div className={paginatorStyle.paginatorWrapper}>
+        <StyledPaginator
+          havePrevPageGroup={applicant?.paginator.havePrevPageGroup}
+          prevGroupStartPageNo={applicant?.paginator.prevGroupStartPageNo}
+          groupStartPageNo={applicant?.paginator.groupStartPageNo}
+          groupEndPageNo={applicant?.paginator.groupEndPageNo}
+          pageNo={applicant?.paginator.pageNo}
+          haveNextPageGroup={applicant?.paginator.haveNextPageGroup}
+          nextGroupStartPageNo={applicant?.paginator.nextGroupStartPageNo}
+          pageCount={applicant?.paginator.pageCount}
+          onMove={onClickMovePageHandler}
+        />
+      </div>
     </div>
   );
 }

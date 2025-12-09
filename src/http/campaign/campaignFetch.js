@@ -91,6 +91,33 @@ export const fetchPutPostApprove = async ({ cmpnPstAdptId }) => {
   return json;
 };
 
+export const fetchPostPostDeny = async ({
+  cmpnPstAdptId,
+  cmpnId,
+  reason,
+  pstDdln,
+  files,
+}) => {
+  const formData = new FormData();
+  formData.append("cmpnPstAdptId", cmpnPstAdptId);
+  formData.append("cmpnId", cmpnId);
+  formData.append("reason", reason);
+  formData.append("pstDdln", pstDdln);
+
+  if (files.length > 0) {
+    for (let i = 0; i < files.length; i++) {
+      formData.append("file", files[i]);
+    }
+  }
+
+  const fetchResult = await fetch(API_PORT + "/api/v1/campaign/post-deny", {
+    method: "POST",
+    body: formData,
+  });
+
+  const json = fetchResult.json();
+  return json;
+};
 
 // ==============================================================================
 // ==================================== 태현 =====================================

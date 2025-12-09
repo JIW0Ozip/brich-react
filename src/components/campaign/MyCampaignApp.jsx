@@ -1,7 +1,8 @@
 import CampaignBlock from "./CampaignBlock.jsx";
 import { fetchGetMyCampaigns } from "../../http/campaign/campaignFetch.js";
 import { useEffect, useRef, useState } from "react";
-import Paginator from "../common/Paginator.jsx";
+import StyledPaginator from "../common/StyledPaginator.jsx";
+import paginatorStyle from "../common/Paginator.module.css";
 
 export default function MyCamapignApp() {
   const keywordRef = useRef();
@@ -91,21 +92,24 @@ function CampaignList({ campaign, onMove }) {
             rcrtStrtDt={camp.rcrtStrtDt}
             cmpnEndDt={camp.cmpnEndDt}
             cmpnCdNm={camp.sttsCdNm}
+            cmpnId={camp.cmpnId}
           />
         ))}
       </div>
 
-      <Paginator
-        havePrevPageGroup={campaign?.paginator.havePrevPageGroup}
-        prevGroupStartPageNo={campaign?.paginator.prevGroupStartPageNo}
-        groupStartPageNo={campaign?.paginator.groupStartPageNo}
-        groupEndPageNo={campaign?.paginator.groupEndPageNo}
-        pageNo={campaign?.paginator.pageNo}
-        haveNextPageGroup={campaign?.paginator.haveNextPageGroup}
-        nextGroupStartPageNo={campaign?.paginator.nextGroupStartPageNo}
-        pageCount={campaign?.paginator.pageCount}
-        onMove={onMove}
-      />
+      <div className={paginatorStyle.paginatorWrapper}>
+        <StyledPaginator
+          havePrevPageGroup={campaign?.paginator.havePrevPageGroup}
+          prevGroupStartPageNo={campaign?.paginator.prevGroupStartPageNo}
+          groupStartPageNo={campaign?.paginator.groupStartPageNo}
+          groupEndPageNo={campaign?.paginator.groupEndPageNo}
+          pageNo={campaign?.paginator.pageNo}
+          haveNextPageGroup={campaign?.paginator.haveNextPageGroup}
+          nextGroupStartPageNo={campaign?.paginator.nextGroupStartPageNo}
+          pageCount={campaign?.paginator.pageCount}
+          onMove={onMove}
+        />
+      </div>
     </>
   );
 }

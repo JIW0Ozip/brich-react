@@ -1,3 +1,5 @@
+import { useNavigate } from "react-router-dom";
+
 export default function CampaignBlock({
   title,
   cnfmDt,
@@ -5,10 +7,17 @@ export default function CampaignBlock({
   rcrtStrtDt,
   cmpnEndDt,
   cmpnCdNm,
+  cmpnId,
 }) {
+  const navi = useNavigate();
+
+  const onClickMoveDetail = () => {
+    navi(`/campaign/main/detail/${cmpnId}`);
+  };
+
   return (
     <>
-      <div className="campaign-block">
+      <div className="campaign-block" onClick={onClickMoveDetail}>
         <img src="/img/logo.png" />
         <div className="flex-grow-1">
           <div>{title}</div>

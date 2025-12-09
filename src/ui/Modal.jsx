@@ -1,7 +1,10 @@
 import { createPortal } from "react-dom";
 import CampaignBlock from "../components/campaign/CampaignBlock";
-import { useImperativeHandle, useState } from "react";
-import { fetchPutPostApprove } from "../http/campaign/campaignFetch";
+import { useImperativeHandle, useState, useRef, useEffect } from "react";
+import {
+  fetchPostPostDeny,
+  fetchPutPostApprove,
+} from "../http/campaign/campaignFetch";
 
 export function Area({ cdId, cdNm }) {
   const area = (
@@ -47,11 +50,19 @@ export function ViewPost({
   denyHist,
   pstSttsCd,
   cmpnPstAdptId,
-  onResponse
+  onResponse,
+  cmpnId,
 }) {
+  const denyRef = useRef({
+    reason: undefined,
+    pstDdln: undefined,
+    file: undefined,
+  });
+
   const [show, setShow] = useState();
   const [showDeny, setDenyShow] = useState(false);
   const [showContainer, setShowContainer] = useState(false);
+  const [autoActive, setAutoActive] = useState(false);
 
   useImperativeHandle(modalRef, () => ({
     open() {
@@ -59,25 +70,82 @@ export function ViewPost({
     },
     close() {
       setShow(false);
+      setShowContainer(false);
+      setDenyShow(false);
     },
   }));
 
-  const onShowDenyHistoryHandler = () => {
+  useEffect(() => {
+    const date = new Date();
+    date.setDate(date.getDate() + 3);
+    const defaultDdln = date.toISOString().substr(0, 10);
+
+    denyRef.current.pstDdln.value = defaultDdln;
+  }, []);
+
+  const showDenyHistoryHandler = () => {
     setDenyShow(showDeny === false ? true : false);
   };
 
-  const onShowContainerHandler = () => {
+  const showContainerHandler = () => {
     setShowContainer(showContainer === false ? true : false);
   };
-  
-  const onPostApproveHandler = async () => {
-    const update = await fetchPutPostApprove({cmpnPstAdptId: cmpnPstAdptId});
+
+  const postApproveHandler = async () => {
+    const update = await fetchPutPostApprove({ cmpnPstAdptId: cmpnPstAdptId });
 
     if (update) {
       onClose();
       onResponse();
     }
-  }
+  };
+
+  const checkDdln = () => {
+    const nowDate = new Date();
+    const selectDate = new Date(denyRef.current.pstDdln.value);
+    selectDate.setHours(nowDate.getHours());
+    selectDate.setMinutes(nowDate.getMinutes());
+    selectDate.setSeconds(nowDate.getSeconds());
+    selectDate.setMilliseconds(nowDate.getMilliseconds());
+
+    if (selectDate - nowDate < 3) {
+      alert("제출일은 3일 이후로 가능합니다.");
+      nowDate.setDate(nowDate.getDate() + 3);
+      const defaultDdln = nowDate.toISOString().substr(0, 10);
+      denyRef.current.pstDdln.value = defaultDdln;
+    }
+  };
+
+  const onRequireInputChangeHandler = () => {
+    checkDdln();
+    if (
+      denyRef.current.pstDdln.value !== "" &&
+      denyRef.current.reason.value !== ""
+    ) {
+      setAutoActive(true);
+    } else {
+      setAutoActive(false);
+    }
+  };
+
+  const onPostDenyHandler = async () => {
+    if (autoActive) {
+      const update = await fetchPostPostDeny({
+        cmpnPstAdptId,
+        cmpnId,
+        reason: denyRef.current.reason.value,
+        pstDdln: denyRef.current.pstDdln.value,
+        files: denyRef.current.file.files,
+      });
+
+      if (update) {
+        onClose();
+        onResponse();
+      }
+    } else {
+      alert("반려 사유와 포스팅 제출일을 작성해주세요.");
+    }
+  };
 
   const modalStyle = {
     display: show ? "flex" : "none",
@@ -94,7 +162,12 @@ export function ViewPost({
   const post = (
     <div className="modal" ref={modalRef} style={modalStyle}>
       <div className="modal-post">
-        <CampaignBlock title={title} cnfmDt={cnfmDt} cmpnCdNm={cmpnCdNm} />
+        <CampaignBlock
+          title={title}
+          cnfmDt={cnfmDt}
+          cmpnCdNm={cmpnCdNm}
+          cmpnId={cmpnId}
+        />
         <div>포스팅 보기</div>
         <div>
           포스팅 URL :
@@ -105,19 +178,23 @@ export function ViewPost({
         <div className="button-list"></div>
         {denyCount < 3 && pstSttsCd !== "6004" && (
           <div className="button-list">
-            <button type="button" className="button_120_50 post-approve" onClick={onPostApproveHandler}>
+            <button
+              type="button"
+              className="button_120_50 post-approve"
+              onClick={postApproveHandler}
+            >
               승인
             </button>
             <button
               type="button"
               className="button_120_50 post-deny"
-              onClick={onShowContainerHandler}
+              onClick={showContainerHandler}
             >
               반려
             </button>
           </div>
         )}
-        <div className="deny-history-show" onClick={onShowDenyHistoryHandler}>
+        <div className="deny-history-show" onClick={showDenyHistoryHandler}>
           <span>반려기록 보기</span>
           <img src="/img/arrow-bottom.png" />
         </div>
@@ -146,14 +223,27 @@ export function ViewPost({
             id="reason"
             className="text-input require-input require-empty"
             placeholder="반려 사유를 입력하세요."
+            ref={(element) => (denyRef.current.reason = element)}
+            onChange={onRequireInputChangeHandler}
           ></textarea>
           <div className="add-file-flex">
-            <input id="add-file" type="file" name="file" multiple />
+            <input
+              id="add-file"
+              type="file"
+              name="file"
+              multiple
+              ref={(element) => (denyRef.current.file = element)}
+            />
             <div id="file-list"></div>
           </div>
           <div className="pst-ddln">
             <span>포스팅 제출일</span>
-            <input type="date" name="pstDdln" />
+            <input
+              type="date"
+              name="pstDdln"
+              ref={(element) => (denyRef.current.pstDdln = element)}
+              onChange={onRequireInputChangeHandler}
+            />
           </div>
           <div className="modal-button-list">
             <button type="button" className="modal-close" onClick={onClose}>
@@ -161,7 +251,8 @@ export function ViewPost({
             </button>
             <button
               type="button"
-              className="modal-submit deny-submit auto-active"
+              className={autoActive ? "modal-submit" : ""}
+              onClick={onPostDenyHandler}
             >
               제출
             </button>

@@ -55,7 +55,8 @@ AdoptList.item = function AdoptItem({
   cnfmDt,
   cmpnCdNm,
   denyCount,
-  onResponse
+  onResponse,
+  cmpnId,
 }) {
   const modalRef = useRef();
 
@@ -145,7 +146,7 @@ AdoptList.item = function AdoptItem({
         <div>
           <a
             className="button_50_30 button-report button_a_50_30"
-            href={`/report/write/${usrId}`}
+            href={`/report/write?targetUsrId=${usrId}`}
             target="_blank"
           >
             신고
@@ -164,6 +165,7 @@ AdoptList.item = function AdoptItem({
         pstSttsCd={pstSttsCd}
         cmpnPstAdptId={cmpnPstAdptId}
         onResponse={onResponse}
+        cmpnId={cmpnId}
       />
     </>
   );

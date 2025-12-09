@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import AdoptList from "./AdoptList.jsx";
 import { fetchGetAdopts } from "../../http/campaign/campaignFetch.js";
-import Paginator from "../common/Paginator.jsx";
+import StyledPaginator from "../common/StyledPaginator.jsx";
+import paginatorStyle from "../common/Paginator.module.css";
 
 export default function AdoptApp() {
-  
   const [adoptList, setAdoptList] = useState();
   const [sortCol, setSortCol] = useState();
   const [order, setOrder] = useState();
@@ -22,10 +22,10 @@ export default function AdoptApp() {
 
   const onPostResponse = () => {
     setIsPostResponse(true);
-  }
+  };
 
   useEffect(() => {
-    if(isPostResponse) {
+    if (isPostResponse) {
       setIsPostResponse(false);
     }
   }, [isPostResponse]);
@@ -68,21 +68,24 @@ export default function AdoptApp() {
               cnfmDt={adoptList?.body.campaignInfo.cnfmDt}
               cmpnCdNm={adoptList?.body.cmpnCdNm}
               onResponse={onPostResponse}
+              cmpnId={adoptList?.body.campaignInfo.cmpnId}
             />
           ))}
         </AdoptList>
 
-        <Paginator
-          havePrevPageGroup={adoptList?.paginator.havePrevPageGroup}
-          prevGroupStartPageNo={adoptList?.paginator.prevGroupStartPageNo}
-          groupStartPageNo={adoptList?.paginator.groupStartPageNo}
-          groupEndPageNo={adoptList?.paginator.groupEndPageNo}
-          pageNo={adoptList?.paginator.pageNo}
-          haveNextPageGroup={adoptList?.paginator.haveNextPageGroup}
-          nextGroupStartPageNo={adoptList?.paginator.nextGroupStartPageNo}
-          pageCount={adoptList?.paginator.pageCount}
-          onMove={onClickMovePageHandler}
-        />
+        <div className={paginatorStyle.paginatorWrapper}>
+          <StyledPaginator
+            havePrevPageGroup={adoptList?.paginator.havePrevPageGroup}
+            prevGroupStartPageNo={adoptList?.paginator.prevGroupStartPageNo}
+            groupStartPageNo={adoptList?.paginator.groupStartPageNo}
+            groupEndPageNo={adoptList?.paginator.groupEndPageNo}
+            pageNo={adoptList?.paginator.pageNo}
+            haveNextPageGroup={adoptList?.paginator.haveNextPageGroup}
+            nextGroupStartPageNo={adoptList?.paginator.nextGroupStartPageNo}
+            pageCount={adoptList?.paginator.pageCount}
+            onMove={onClickMovePageHandler}
+          />
+        </div>
       </div>
     </div>
   );
