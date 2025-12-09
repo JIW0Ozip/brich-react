@@ -1,23 +1,43 @@
 import CampaignBlock from "./CampaignBlock.jsx";
 import { fetchGetMyCampaigns } from "../../http/campaign/campaignFetch.js";
 import { useEffect, useRef, useState } from "react";
-import Pagenator from "../common/Paginator.jsx";
+import Paginator from "../common/Paginator.jsx";
 
 export default function MyCamapignApp() {
-  const [campaign, setCampaign] = useState();
   const keywordRef = useRef();
 
-  function setCampaignList(campaignList) {
-    setCampaign(campaignList);
-  }
+  const [campaign, setCampaign] = useState();
+  const [keyword, setKeyword] = useState("");
+  const [filter, setFilter] = useState();
+  const [pageNo, setPageNo] = useState(0);
 
-  const onClickSearchHandler = async () => {
-    const campaign = await fetchGetMyCampaigns({
-      usrId: "USR-20240413-000007",
-      searchKeyword: keywordRef.current.value,
-    });
-    setCampaign(campaign);
+  const onClickSearchHandler = () => {
+    setKeyword(keywordRef.current.value);
+    setPageNo(0);
   };
+
+  const onClickFilterHandler = (event) => {
+    setFilter(event.target.value);
+    setPageNo(0);
+  };
+
+  const onClickMovePageHandler = (pageNo) => {
+    setPageNo(pageNo);
+  };
+
+  useEffect(() => {
+    const getFetch = async () => {
+      const campaign = await fetchGetMyCampaigns({
+        usrId: "USR-20240413-000007",
+        pageNo,
+        searchKeyword: keyword,
+        filter,
+      });
+      setCampaign(campaign);
+    };
+
+    getFetch();
+  }, [pageNo, keyword, filter]);
 
   return (
     <div className="campaign-wrapper">
@@ -33,7 +53,12 @@ export default function MyCamapignApp() {
             <img src="/img/Search.png" onClick={onClickSearchHandler} />
           </div>
           <div>
-            <select name="filter" id="campaign-filter" className="button_50_30">
+            <select
+              name="filter"
+              id="campaign-filter"
+              className="button_50_30"
+              onChange={onClickFilterHandler}
+            >
               <option value="">전체 보기</option>
               <option value="2001">검토중</option>
               <option value="2002">승인됨</option>
@@ -47,32 +72,13 @@ export default function MyCamapignApp() {
             </select>
           </div>
         </div>
-        <CampaignList campaign={campaign} setCampaignList={setCampaignList} />
+        <CampaignList campaign={campaign} onMove={onClickMovePageHandler} />
       </div>
     </div>
   );
 }
 
-function CampaignList({ campaign, setCampaignList }) {
-  useEffect(() => {
-    (async () => {
-      const fetchResult = await fetchGetMyCampaigns({
-        usrId: "USR-20240413-000007",
-      });
-      setCampaignList(fetchResult);
-    })();
-  }, []);
-
-  const onClickMovePageHandler = async (pageNo) => {
-    const fetchResult = await fetchGetMyCampaigns({
-      usrId: "USR-20240413-000007",
-      pageNo,
-    });
-    setCampaignList(fetchResult);
-  };
-
-  // console.log(campaign);
-
+function CampaignList({ campaign, onMove }) {
   return (
     <>
       <div className="campaign-list-content">
@@ -81,12 +87,15 @@ function CampaignList({ campaign, setCampaignList }) {
             key={camp.cmpnId}
             title={camp.cmpnTitle}
             cnfmDt={camp.cnfmDt}
+            rcrtEndDt={camp.rcrtEndDt}
+            rcrtStrtDt={camp.rcrtStrtDt}
+            cmpnEndDt={camp.cmpnEndDt}
             cmpnCdNm={camp.sttsCdNm}
           />
         ))}
       </div>
 
-      <Pagenator
+      <Paginator
         havePrevPageGroup={campaign?.paginator.havePrevPageGroup}
         prevGroupStartPageNo={campaign?.paginator.prevGroupStartPageNo}
         groupStartPageNo={campaign?.paginator.groupStartPageNo}
@@ -95,7 +104,7 @@ function CampaignList({ campaign, setCampaignList }) {
         haveNextPageGroup={campaign?.paginator.haveNextPageGroup}
         nextGroupStartPageNo={campaign?.paginator.nextGroupStartPageNo}
         pageCount={campaign?.paginator.pageCount}
-        onMove={onClickMovePageHandler}
+        onMove={onMove}
       />
     </>
   );
