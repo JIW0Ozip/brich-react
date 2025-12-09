@@ -2,9 +2,19 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { fetchGetBlogCategoryList } from "../../../http/admin/user/adminUserFetch";
 
-export default function BloggerDetail({ userInfo, setModifedData, isModify }) {
+export default function BloggerDetail({
+  userInfo,
+  setModifiedData,
+  isModify,
+  // handleInputBlur, // 블로그 주소 수동 인증 때 사용
+}) {
+  console.log("-BloggerDetail 렌더링 완료");
+
   // 블로그 전체 카테고리
   const [blogCategory, setBlogCategory] = useState([]);
+
+  // 블로그 수동 인증 버튼 클릭 판단 여부
+  // const [isCrtfctn, setIsCrtfctn] = useState(false);
 
   // 블로그 전체 카테고리 받아오는 fetch
   useEffect(() => {
@@ -26,8 +36,8 @@ export default function BloggerDetail({ userInfo, setModifedData, isModify }) {
   const categoryChangeHandler = (event) => {
     const { value, checked } = event.target; // value: cdId
 
-    // UserDetail의 setModifedData에 콜백 함수 전달 ==> usrBlgCtg만 업데이트
-    setModifedData((prev) => {
+    // UserDetail의 setModifiedData에 콜백 함수 전달 ==> usrBlgCtg만 업데이트
+    setModifiedData((prev) => {
       // 기존 카테고리 복사 (빈 배열은 에러 때문에... 방어 용도)
       let newCategories = [...(prev.usrBlgCtg || [])];
 
@@ -115,10 +125,16 @@ export default function BloggerDetail({ userInfo, setModifedData, isModify }) {
             type="text"
             className="modify-values"
             name="blgAddr"
-            defaultValue={userInfo?.blgAddrs || "-"}
+            defaultValue={userInfo?.blgAddrs}
             readOnly
           />
-          <button type="button" className="blog-crtfctn-active-btn">
+          <button
+            type="button"
+            className="blog-crtfctn-active-btn"
+            // onClick={() => {
+            //   setIsCrtfctn(true);
+            // }}
+          >
             수동 인증
           </button>
         </div>

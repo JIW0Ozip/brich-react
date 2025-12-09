@@ -150,6 +150,7 @@ const routes = createBrowserRouter([
       {
         path: "admin",
         children: [
+          { path: "", element: <UserList /> },
           { path: "user-list", element: <UserList /> },
           { path: "user-detail/:usrId", element: <UserDetail /> },
           { path: "campaign-detail/:cmpnId", element: "<CampaignDetail />" },

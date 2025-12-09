@@ -5,9 +5,9 @@ import { API_PORT } from "../../../common/commonVariables";
  */
 export const fetchGetAllUserList = async () => {
   const fetchResult = await fetch(`${API_PORT}/api/admin/users`, {
-    // headers: {
-    //   Authorization: localStorage.getItem("__token__"),
-    // },
+    headers: {
+      Authorization: localStorage.getItem("_token_"),
+    },
   });
 
   if (!fetchResult.ok) {
@@ -28,9 +28,9 @@ export const fetchGetAllUserList = async () => {
  */
 export const fetchGetBloggerList = async () => {
   const fetchResult = await fetch(`${API_PORT}/api/admin/bloggers`, {
-    // headers: {
-    //   Authorization: localStorage.getItem("__token__"),
-    // },
+    headers: {
+      Authorization: localStorage.getItem("_token_"),
+    },
   });
 
   if (!fetchResult.ok) {
@@ -51,9 +51,9 @@ export const fetchGetBloggerList = async () => {
  */
 export const fetchGetAdvertiserList = async () => {
   const fetchResult = await fetch(`${API_PORT}/api/admin/advertisers`, {
-    // headers: {
-    //   Authorization: localStorage.getItem("__token__"),
-    // },
+    headers: {
+      Authorization: localStorage.getItem("_token_"),
+    },
   });
 
   if (!fetchResult.ok) {
@@ -76,9 +76,9 @@ export const fetchGetUserDetail = async (usrId) => {
   const fetchResult = await fetch(
     `${API_PORT}/api/admin/user-detail/${usrId}`,
     {
-      // headers: {
-      //   Authorization: localStorage.getItem("__token__"),
-      // },
+      headers: {
+        Authorization: localStorage.getItem("_token_"),
+      },
     }
   );
 
@@ -100,9 +100,9 @@ export const fetchGetUserDetail = async (usrId) => {
  */
 export const fetchGetBlogCategoryList = async () => {
   const fetchResult = await fetch(`${API_PORT}/api/admin/blogcategory-list`, {
-    // headers: {
-    //   Authorization: localStorage.getItem("__token__"),
-    // },
+    headers: {
+      Authorization: localStorage.getItem("_token_"),
+    },
   });
 
   if (!fetchResult.ok) {
@@ -119,11 +119,29 @@ export const fetchGetBlogCategoryList = async () => {
 };
 
 /**
- * 회원 정보 수정 - 블로거
+ * 회원 정보 수정
  */
-/**
- * 회원 정보 수정 - 광고주
- */
+export async function fetchUpdateUser(formData) {
+  const fetchResult = await fetch("/api/admin/user/update", {
+    method: "POST",
+    body: formData,
+    headers: {
+      Authorization: localStorage.getItem("_token_"),
+    },
+  });
+
+  if (!fetchResult.ok) {
+    throw new Error("서버 연결 실패");
+  }
+
+  const json = await fetchResult.json();
+
+  if (json.error) {
+    throw new Error(JSON.stringify(json.error));
+  }
+  console.log(json.body);
+  return json.body;
+}
 
 /**
  * 블로거 - 블로그 주소 수동 인증
@@ -140,7 +158,7 @@ export const fetchApproveUser = async (usrId, adminId) => {
       body: JSON.stringify({ adminId: adminId }),
       headers: {
         "Content-Type": "application/json",
-        // Authorization: localStorage.getItem("__token__"),
+        Authorization: localStorage.getItem("_token_"),
       },
     }
   );
@@ -168,7 +186,7 @@ export const fetchRejectUser = async (usrId, adminId) => {
       body: JSON.stringify({ adminId: adminId }),
       headers: {
         "Content-Type": "application/json",
-        // Authorization: localStorage.getItem("__token__"),
+        Authorization: localStorage.getItem("_token_"),
       },
     }
   );

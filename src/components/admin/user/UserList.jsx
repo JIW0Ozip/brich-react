@@ -1,11 +1,20 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import AllUser from "./AllUser.jsx";
 import Blogger from "./Blogger.jsx";
 import Advertiser from "./Advertiser.jsx";
 import "@/styles/admin/admin_list.css";
+import { UserContext } from "../../../contexts/UserContext.jsx";
 
 export default function UserList() {
   console.log("UserList 렌더링 완료");
+
+  const { login, user } = useContext(UserContext);
+
+  const token = localStorage.getItem("_token_");
+  if (token && !user) {
+    alert("토큰 만료, 로그인 페이지로 이동합니다.");
+    login();
+  }
 
   // 탭 선택 상태
   const [currentTab, setCurrentTab] = useState("users");

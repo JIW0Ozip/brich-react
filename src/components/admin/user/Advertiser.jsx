@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { fetchGetAdvertiserList } from "../../../http/admin/user/adminUserFetch";
 
 export default function Advertiser() {
-  console.log("Advertiser 렌더링 완료");
+  console.log("-Advertiser 렌더링 완료");
 
   // 리스트 상태
   const [userList, setUserList] = useState([]);

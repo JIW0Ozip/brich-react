@@ -1,6 +1,7 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useContext } from "react";
 import { useParams } from "react-router-dom";
 import {
+  fetchUpdateUser,
   fetchApproveUser,
   fetchRejectUser,
   fetchGetUserDetail,
@@ -8,12 +9,22 @@ import {
 import "@/styles/admin/admin_detail.css";
 import BloggerDetail from "./BloggerDetail.jsx";
 import AdvertiserDetail from "./AdvertiserDetail.jsx";
+import { UserContext } from "../../../contexts/UserContext.jsx";
 
 export default function UserDetail() {
   console.log("UserDetail 렌더링 완료");
 
-  // 임시 관리자 usrId
-  const CURRENT_ADMIN_ID = "SYSTEM";
+  const { login, user } = useContext(UserContext);
+
+  const token = localStorage.getItem("_token_");
+  if (token && !user) {
+    alert("토큰 만료, 로그인 페이지로 이동합니다.");
+    login();
+  }
+
+  // 관리자 usrId
+  const CURRENT_ADMIN_ID = user.usrId;
+  console.log("관리자: ", CURRENT_ADMIN_ID);
 
   const { usrId } = useParams();
 
@@ -24,7 +35,7 @@ export default function UserDetail() {
   const [isModify, setIsmodify] = useState(false);
 
   // 수정 상태 때 사용할 로컬 상태
-  const [localModifedData, setLocalModifedData] = useState();
+  const [localModifiedData, setLocalModifiedData] = useState();
 
   // 페이지 로딩 상태
   const [loading, setLoading] = useState(true);
@@ -35,13 +46,23 @@ export default function UserDetail() {
   // 처리 로딩 상태
   const [isProcessing, setIsProcessing] = useState(false);
 
-  // 모달 상태/값 제어 state
-  // const [modalState, setModalState] = useState({
-  //   isOpen: false,
-  //   action: undefined,
-  //   title: "",
-  //   content: "",
-  // });
+  // 회원 정보 가져오는 fetch
+  useEffect(() => {
+    (async () => {
+      setLoading(true);
+      setError(undefined);
+
+      try {
+        const fetchResult = await fetchGetUserDetail(usrId);
+        setUserInfo(fetchResult);
+        console.log("UserDetail fetch: ", fetchResult);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, [usrId]);
 
   // 가입 반려, 승인 fetch
   const openAlertHandler = async (type) => {
@@ -84,37 +105,19 @@ export default function UserDetail() {
     }
   };
 
-  // 회원 정보 가져오는 fetch
-  useEffect(() => {
-    (async () => {
-      setLoading(true);
-      setError(undefined);
-
-      try {
-        const fetchResult = await fetchGetUserDetail(usrId);
-        setUserInfo(fetchResult);
-        console.log("UserDetail fetch: ", fetchResult);
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    })();
-  }, []);
-
   // 수정 상태일 경우,
   useEffect(() => {
     if (isModify && userInfo.usrId) {
       // 수정 전의 복사본 데이터 생성
-      setLocalModifedData(JSON.parse(JSON.stringify(userInfo)));
+      setLocalModifiedData(JSON.parse(JSON.stringify(userInfo)));
     }
-  }, [isModify, userInfo.usrId]); // 페이지 진입/모드 변경될 시에 실행
+  }, [isModify, userInfo.usrId]); // 페이지 진입/상태 변경될 시에 실행
 
-  // 수정 상태에서의 텍스트 필드 공통 핸들러
+  // 수정 상태에서의 텍스트 필드 공통 핸들러 (focus를 잃을 경우 실행)
   // BloggerDetail, AdvertiserDetail로 props 전달 위함
-  const handleInputChange = (event) => {
+  const handleInputBlur = (event) => {
     const { name, value } = event.target;
-    setUserInfo((prev) => ({
+    setLocalModifiedData((prev) => ({
       ...prev,
       [name]: value,
     }));
@@ -122,18 +125,65 @@ export default function UserDetail() {
 
   // 수정 상태에서 "완료" 버튼 클릭 시,
   const handleComplete = () => {
-    if (!confirm(`${userInfo.nm}의 정보를 수정하시겠습니까?`)) {
+    if (!confirm("수정된 내용을 저장하시겠습니까?")) {
       return;
-    } else {
-      // UserDetail의 최종 데이터(userInfo)를 덮어씌움
-      setUserInfo(localModifedData);
+    }
 
-      try {
-        // 수정 fetch
-        setIsmodify(false); // 수정 상태 해제
-      } catch (err) {
-        console.log("사용자 정보 수정 실패: ", err);
-      }
+    setIsProcessing(true);
+
+    // 1. 변경된 모든 데이터 수집
+    const modifiedData = { ...localModifiedData };
+
+    // 2. 수집한 데이터를 담을 formData 생성
+    const formData = new FormData();
+
+    // 텍스트/배열 처리
+    const dtoData = { ...modifiedData };
+    // 파일은 별도 처리하므로 제외
+    delete dtoData?.newFiles;
+    delete dtoData?.filesToDelete;
+
+    // @RequestPart("data") Object object
+    formData.append("data", JSON.stringify(dtoData));
+
+    // 파일 처리
+    // 새 파일 처리
+    if (modifiedData.newFiles && modifiedData.newFiles.length > 0) {
+      modifiedData.newFiles.forEach((files) => {
+        // 서버의 multi-part file list 변수명과 일치해야 함.
+        formData.append("file", files);
+      });
+    }
+
+    // 삭제될 파일 처리
+    if (modifiedData.filesToDelete && modifiedData.filesToDelete.length > 0) {
+      formData.append(
+        "fileToDelete",
+        JSON.stringify(modifiedData.filesToDelete)
+      );
+    }
+
+    handleRunSaveFetch(formData);
+  };
+
+  // 회원 정보 수정 fetch 호출
+  const handleRunSaveFetch = async (formData) => {
+    formData.append("adminId", CURRENT_ADMIN_ID);
+
+    try {
+      const fetchResult = await fetchUpdateUser(formData);
+      alert(
+        "회원 정보 수정이 정상적으로 완료되었습니다.\n수정 관리자 ID: ",
+        CURRENT_ADMIN_ID
+      );
+      console.log("UserDetail - handleRunSaveFetch: ", fetchResult);
+      setUserInfo(localModifiedData);
+      setIsmodify(false); // 수정 상태 해제
+    } catch (err) {
+      console.log("사용자 정보 수정 실패: ", err);
+      alert(`수정 실패: ${err.message}`);
+    } finally {
+      setIsProcessing(false);
     }
   };
 
@@ -168,6 +218,7 @@ export default function UserDetail() {
                     text="text"
                     className="modify-value"
                     defaultValue={userInfo.logId}
+                    onBlur={handleInputBlur}
                   />
                 )}
               </div>
@@ -183,6 +234,7 @@ export default function UserDetail() {
                     text="text"
                     className="modify-value"
                     defaultValue={userInfo.eml}
+                    onBlur={handleInputBlur}
                   />
                 )}
               </div>
@@ -198,6 +250,7 @@ export default function UserDetail() {
                     text="text"
                     className="modify-value"
                     defaultValue={userInfo.nm}
+                    onBlur={handleInputBlur}
                   />
                 )}
               </div>
@@ -208,20 +261,22 @@ export default function UserDetail() {
             {(userInfo.autr === "ROLE-20251203-000002" ||
               userInfo.autr === "ROLE-20251203-000003") && (
               <BloggerDetail
-                userInfo={isModify ? localModifedData : userInfo}
+                userInfo={isModify ? localModifiedData : userInfo}
                 // 수정 데이터를 담기 위한 setter 전달
-                setLocalModifedData={setLocalModifedData}
+                setModifiedData={setLocalModifiedData}
                 isModify={isModify}
+                handleInputBlur={handleInputBlur}
               />
             )}
             {/* 광고주 전용 정보 */}
             {userInfo.autr === "ROLE-20251203-000004" &&
               userInfo.accntBlckStts !== "R" && (
                 <AdvertiserDetail
-                  userInfo={isModify ? localModifedData : userInfo}
+                  userInfo={isModify ? localModifiedData : userInfo}
                   // 수정 데이터를 담기 위한 setter 전달
-                  setLocalModifedData={setLocalModifedData}
+                  setModifiedData={setLocalModifiedData}
                   isModify={isModify}
+                  handleInputBlur={handleInputBlur}
                 />
               )}
 
@@ -327,14 +382,6 @@ export default function UserDetail() {
           </div>
         </div>
       </div>
-
-      {/* <CheckModal
-        isOpen={modalState.isOpen}
-        action={modalState.action}
-        title={modalState.title}
-        content={modalState.content}
-        // isProcessing={isProcessing}
-      /> */}
     </>
   );
 }
