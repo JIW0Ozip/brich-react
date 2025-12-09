@@ -10,6 +10,23 @@ import CampaignWrite from "../components/campaign/CampaignWrite.jsx";
 import RoleType from "../components/user/RoleType.jsx";
 import SignUp from "../components/user/SignUp.jsx";
 import RegistApp from "../components/user/RegistApp.jsx";
+import Login from "../components/user/LoginApp.jsx";
+import LoginApp from "../components/user/LoginApp.jsx";
+import UserContextProvider from "../contexts/UserContextProvider.jsx";
+import DashboardApp from "../components/dashboard/DashboardApp.jsx";
+import FindApp from "../components/user/FindApp.jsx";
+import Find from "../components/user/Find.jsx";
+import FindResult from "../components/user/FindResult.jsx";
+import Term from "../components/user/Term.jsx";
+import ReportApp from "../components/report/ReportApp.jsx";
+import ReportWrite from "../components/report/ReportWrite.jsx";
+import ReportList from "../components/report/ReportList.jsx";
+import ReportView from "../components/report/ReportView.jsx";
+import HelpApp from "../components/help/HelpApp.jsx";
+import InqrList from "../components/help/InqrList.jsx";
+import InqrView from "../components/help/InqrView.jsx";
+import InqrWrite from "../components/help/InqrWrite.jsx";
+import Faq from "../components/help/Faq.jsx";
 
 const routes = createBrowserRouter([
   {
@@ -21,17 +38,6 @@ const routes = createBrowserRouter([
         element: <CampaignMain />,
         children: [],
       },
-      {
-        path: "admin/user-list",
-        element: <UserList />,
-        children: [],
-      },
-      {
-        path: "admin/user-detail/:{usrId}",
-        element: <UserDetail />,
-        children: [],
-      },
-
       {
         path: "campaign",
         children: [
@@ -69,19 +75,62 @@ const routes = createBrowserRouter([
         ],
       },
       {
-        path: "inquire",
-        element: <></>,
-        children: [],
+        path: "help",
+        element: <HelpApp />,
+        children: [
+          {
+            path: "",
+            element: <InqrList />,
+          },
+          {
+            path: "detail",
+            element: <InqrView />,
+          },
+          {
+            path: "write",
+            element: <InqrWrite />,
+          },
+          {
+            path: "faq",
+            element: <Faq />,
+          },
+        ],
       },
       {
         path: "report",
-        element: <></>,
-        children: [],
+        element: <ReportApp />,
+        children: [
+          {
+            path: "",
+            element: <ReportList />,
+          },
+          {
+            path: "view/:reportId",
+            element: <ReportView />,
+          },
+          {
+            path: "write",
+            element: <ReportWrite />,
+          },
+        ],
       },
       {
         path: "mypage",
         element: <></>,
         children: [],
+      },
+      {
+        path: "dashboard",
+        element: <DashboardApp />,
+        children: [],
+      }
+      {
+        path: "admin",
+        children: [
+          { path: "user-list", element: <UserList /> },
+          { path: "user-detail/:usrId", element: <UserDetail /> },
+          { path: "campaign-detail/:cmpnId", element: "<CampaignDetail />" },
+        ],
       },
     ],
   },
@@ -95,8 +144,34 @@ const routes = createBrowserRouter([
         element: <RoleType />,
       },
       {
+        path: "term",
+        element: <Term />,
+      },
+      {
         path: ":role",
         element: <SignUp />,
+      },
+    ],
+  },
+  {
+    path: "/login",
+    element: (
+      <UserContextProvider>
+        <LoginApp />
+      </UserContextProvider>
+    ),
+  }
+  {
+    path: "/find",
+    element: <FindApp />,
+    children: [
+      {
+        path: ":type",
+        element: <Find />,
+      },
+      {
+        path: "result",
+        element: <FindResult />,
       },
     ],
   },

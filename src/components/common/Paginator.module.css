@@ -1,0 +1,51 @@
+/* Paginator.module.css */
+
+/* 페이지네이터 래퍼 - 중앙 정렬 */
+.paginatorWrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 30px 0;
+  width: 100%;
+}
+
+/* 페이지네이터 기본 스타일 */
+.paginator {
+  display: flex;
+  gap: 5px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.paginator li a,
+.paginator li div {
+  display: block;
+  padding: 8px 12px;
+  border: 1px solid #d9d5ec;
+  border-radius: 5px;
+  color: #6e6893;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.paginator li a:hover,
+.paginator li div:hover {
+  background-color: #f4f2ff;
+  transform: scale(1.05);
+}
+
+.paginator li.active a,
+.paginator li.active div {
+  background-color: #7b61ff;
+  color: #fff;
+  border-color: #7b61ff;
+}
+
+.paginator li:first-child a,
+.paginator li:first-child div,
+.paginator li:last-child a,
+.paginator li:last-child div {
+  font-weight: 600;
+}

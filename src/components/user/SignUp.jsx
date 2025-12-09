@@ -1,11 +1,12 @@
 import { useParams } from "react-router-dom";
-import "../../styles/user/regist.css";
+// import "../../styles/user/regist.css";
 import { useRef, useState, useEffect } from "react";
 import { fetchCheckId, fetchCreateUser } from "../../http/user/userFetch";
 import {
   fetchCreateEmailCode,
   fetchVerifytEmailCode,
 } from "../../http/email/emailFetch";
+import CategoryCheckbox from "./CategoryCheckbox";
 
 export default function SignUp() {
   const { role } = useParams("role");
@@ -19,6 +20,7 @@ export default function SignUp() {
     pswrd: undefined,
     pswrdConfirm: undefined,
     autr: undefined,
+    cdList: undefined,
   });
 
   // 각 필드에 한번이라도 입력했는지
@@ -57,6 +59,18 @@ export default function SignUp() {
   // 파일 목록 상태 추가
   const [fileList, setFileList] = useState([]);
 
+  //카테고리, 지역 상태
+  const [metaList, setMetaList] = useState({
+    cdIdList: [],
+    areaList: [],
+  });
+
+  const handleCategoryChange = (selectedCategories) => {
+    setMetaList((prev) => ({
+      ...prev,
+      cdIdList: selectedCategories,
+    }));
+  };
   // 타이머 useEffect
   useEffect(() => {
     let interval = null;
@@ -355,7 +369,11 @@ export default function SignUp() {
       formData.append("pswrd", createRef.current.pswrd?.value);
       formData.append("pswrdConfirm", createRef.current.pswrdConfirm?.value);
       formData.append("autr", createRef.current.autr?.value);
-
+      if (role === "blogger" && metaList.cdIdList.length > 0) {
+        metaList.cdIdList.forEach((categoryId) => {
+          formData.append("cdIdList", categoryId);
+        });
+      }
       if (role === "advertiser") {
         formData.append("cmpny", createRef.current.cmpny?.value);
 
@@ -749,11 +767,7 @@ export default function SignUp() {
                 <span className="error-message">{errors.pswrdConfirm}</span>
               )}
             </div>
-
-            <div className="input-flex">
-              <label className="optional-label">카테고리</label>
-              <div></div>
-            </div>
+            <CategoryCheckbox onCategoryChange={handleCategoryChange} />
             <div className="input-flex">
               <label className="optional-label">지역</label>
               <div className="area-flex">

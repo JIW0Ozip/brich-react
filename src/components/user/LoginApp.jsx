@@ -1,0 +1,95 @@
+import { useContext, useRef } from "react";
+import { fetchJwt } from "../../http/user/userFetch.js";
+import "../../styles/user/regist.css";
+import { UserContext } from "../../contexts/UserContext.jsx";
+import { Link, useNavigate } from "react-router-dom";
+
+export default function LoginApp() {
+  const { login, user } = useContext(UserContext);
+  const navigate = useNavigate();
+  const loginRef = useRef({
+    logId: undefined,
+    pswrd: undefined,
+  });
+
+  const onClickLoginHandler = async (loginRef, onPostLogin) => {
+    const logId = loginRef.logId.value;
+    const pswrd = loginRef.pswrd.value;
+
+    const jwt = await fetchJwt(logId, pswrd);
+    localStorage.setItem("_token_", jwt);
+    onPostLogin();
+    if (user && user.roles.includes("ROLE_BLG")) {
+      navigate("/dashboard");
+    }
+    if (user && user.roles.includes("ROLE_ADMIN")) {
+      navigate("/admin/user-list");
+    }
+    if (user && user.roles.includes("ROLE_ADV")) {
+      navigate("/campaignmain");
+    }
+  };
+  return (
+    <div className="login-body">
+      <div className="login-wrapper">
+        <div className="login-area">
+          <form method="post" id="login">
+            {/* JSP의 <sec:csrfInput/>은 React에서는 제외 */}
+            <div className="login-input-box">
+              <img src="/img/user.png" alt="user-icon" />
+              <label htmlFor="logId" className="require-login"></label>
+              <input
+                type="text"
+                id="logId"
+                className="login-input"
+                name="logId"
+                placeholder="USERNAME"
+                ref={(el) => (loginRef.current.logId = el)}
+              />
+            </div>
+
+            <div className="login-input-box">
+              <img src="/img/lock.png" alt="lock-icon" />
+              <label htmlFor="password" className="require-login"></label>
+              <input
+                type="password"
+                id="password"
+                className="login-input"
+                name="pswrd"
+                placeholder="PASSWORD"
+                ref={(el) => (loginRef.current.pswrd = el)}
+              />
+            </div>
+
+            {/* JSP의 ${errorMessage}는 빈 div로 대체 */}
+            <div className="login-error-message"></div>
+
+            {/* JSP 동일 */}
+            <button
+              type="button"
+              className="login-button"
+              onClick={onClickLoginHandler.bind(this, loginRef.current, login)}
+            >
+              SIGN IN
+            </button>
+          </form>
+
+          <a href="/find/id" className="login-page-btn">
+            로그인 정보를 잊으셨나요?
+          </a>
+
+          {/* JSP와 동일한 구조 유지 */}
+          <button className="signup-btn">
+            <Link to="/choose-role" className="login-button">
+              SIGN UP
+            </Link>
+          </button>
+
+          <Link to="/campaignmain" className="login-page-btn">
+            비회원으로 둘러보기
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}

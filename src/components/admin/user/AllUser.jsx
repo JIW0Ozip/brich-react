@@ -23,7 +23,6 @@ export default function AllUser() {
       try {
         const fetchResult = await fetchGetAllUserList();
         setUserList(fetchResult);
-        console.log("list fetch: " + fetchResult);
       } catch (err) {
         setError(err.message);
       } finally {
@@ -79,9 +78,22 @@ export default function AllUser() {
             <div className="cell">{user.cmpnPrgrssCnt}</div>
             <div className="cell">{user.cmpnAllCnt}</div>
             <div className="cell">{user.registAcpt}</div>
-            <div className="cell">{user.blgAddrs}</div>
-            <div className="cell">{user.rcntBlgCrtfctnDt}</div>
-            <div className="cell">{user.sbscrptnExprsDt}</div>
+            {user.blgAddrs ? (
+              <div className="cell">{user.blgAddrs}</div>
+            ) : (
+              <div className="cell">-</div>
+            )}
+            {user.rcntBlgCrtfctnDt ? (
+              <div className="cell">{user.rcntBlgCrtfctnDt}</div>
+            ) : (
+              <div className="cell">-</div>
+            )}
+            {user.sbscrptnExprsDt ? (
+              <div className="cell">{user.sbscrptnExprsDt}</div>
+            ) : (
+              <div className="cell">-</div>
+            )}
+
             <div className="cell">{user.rcntLgnScsDt}</div>
             <div className="cell">{user.pnltCnt}</div>
             <div className="cell">{user.crtDt}</div>
