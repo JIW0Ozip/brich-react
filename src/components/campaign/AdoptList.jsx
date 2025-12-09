@@ -1,8 +1,22 @@
+import { useEffect, useRef, useState } from "react";
+import { ViewPost } from "../../ui/Modal.jsx";
+import { fetchGetPostDenyHistories } from "../../http/campaign/campaignFetch.js";
+
 export default function AdoptList({ children }) {
   return <div>{children}</div>;
 }
 
-AdoptList.header = function adoptHeader({ cmpnEndDt }) {
+AdoptList.header = function AdoptHeader({ cmpnEndDt, onSort }) {
+  const [order, setOrder] = useState("desc");
+
+  const onClickSttsOrderHandler = () => {
+    setOrder(order === "desc" ? "asc" : "desc");
+  };
+
+  useEffect(() => {
+    onSort({ col: "PST_STTS_CD", ord: order });
+  }, [order]);
+
   return (
     <>
       <div className="campaign-title">
@@ -10,22 +24,13 @@ AdoptList.header = function adoptHeader({ cmpnEndDt }) {
         <span className="enddate">~{cmpnEndDt}</span>
       </div>
 
-      <div className="id-search">
-        <input type="text" placeholder="ID를 입력하세요." />
-        <img src="/img/Search.png" />
-      </div>
-
       <div className="list-container">
         <div className="list-header grid-list-header list-adopt">
           <div>블로거</div>
           <div>포스팅</div>
-          <div>
+          <div onClick={onClickSttsOrderHandler}>
             상태
-            <img
-              className="sort desc"
-              data-sort-type="PST_STTS_CD"
-              src="/img/arrow-bottom.png"
-            />
+            <img className={order} src="/img/arrow-bottom.png" />
           </div>
           <div>마감일</div>
           <div>1:1 채팅</div>
@@ -36,7 +41,7 @@ AdoptList.header = function adoptHeader({ cmpnEndDt }) {
   );
 };
 
-AdoptList.item = function adoptItem({
+AdoptList.item = function AdoptItem({
   cmpnPstAdptId,
   usrId,
   logId,
@@ -45,7 +50,27 @@ AdoptList.item = function adoptItem({
   postCdNm,
   pstDdln,
   chtRmId,
+  pstUrl,
+  title,
+  cnfmDt,
+  cmpnCdNm,
+  denyCount,
+  onResponse
 }) {
+  const modalRef = useRef();
+
+  const [denyHist, setDenyHist] = useState();
+
+  const onShowModalHandler = async () => {
+    modalRef.current.open();
+    const fetchResult = await fetchGetPostDenyHistories({ cmpnPstAdptId });
+    setDenyHist(fetchResult);
+  };
+
+  const onCloseModalHandler = () => {
+    modalRef.current.close();
+  };
+
   return (
     <>
       <div className="grid-list-header list-adopt applicant">
@@ -63,58 +88,55 @@ AdoptList.item = function adoptItem({
             </a>
           </div>
         </div>
-        {/* <c:choose>
-		                    <c:when test="${empty adopt.pstUrl}">
-		                        <button className="button_50_30 disabled"">보기</button>
-		                    </c:when>
-		                    <c:otherwise>
-		                        <button className="button_50_30 abled view-post" data-post-url="${adopt.pstUrl}" data-deny-count="${adopt.denyCount}">보기</button>
-		                    </c:otherwise>
-		                </c:choose> */}
-
-        {/* <c:choose>
-          <c:when test="${adopt.pstSttsCd eq '6001'}">
-            <button
-              type="button"
-              name="postState"
-              className="button_50_30 submit-before"
-            >
-              {postCdNm}
-            </button>
-          </c:when>
-          <c:when test="${adopt.pstSttsCd eq '6002'}">
-            <button
-              type="button"
-              name="postState"
-              className="button_50_30 submit-check"
-            >
-              {postCdNm}
-            </button>
-          </c:when>
-          <c:when test="${adopt.pstSttsCd eq '6003'}">
-            <button
-              type="button"
-              name="postState"
-              className="button_50_30 submit-deny"
-            >
-              {postCdNm}
-            </button>
-          </c:when>
-          <c:when test={adopt.pstSttsCd eq '6004'}>
-            <button
-              type="button"
-              name="postState"
-              className="button_50_30 submit-approve"
-            >
-              {postCdNm}
-            </button>
-          </c:when>
-        </c:choose> */}
+        <button
+          className={
+            pstUrl ? "button_50_30 abled view-post" : "button_50_30 disabled"
+          }
+          onClick={pstUrl && onShowModalHandler}
+        >
+          보기
+        </button>
+        {pstSttsCd === "6001" && (
+          <button
+            type="button"
+            name="postState"
+            className="button_50_30 submit-before"
+          >
+            {postCdNm}
+          </button>
+        )}
+        {pstSttsCd === "6002" && (
+          <button
+            type="button"
+            name="postState"
+            className="button_50_30 submit-check"
+          >
+            {postCdNm}
+          </button>
+        )}
+        {pstSttsCd === "6003" && (
+          <button
+            type="button"
+            name="postState"
+            className="button_50_30 submit-deny"
+          >
+            {postCdNm}
+          </button>
+        )}
+        {pstSttsCd === "6004" && (
+          <button
+            type="button"
+            name="postState"
+            className="button_50_30 submit-approve"
+          >
+            {postCdNm}
+          </button>
+        )}
         <div>{pstDdln}</div>
         <div>
           <a
             className="button_50_30 abled button_a_50_30 go-chat"
-            href="/adv/chat/room/${adopt.chtRmId}"
+            href={`adv/chat/room/${chtRmId}`}
             target="_blank"
           >
             채팅
@@ -123,13 +145,26 @@ AdoptList.item = function adoptItem({
         <div>
           <a
             className="button_50_30 button-report button_a_50_30"
-            href="/report/write/${adopt.userInfo.usrId}"
+            href={`/report/write/${usrId}`}
             target="_blank"
           >
             신고
           </a>
         </div>
       </div>
+      <ViewPost
+        modalRef={modalRef}
+        title={title}
+        cnfmDt={cnfmDt}
+        cmpnCdNm={cmpnCdNm}
+        pstUrl={pstUrl}
+        denyCount={denyCount}
+        onClose={onCloseModalHandler}
+        denyHist={denyHist}
+        pstSttsCd={pstSttsCd}
+        cmpnPstAdptId={cmpnPstAdptId}
+        onResponse={onResponse}
+      />
     </>
   );
 };
