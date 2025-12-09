@@ -57,6 +57,7 @@ export function LeftNavigation({ children }) {
   const handleToggle = () => {
     setOpen(!open);
   };
+
   return (
     <div className="application-main">
       <div className="side-menu">
@@ -109,22 +110,28 @@ export function LeftNavigation({ children }) {
                   </div>
                   <ul className={`my-sub-menu ${open ? "" : "display-none"}`}>
                     <li className="menu-my-submitted-campaign-selected">
-                      <MenuItem to="/blog/mycampaign/submitted">
+                      <MenuItem
+                        to="/blog/mycampaign/submitted"
+                        setOpen={setOpen}
+                      >
                         신청한 캠페인
                       </MenuItem>
                     </li>
                     <li className="menu-my-ongoing-campaign-selected">
-                      <MenuItem to="/blog/mycampaign/ongoing">
+                      <MenuItem to="/blog/mycampaign/ongoing" setOpen={setOpen}>
                         진행중 캠페인
                       </MenuItem>
                     </li>
                     <li className="menu-my-closed-campaign-selected">
-                      <MenuItem to="/blog/mycampaign/closed">
+                      <MenuItem to="/blog/mycampaign/closed" setOpen={setOpen}>
                         마감된 캠페인
                       </MenuItem>
                     </li>
                     <li className="last-item menu-my-fav-campaign-selected">
-                      <MenuItem to="/blog/mycampaign/fav"> 관심캠페인</MenuItem>
+                      <MenuItem to="/blog/mycampaign/fav" setOpen={setOpen}>
+                        {" "}
+                        관심캠페인
+                      </MenuItem>
                     </li>
                   </ul>
                 </li>
