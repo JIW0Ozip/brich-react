@@ -1,9 +1,18 @@
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { fetchGetCampaignMain } from "../../http/campaign/campaignFetch";
 import "../../styles/campaign/campaignmain.css";
 import CampaignList from "./CampaignList.jsx";
+import { UserContext } from "../../contexts/UserContext.jsx";
 
 export default function CampaignMain() {
+  //로그인 토큰
+  const { user } = useContext(UserContext);
+
+  console.log("TopNavigation user:", user);
+  const roles = user?.roles || [];
+  console.log("User roles:", roles);
+
+  // 카테고리, 캠페인 List
   const [categoryList, setCategoryList] = useState([]);
   const [campaignList, setCampaignList] = useState([]);
 
@@ -24,8 +33,7 @@ export default function CampaignMain() {
     setCampaignList([]);
     setPageNo(0);
     setHasMore(true);
-    console.log(category);
-  }, [category, sortBy, searchKeyword]);
+  }, [category, sortBy, searchKeyword, user]);
 
   //  pageNo가 바뀔 때마다 해당 페이지 데이터 가져오기
   useEffect(() => {
@@ -38,7 +46,8 @@ export default function CampaignMain() {
           sortBy,
           searchKeyword,
           pageNo,
-          listSize: 16,
+          listSize: 8,
+          loginId: user?.usrId,
         });
 
         const newList = fetchResult.responseCampaignList ?? [];
@@ -62,7 +71,7 @@ export default function CampaignMain() {
     };
 
     fetchPage();
-  }, [category, sortBy, searchKeyword, pageNo, hasMore]);
+  }, [category, sortBy, searchKeyword, pageNo, hasMore, user]);
 
   //  무한 스크롤: sentinel div가 보이면 pageNo++
   useEffect(() => {
@@ -159,6 +168,7 @@ export default function CampaignMain() {
           setIsLoading={setIsLoading}
           hasMore={hasMore}
           setHasMore={setHasMore}
+          user={user}
         ></CampaignList>
         {/* <!-- 캠페인 리스트 --> */}
 

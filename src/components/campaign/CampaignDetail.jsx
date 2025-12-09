@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { fetchGetCampaignDetail } from "../../http/campaign/campaignFetch";
 import CampaignRightBar from "./CampaignRightBar";
+import { UserContext } from "../../contexts/UserContext";
 
 export default function CampaignDetail() {
   const [detail, setDetail] = useState();

@@ -1,5 +1,6 @@
 import { NavLink } from "react-router-dom";
 import "../../styles/campaign/campaignmain.css";
+import FavByUser from "./FavByUser";
 
 export default function CampaignList({ campaignList }) {
   // 포스팅 상태
@@ -56,6 +57,7 @@ export default function CampaignList({ campaignList }) {
       <div className="campaign-main-list-area">
         {campaignList.map((campaignList) => (
           <div
+            key={campaignList.cmpnId}
             className="campaign-main-block"
             data-cmpn-id={campaignList.cmpnId}
           >
@@ -63,23 +65,8 @@ export default function CampaignList({ campaignList }) {
             <NavLink to={`/campaign/main/detail/${campaignList.cmpnId}`}>
               <div className="campaign-thumbnail">
                 {cmpnImage(campaignList.fileVoList, campaignList.flGrpId)}
-
-                {/* <c:if
-              test="${(sessionScope.__LOGIN_USER__.autr == 1002 
-            or sessionScope.__LOGIN_USER__.autr == 1003)}"
-            > */}
-                {/* <c:if test="${not empty sessionScope.__LOGIN_USER__ }"> */}
-                <c:set var="love" value="${campaignList.favYn eq 'Y'}" />
-                <div
-                  className="campaign-fav love-${campaignList.favYn}"
-                  data-usr-id="${sessionScope.__LOGIN_USER__.usrId}"
-                  data-cmpn-id="${campaignList.cmpnId}"
-                >
-                  <div className="love-on ${love ? '' : 'display-none'}"></div>
-                  <div className="love-off ${love ? 'display-none' : ''}"></div>
-                </div>
-                {/* </c:if> */}
-                {/* </c:if> */}
+                {/* 하트하트하트 */}
+                <FavByUser campaignList={campaignList}></FavByUser>
               </div>
             </NavLink>
             <div className="campaign-one-title padding-10px">

@@ -1,0 +1,44 @@
+import { useContext, useEffect, useState } from "react";
+import { UserContext } from "../../contexts/UserContext";
+import { fetchLoveYN } from "../../http/campaign/campaignFetch";
+
+export default function FavByUser({ campaignList }) {
+  const { user } = useContext(UserContext);
+  const [isLoved, setIsLoved] = useState(false);
+  const roles = user?.roles || [];
+
+  if (!user) return null;
+
+  const HandleLoveYN = async (e) => {
+    // NavLink로 이벤트 안 올라가게 막기
+    e.preventDefault();
+    e.stopPropagation();
+    await fetchLoveYN({ cmpnId: campaignList.cmpnId, loginId: user.usrId });
+  };
+
+  // 이 유저가 하트를 볼 수 있는 권한인지
+  const canShowHeart =
+    (roles.includes("ROLE_BLG_SUB") || roles.includes("ROLE_BLG")) &&
+    !roles.includes("ROLE_ADMIN");
+
+  if (!canShowHeart) return null;
+
+  if (campaignList?.favYn === "Y") {
+    setIsLoved(true);
+  } else if (campaignList?.favYn === "N") {
+    setIsLoved(false);
+  }
+
+  return (
+    <div className={`campaign-fav love-${campaignList?.favYn}`}>
+      <div
+        className={`love-on ${isLoved ? "" : "display-none"}`}
+        onClick={HandleLoveYN}
+      ></div>
+      <div
+        className={`love-off ${isLoved ? "display-none" : ""}`}
+        onClick={HandleLoveYN}
+      ></div>
+    </div>
+  );
+}
