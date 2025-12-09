@@ -163,16 +163,16 @@ export function LeftNavigation({ children }) {
                   <NavLink to="/admin/user-list">회원 관리</NavLink>
                 </li>
                 <li className="menu-admin-inqr-selected">
-                  <a href="/admin/inqr_list">문의 관리</a>
+                  <NavLink to="/admin/inqr-list">문의 관리</NavLink>
                 </li>
                 <li className="menu-admin-report-selected">
-                  <a href="/admin/report_list">신고 관리</a>
+                  <NavLink to="/admin/report-list">신고 관리</NavLink>
                 </li>
                 <li className="menu-admin-campaign-selected">
-                  <a href="/admin/campaign-list">캠페인 관리</a>
+                  <NavLink to="/admin/campaign-list">캠페인 관리</NavLink>
                 </li>
                 <li className="menu-admin-category-selected">
-                  <a href="/admin/category-manage">카테고리 관리</a>
+                  <NavLink to="/admin/category-manage">카테고리 관리</NavLink>
                 </li>
                 {/* <!-- <li><a href="/">도움말 관리</a></li>  --> */}
               </ul>

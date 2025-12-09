@@ -22,17 +22,6 @@ const routes = createBrowserRouter([
         children: [],
       },
       {
-        path: "admin/user-list",
-        element: <UserList />,
-        children: [],
-      },
-      {
-        path: "admin/user-detail/:{usrId}",
-        element: <UserDetail />,
-        children: [],
-      },
-
-      {
         path: "campaign",
         children: [
           { path: "list", element: <MyCampaignApp /> },
@@ -82,6 +71,14 @@ const routes = createBrowserRouter([
         path: "mypage",
         element: <></>,
         children: [],
+      },
+      {
+        path: "admin",
+        children: [
+          { path: "user-list", element: <UserList /> },
+          { path: "user-detail/:usrId", element: <UserDetail /> },
+          { path: "campaign-detail/:cmpnId", element: "<CampaignDetail />" },
+        ],
       },
     ],
   },
