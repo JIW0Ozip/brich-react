@@ -45,7 +45,7 @@ export default function LoginApp() {
     }
     if (roles.includes("ROLE_ADV")) {
       console.log("광고주 로그인 성공");
-      navigate("/campaignmain");
+      navigate("/campaign/main");
       return;
     }
   };
