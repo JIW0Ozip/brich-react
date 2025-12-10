@@ -1,34 +1,153 @@
 import { createPortal } from "react-dom";
 import CampaignBlock from "../components/campaign/CampaignBlock";
-import { useImperativeHandle, useState, useRef, useEffect } from "react";
 import {
+  useImperativeHandle,
+  useState,
+  useRef,
+  useEffect,
+  Fragment,
+} from "react";
+import {
+  fetchGetDistrict,
   fetchPostPostDeny,
   fetchPutPostApprove,
 } from "../http/campaign/campaignFetch";
+import { useDispatch, useSelector } from "react-redux";
+import { actionTypes } from "../store/redux/AreaReduxStore";
+import { handleFileDownload } from "../common/fileDownload";
 
-export function Area({ cdId, cdNm }) {
+export function Area({ areaRef, cityList, onClose }) {
+  const [show, setShow] = useState(false);
+  const [district, setDistrict] = useState();
+  const [cityName, setCityName] = useState();
+
+  const checkedList = useSelector((store) => store.area);
+  const dispatcher = useDispatch();
+
+  const beforeChecked = useSelector((store) => store.beforeChecked);
+
+  useImperativeHandle(areaRef, () => ({
+    open() {
+      setShow(true);
+      dispatcher({ type: actionTypes.BEFORE_SET, payload: checkedList });
+    },
+    close() {
+      setShow(false);
+    },
+  }));
+
+  const onGetDistrictClick = (event) => {
+    (async () => {
+      const fetchResult = await fetchGetDistrict(event.currentTarget.id);
+      setDistrict(fetchResult);
+    })();
+    setCityName(event.currentTarget.dataset.doName);
+  };
+
+  const onSelectCityClick = (event) => {
+    let isIn = false;
+    checkedList.forEach((dist) => {
+      if (dist.id === event.currentTarget.id) {
+        dispatcher({ type: actionTypes.AREA_DELETE, payload: dist });
+        isIn = true;
+      }
+    });
+
+    if (!isIn) {
+      if (checkedList.length < 3) {
+        const newId = event.currentTarget.id;
+        const newName = event.currentTarget.dataset.doName;
+
+        dispatcher({
+          type: actionTypes.AREA_ADD,
+          payload: { id: newId, name: `${cityName} ${newName}` },
+        });
+      } else {
+        alert("최대 3개까지만 선택 가능합니다.");
+      }
+    }
+  };
+
+  const onCancelClick = () => {
+    onClose();
+    dispatcher({ type: actionTypes.AREA_ROLLBACK, payload: beforeChecked });
+  };
+
+  const onSelectClick = () => {
+    onClose();
+  };
+
+  const modalStyle = {
+    display: show ? "flex" : "none",
+  };
+
   const area = (
-    <div className="modal">
+    <div className="modal" ref={areaRef} style={modalStyle}>
       <div className="modal-area">
         <div className="grid-item">지역</div>
         <div className="do-city grid-item">
-          <c:forEach items="${doCityList}" var="doCity">
-            <input type="radio" name="do-city" id={cdId} data-do-name={cdNm} />
-            <label htmlFor={cdId} className="button_120_50">
-              {cdNm}
-            </label>
-          </c:forEach>
+          {cityList?.map((city) => (
+            <Fragment key={city.cdId}>
+              <input
+                type="radio"
+                name="do-city"
+                id={city.cdId}
+                data-do-name={city.cdNm}
+                onClick={onGetDistrictClick}
+              />
+              <label htmlFor={city.cdId} className="button_120_50">
+                {city.cdNm}
+              </label>
+            </Fragment>
+          ))}
         </div>
 
-        <div className="city-gu-gun grid-item"></div>
+        <div className="city-gu-gun grid-item">
+          {district?.map((dist) => (
+            <Fragment key={dist.cdId}>
+              <input
+                type="checkbox"
+                name="city-gu-gun"
+                id={dist.cdId}
+                data-do-name={dist.cdNm}
+                onClick={onSelectCityClick}
+              />
+              <label htmlFor={dist.cdId}>{dist.cdNm}</label>
+            </Fragment>
+          ))}
+        </div>
 
-        <div className="checked-cities grid-item"></div>
+        <div className="checked-cities grid-item">
+          {checkedList?.map((checkCity) => (
+            <div className="check-city" key={`checked-${checkCity.id}`}>
+              <div>{checkCity.name}</div>
+              <div
+                onClick={() => {
+                  dispatcher({
+                    type: actionTypes.AREA_DELETE,
+                    payload: checkCity,
+                  });
+                }}
+              >
+                x
+              </div>
+            </div>
+          ))}
+        </div>
 
         <div className="modal-button-list grid-item">
-          <button type="button" className="modal-close area-close">
+          <button
+            type="button"
+            className="modal-close area-close"
+            onClick={onCancelClick}
+          >
             닫기
           </button>
-          <button type="button" className="modal-submit">
+          <button
+            type="button"
+            className="modal-submit"
+            onClick={onSelectClick}
+          >
             선택
           </button>
         </div>
@@ -110,6 +229,13 @@ export function ViewPost({
     }
   };
 
+  const onCloseClick = () => {
+    onClose();
+    ddlnInit();
+    denyRef.current.reason.value = "";
+    denyRef.current.file.value = null;
+  };
+
   const checkDdln = () => {
     const nowDate = new Date();
     const selectDate = new Date(denyRef.current.pstDdln.value);
@@ -130,7 +256,7 @@ export function ViewPost({
     checkDdln();
     if (
       denyRef.current.pstDdln.value !== "" &&
-      denyRef.current.reason.value !== ""
+      denyRef.current.reason.value.trim() !== ""
     ) {
       setAutoActive(true);
     } else {
@@ -222,10 +348,43 @@ export function ViewPost({
                 className="deny-reason"
                 key={`deny-${index + 1}`}
               >{`반려 사유 : ${hist.postRetnRsn}`}</div>
+
+              {hist.retnFile.length > 0 && (
+                <div className="deny-file">
+                  파일 :
+                  {hist.retnFile.map((file) => (
+                    <div
+                      key={file.flId}
+                      onClick={() => {
+                        handleFileDownload(require.cmpnPstAdptId, file);
+                      }}
+                    >
+                      {file.flNm}
+                    </div>
+                  ))}
+                </div>
+              )}
+
               {hist.postSubmitChgCn && (
                 <div
                   key={`deny-reason-${index + 1}`}
                 >{`재제출 : ${hist.postSubmitChgCn}`}</div>
+              )}
+
+              {hist.submitFile.length > 0 && (
+                <div className="deny-file">
+                  파일 :
+                  {hist.submitFile.map((file) => (
+                    <div
+                      key={file.flId}
+                      onClick={() => {
+                        handleFileDownload(require.cmpnPstAdptId, file);
+                      }}
+                    >
+                      {file.flNm}
+                    </div>
+                  ))}
+                </div>
               )}
             </div>
           ))}
@@ -259,7 +418,11 @@ export function ViewPost({
             />
           </div>
           <div className="modal-button-list">
-            <button type="button" className="modal-close" onClick={onClose}>
+            <button
+              type="button"
+              className="modal-close"
+              onClick={onCloseClick}
+            >
               닫기
             </button>
             <button
@@ -274,7 +437,7 @@ export function ViewPost({
         <button
           type="button"
           className="modal-close close-mark"
-          onClick={onClose}
+          onClick={onCloseClick}
         >
           X
         </button>

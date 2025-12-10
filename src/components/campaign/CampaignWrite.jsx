@@ -1,6 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { Area } from "../../ui/Modal.jsx";
 import { fetchGetCreatePage } from "../../http/campaign/campaignFetch.js";
+import { useDispatch, useSelector } from "react-redux";
+import ReduxProvider, {
+  actionTypes,
+} from "../../store/redux/AreaReduxStore.jsx";
 
 export default function CampaignWrite() {
   const inputRef = useRef({
@@ -18,14 +22,34 @@ export default function CampaignWrite() {
     hstg: null,
     ntfcn: null,
   });
+  const areaRef = useRef();
 
   const [common, setCommon] = useState();
+  const [isAddress, setIsAddress] = useState(false);
+  const [estimate, setEstimate] = useState(0);
+
+  const checkedCity = useSelector((store) => store.area);
+  const dispatcher = useDispatch();
+
   useEffect(() => {
     (async () => {
       const com = await fetchGetCreatePage();
       setCommon(com);
     })();
   }, []);
+
+  const onSubmitClickHandler = () => {
+    console.log(inputRef.current);
+  };
+
+  const onRcrtPrsnnChange = () => {
+    if (inputRef.current.rcrtPrsnn.value > 50) {
+      inputRef.current.rcrtPrsnn.value = 50;
+    } else if (inputRef.current.rcrtPrsnn.value < 0) {
+      inputRef.current.rcrtPrsnn.value = 0;
+    }
+    setEstimate(inputRef.current.rcrtPrsnn.value * common.personPrice);
+  };
 
   return (
     <>
@@ -43,33 +67,73 @@ export default function CampaignWrite() {
 
             <div className="campaign-sub-title require-after">카테고리</div>
             <div>
-              {common?.categoryList.map((cate) => (
-                <>
-                  <input type="radio" name="ctgCd" value={cate.cdId} />
+              {common?.categoryList.slice(1).map((cate) => (
+                <Fragment key={cate.cdId}>
+                  <input
+                    type="radio"
+                    name="ctgCd"
+                    id={cate.cdId}
+                    onChange={(event) => {
+                      inputRef.current.category = event.currentTarget.id;
+                    }}
+                  />
                   {cate.cdNm}
-                </>
+                </Fragment>
               ))}
             </div>
 
             <div className="area">
               <div>
                 <span className="campaign-sub-title">지역</span>
-                <button type="button">선택</button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    areaRef.current.open();
+                  }}
+                >
+                  선택
+                </button>
                 <div>최대 3개</div>
               </div>
-              <div className="area-list"></div>
-              <div className="hidden-area-list"></div>
+              <div className="area-list">
+                {checkedCity?.map((city) => (
+                  <div className="check-city" key={`checked-${city.id}`}>
+                    <div>{city.name}</div>
+                    <div
+                      onClick={() => {
+                        dispatcher({
+                          type: actionTypes.AREA_DELETE,
+                          payload: city,
+                        });
+                      }}
+                    >
+                      x
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
 
             <div className="address">
               <span className="campaign-sub-title">주소</span>
-              <input type="radio" name="address-check" id="address-check" />
+              <input
+                type="radio"
+                name="address-check"
+                id="address-check"
+                onChange={() => {
+                  setIsAddress(true);
+                }}
+              />
               <label htmlFor="address-check">입력</label>
               <input
                 type="radio"
                 name="address-check"
                 id="address-uncheck"
-                checked
+                onChange={() => {
+                  setIsAddress(false);
+                  inputRef.current.roadAddr.value = "";
+                }}
+                checked={!isAddress}
               />
               <label htmlFor="address-uncheck">입력 안함</label>
               <br />
@@ -79,14 +143,19 @@ export default function CampaignWrite() {
                 name="roadAddress"
                 className="text-input"
                 readOnly
-                disabled="disabled"
+                disabled={isAddress ? "" : "disabled"}
+                ref={(element) => (inputRef.current.roadAddr = element)}
+                onClick={(event) => {
+                  window.daumPostAddrCode(event);
+                }}
               />
               <input
                 type="text"
                 placeholder="상세 주소"
                 name="detailAddress"
                 className="text-input"
-                disabled="disabled"
+                disabled={isAddress ? "" : "disabled"}
+                ref={(element) => (inputRef.current.detailAddr = element)}
               />
             </div>
 
@@ -105,11 +174,11 @@ export default function CampaignWrite() {
                 type="number"
                 name="rcrtPrsnn"
                 className="require-input"
-                // data-person-price={personPrice}
                 ref={(element) => (inputRef.current.rcrtPrsnn = element)}
+                onChange={onRcrtPrsnnChange}
               />
               <span>
-                예상 인원 가격 : <span className="rcrtPrsnn-price">0</span>원
+                예상 인원 가격 : <span>{estimate}</span>원
               </span>
             </div>
 
@@ -161,14 +230,25 @@ export default function CampaignWrite() {
               <button type="button" className="cancel-button">
                 취소
               </button>
-              <button type="button" className="submit-button auto-active">
+              <button
+                type="button"
+                className="submit-button auto-active"
+                onClick={onSubmitClickHandler}
+              >
                 신청
               </button>
             </div>
           </div>
         </div>
       </div>
-      <Area cdId="test" cdNm="test" />
+
+      <Area
+        areaRef={areaRef}
+        cityList={common?.doAndCityList}
+        onClose={() => {
+          areaRef.current.close();
+        }}
+      />
     </>
   );
 }

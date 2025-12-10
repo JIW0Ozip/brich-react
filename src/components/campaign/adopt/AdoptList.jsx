@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { ViewPost } from "../../ui/Modal.jsx";
 
 export default function AdoptList({ children }) {
   return <div>{children}</div>;

@@ -1024,6 +1024,11 @@ input[name="offrPrc"] {
     & .deny-file {
       display: flex;
       gap: 10px;
+
+      & > div {
+        background-color: #eee;
+        border-radius: 5px;
+      }
     }
   }
 }

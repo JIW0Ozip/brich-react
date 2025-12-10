@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import AdoptList from "./AdoptList.jsx";
 import {
   fetchGetAdopts,
   fetchGetPostDenyHistories,
-} from "../../http/campaign/campaignFetch.js";
-import StyledPaginator from "../common/StyledPaginator.jsx";
-import paginatorStyle from "../common/Paginator.module.css";
-import { ViewPost } from "../../ui/Modal.jsx";
+} from "../../../http/campaign/campaignFetch.js";
+import StyledPaginator from "../../common/StyledPaginator.jsx";
+import paginatorStyle from "../../common/Paginator.module.css";
+import { ViewPost } from "../../../ui/Modal.jsx";
+import AdoptList from "./AdoptList.jsx";
 
 export default function AdoptApp() {
   const [adoptList, setAdoptList] = useState();

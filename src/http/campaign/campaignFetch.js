@@ -127,6 +127,14 @@ export const fetchGetCreatePage = async () => {
   return json.body;
 };
 
+export const fetchGetDistrict = async (cdId) => {
+  const fetchResult = await fetch(API_PORT + `/api/v1/campaign/${cdId}`);
+
+  const json = await fetchResult.json();
+  console.log(json.body);
+  return json.body;
+};
+
 // ==============================================================================
 // ==================================== 태현 =====================================
 // ==============================================================================

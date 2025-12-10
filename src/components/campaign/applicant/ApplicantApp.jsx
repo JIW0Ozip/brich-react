@@ -3,9 +3,9 @@ import ApplicantList from "./ApplicantList.jsx";
 import {
   fetchGetApplicants,
   fetchPutAdopt,
-} from "../../http/campaign/campaignFetch.js";
-import StyledPaginator from "../common/StyledPaginator.jsx";
-import paginatorStyle from "../common/Paginator.module.css";
+} from "../../../http/campaign/campaignFetch.js";
+import StyledPaginator from "../../common/StyledPaginator.jsx";
+import paginatorStyle from "../../common/Paginator.module.css";
 
 export default function ApplicantApp() {
   const [applicant, setApplicant] = useState();
