@@ -14,7 +14,11 @@ export default function FavByUser({ campaignList }) {
     e.preventDefault();
     e.stopPropagation();
     await fetchLoveYN({ cmpnId: campaignList.cmpnId, loginId: user.usrId });
+    setIsLoved((prev) => !prev);
   };
+  useEffect(() => {
+    setIsLoved(campaignList?.favYn === "Y");
+  }, [campaignList?.favYn]);
 
   // 이 유저가 하트를 볼 수 있는 권한인지
   const canShowHeart =
@@ -22,12 +26,6 @@ export default function FavByUser({ campaignList }) {
     !roles.includes("ROLE_ADMIN");
 
   if (!canShowHeart) return null;
-
-  if (campaignList?.favYn === "Y") {
-    setIsLoved(true);
-  } else if (campaignList?.favYn === "N") {
-    setIsLoved(false);
-  }
 
   return (
     <div className={`campaign-fav love-${campaignList?.favYn}`}>
