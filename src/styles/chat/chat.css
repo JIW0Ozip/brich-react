@@ -43,7 +43,7 @@ ul {
   position: relative;
   margin-left: 50px;
   width: 1500px;
-  height: 850px;
+  height: 800px;
   margin-right: 30px;
   box-shadow: 0 0 12px rgba(0, 0, 0, 0.15);
 }
@@ -83,14 +83,14 @@ ul {
   cursor: pointer;
 }
 .content-list {
-  height: 650px;
+  height: 600px;
 }
 .campaign-content-item {
   display: flex;
   padding: 0 90px;
   align-items: center;
   justify-content: space-between;
-  height: 130px;
+  height: 120px;
   border-bottom: 1px solid #c8cbd9;
   cursor: pointer;
   transition: background-color 0.2s;
@@ -147,7 +147,7 @@ ul {
   justify-content: space-between;
   padding: 0 90px;
   align-items: center;
-  height: 130px;
+  height: 120px;
   border-bottom: 1px solid #c8cbd9;
   cursor: pointer;
   transition: background-color 0.2s;
@@ -208,7 +208,7 @@ ul {
 .report-btn-rm {
   font-weight: 500;
   top: -15px;
-  right: -430px;
+  right: -630px;
   width: 65px;
   height: 25px;
   text-align: center;
@@ -223,7 +223,7 @@ ul {
   &.chat-leave-btn-rm {
     position: absolute;
     top: -16px;
-    left: 500px;
+    left: 700px;
   }
 }
 
@@ -238,7 +238,7 @@ ul {
   width: 95px;
   height: 25px;
   top: -15px;
-  right: -530px;
+  right: -730px;
   font-size: 16px;
 }
 .report-btn,
@@ -252,7 +252,6 @@ ul {
   position: absolute;
   padding: 2px;
   white-space: nowrap;
-  display: none;
 
   &:hover {
     transform: scale(1.03);
@@ -326,7 +325,7 @@ ul {
 }
 
 .message-container {
-  height: 520px;
+  height: 540px;
   border-bottom: 1px solid #c8cbd9;
   overflow: auto;
 }

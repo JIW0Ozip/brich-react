@@ -11,7 +11,7 @@ export default function InqrList() {
   const [activeTab, setActiveTab] = useState("list");
   // usercontext에서 가져오는 usrId
   const { user } = useContext(UserContext);
-  console.log(user?.usrId);
+  console.log("usrID : ", user?.usrId);
   const usrId = user?.usrId;
   const navigate = useNavigate();
 

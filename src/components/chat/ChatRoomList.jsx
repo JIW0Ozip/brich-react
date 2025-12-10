@@ -8,12 +8,12 @@ export default function ChatRoomList() {
   const { user } = useContext(UserContext);
   const { state } = useLocation();
   const cmpnId = state?.cmpnId;
+  const auth = user?.autr;
   const [currentFilter, setCurrentFilter] = useState("all");
   const [currentPage, setCurrentPage] = useState(0);
   const [chatRoomList, setChatRoomList] = useState([]);
   const [pageInfo, setPageInfo] = useState({});
   const [loading, setLoading] = useState(false);
-  const auth = user?.autr;
 
   console.log("currentPage:", currentPage);
 
@@ -41,7 +41,7 @@ export default function ChatRoomList() {
   // 초기 로드
   useEffect(() => {
     loadChatRoomList("all", 0);
-  }, []);
+  }, [auth]);
 
   // 필터 변경
   const handleFilterChange = (filter) => {
@@ -58,8 +58,7 @@ export default function ChatRoomList() {
 
   // 채팅방 클릭
   const handleChatRoomClick = (chtRmId) => {
-    const startUrl = auth === "ROLE-20251203-000004" ? "/adv" : "/blgr";
-    window.location.href = `${startUrl}/chat/room/${chtRmId}`;
+    window.location.href = `/chat/${chtRmId}`;
   };
 
   // 신고하기
