@@ -29,6 +29,7 @@ import InqrList from "../components/help/InqrList.jsx";
 import InqrView from "../components/help/InqrView.jsx";
 import InqrWrite from "../components/help/InqrWrite.jsx";
 import Faq from "../components/help/Faq.jsx";
+import CategoryManage from "../components/campaign/CategoryManage.jsx";
 
 const routes = createBrowserRouter([
   {
@@ -153,6 +154,7 @@ const routes = createBrowserRouter([
           { path: "user-list", element: <UserList /> },
           { path: "user-detail/:usrId", element: <UserDetail /> },
           { path: "campaign-detail/:cmpnId", element: "<CampaignDetail />" },
+          { path: "category-manage", element: <CategoryManage /> },
         ],
       },
     ],
