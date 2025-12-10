@@ -44,7 +44,7 @@ export default function BloggerDetail({
       if (checked) {
         newCategories.push({
           cdId: value,
-          cdNm: event.target.getAttribute("data-cd-nm"),
+          cdNm: event.target.getAttribute("data-cd-nm"), // 여기를 지운다는 말
         });
       } else {
         // 체크 해제 시 해당 카테고리 제거
@@ -198,7 +198,7 @@ export default function BloggerDetail({
                   id={`category-${category.cdId}`}
                   value={category.cdId}
                   data-cd-nm={category.cdNm}
-                  defaultChecked={userInfo?.usrBlgCtg?.some(
+                  checked={userInfo?.usrBlgCtg?.some(
                     (selectedCategory) =>
                       selectedCategory.cdId === category.cdId
                   )}

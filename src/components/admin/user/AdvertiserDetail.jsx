@@ -110,7 +110,8 @@ export default function AdvertiserDetail({
             userInfo.cmpny
           ) : (
             <input
-              text="text"
+              type="text"
+              name="cmpny"
               className="modify-value"
               defaultValue={userInfo?.cmpny}
               onBlur={handleInputBlur}

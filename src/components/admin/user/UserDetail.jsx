@@ -1,5 +1,5 @@
 import { useState, useEffect, useContext } from "react";
-import { useParams } from "react-router-dom";
+import { Navigate, useParams } from "react-router-dom";
 import {
   fetchUpdateUser,
   fetchApproveUser,
@@ -18,12 +18,11 @@ export default function UserDetail() {
 
   const token = localStorage.getItem("_token_");
   if (token && !user) {
-    alert("토큰 만료, 로그인 페이지로 이동합니다.");
     login();
   }
 
   // 관리자 usrId
-  const CURRENT_ADMIN_ID = user.usrId;
+  const CURRENT_ADMIN_ID = user?.usrId;
   console.log("관리자: ", CURRENT_ADMIN_ID);
 
   const { usrId } = useParams();
@@ -62,7 +61,7 @@ export default function UserDetail() {
         setLoading(false);
       }
     })();
-  }, [usrId]);
+  }, [usrId, isModify]);
 
   // 가입 반려, 승인 fetch
   const openAlertHandler = async (type) => {
@@ -107,11 +106,16 @@ export default function UserDetail() {
 
   // 수정 상태일 경우,
   useEffect(() => {
-    if (isModify && userInfo.usrId) {
+    if (isModify && userInfo && Object.keys(userInfo).length > 0) {
       // 수정 전의 복사본 데이터 생성
       setLocalModifiedData(JSON.parse(JSON.stringify(userInfo)));
     }
-  }, [isModify, userInfo.usrId]); // 페이지 진입/상태 변경될 시에 실행
+
+    // 수정 모드를 취소했을 경우,
+    if (!isModify && userInfo) {
+      setLocalModifiedData(undefined); // 또는 빈 객체로 설정
+    }
+  }, [isModify, userInfo]); // 페이지 진입/상태 변경될 시에 실행
 
   // 수정 상태에서의 텍스트 필드 공통 핸들러 (focus를 잃을 경우 실행)
   // BloggerDetail, AdvertiserDetail로 props 전달 위함
@@ -134,33 +138,48 @@ export default function UserDetail() {
     // 1. 변경된 모든 데이터 수집
     const modifiedData = { ...localModifiedData };
 
-    // 2. 수집한 데이터를 담을 formData 생성
+    // 카테고리 객체 -> 배열 변환
+    if (modifiedData.usrBlgCtg && Array.isArray(modifiedData.usrBlgCtg)) {
+      modifiedData.usrBlgCtg = modifiedData.usrBlgCtg.map(
+        (category) => category.cdId
+      );
+    }
+
+    // 2. 수집한 데이터를 담을 formData
     const formData = new FormData();
 
     // 텍스트/배열 처리
-    const dtoData = { ...modifiedData };
-    // 파일은 별도 처리하므로 제외
-    delete dtoData?.newFiles;
-    delete dtoData?.filesToDelete;
+    formData.append("adminId", CURRENT_ADMIN_ID);
+    formData.append("usrId", modifiedData.usrId);
+    formData.append("logId", modifiedData.logId || "");
+    formData.append("eml", modifiedData.eml || "");
+    formData.append("nm", modifiedData.nm || "");
+    formData.append("autr", modifiedData.autr || "");
+    formData.append("cmpny", modifiedData.cmpny || "");
+    formData.append("flGrpId", modifiedData.flGrpId || "");
+    formData.append("updtRsn", modifiedData.updtRsn || "[회원 정보 수정]");
 
-    // @RequestPart("data") Object object
-    formData.append("data", JSON.stringify(dtoData));
+    // 3. 리스트(List) 타입 필드 처리 - usrBlgCtg (List<String>)
+    modifiedData.usrBlgCtg?.forEach((cdId) => {
+      // 서버에서 List<String>으로 받으려면 동일한 이름으로 반복 append
+      formData.append("usrBlgCtg", cdId);
+    });
 
     // 파일 처리
     // 새 파일 처리
     if (modifiedData.newFiles && modifiedData.newFiles.length > 0) {
-      modifiedData.newFiles.forEach((files) => {
-        // 서버의 multi-part file list 변수명과 일치해야 함.
-        formData.append("file", files);
+      modifiedData.newFiles.forEach((file) => {
+        // 서버의 List<MultipartFile> newFiles 변수명과 일치하도록
+        formData.append("newFiles", file);
       });
     }
 
     // 삭제될 파일 처리
     if (modifiedData.filesToDelete && modifiedData.filesToDelete.length > 0) {
-      formData.append(
-        "fileToDelete",
-        JSON.stringify(modifiedData.filesToDelete)
-      );
+      modifiedData.filesToDelete.forEach((flId) => {
+        // 서버의 List<String> deleteFileIds와 일치하도록
+        formData.append("deleteFileIds", flId);
+      });
     }
 
     handleRunSaveFetch(formData);
@@ -168,19 +187,17 @@ export default function UserDetail() {
 
   // 회원 정보 수정 fetch 호출
   const handleRunSaveFetch = async (formData) => {
-    formData.append("adminId", CURRENT_ADMIN_ID);
-
     try {
       const fetchResult = await fetchUpdateUser(formData);
       alert(
-        "회원 정보 수정이 정상적으로 완료되었습니다.\n수정 관리자 ID: ",
-        CURRENT_ADMIN_ID
+        `회원 정보 수정이 정상적으로 완료되었습니다.\n수정 관리자 ID: ${CURRENT_ADMIN_ID}`
       );
       console.log("UserDetail - handleRunSaveFetch: ", fetchResult);
-      setUserInfo(localModifiedData);
-      setIsmodify(false); // 수정 상태 해제
+      setUserInfo(fetchResult);
+      setIsmodify(false);
+      console.log("수정 fetch 끝난 뒤 userInfo 값: ", userInfo.autr);
     } catch (err) {
-      console.log("사용자 정보 수정 실패: ", err);
+      console.log("회원 정보 수정 실패: ", err);
       alert(`수정 실패: ${err.message}`);
     } finally {
       setIsProcessing(false);
@@ -201,6 +218,15 @@ export default function UserDetail() {
     );
   }
 
+  // 로딩은 끝났으나, 데이터가 존재하지 않는 경우
+  if (!userInfo?.usrId || !userInfo?.autr) {
+    return (
+      <div className="error-msg">
+        <p>회원 상세 정보를 불러오지 못했거나 데이터가 유효하지 않습니다.</p>
+      </div>
+    );
+  }
+
   return (
     <>
       <div className="wrapper">
@@ -215,7 +241,8 @@ export default function UserDetail() {
                   userInfo.logId
                 ) : (
                   <input
-                    text="text"
+                    type="text"
+                    name="logId"
                     className="modify-value"
                     defaultValue={userInfo.logId}
                     onBlur={handleInputBlur}
@@ -231,7 +258,8 @@ export default function UserDetail() {
                   userInfo.eml
                 ) : (
                   <input
-                    text="text"
+                    type="text"
+                    name="eml"
                     className="modify-value"
                     defaultValue={userInfo.eml}
                     onBlur={handleInputBlur}
@@ -247,7 +275,8 @@ export default function UserDetail() {
                   userInfo.nm
                 ) : (
                   <input
-                    text="text"
+                    type="text"
+                    name="nm"
                     className="modify-value"
                     defaultValue={userInfo.nm}
                     onBlur={handleInputBlur}

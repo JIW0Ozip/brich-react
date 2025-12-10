@@ -122,12 +122,12 @@ export const fetchGetBlogCategoryList = async () => {
  * 회원 정보 수정
  */
 export async function fetchUpdateUser(formData) {
-  const fetchResult = await fetch("/api/admin/user/update", {
+  const fetchResult = await fetch(`${API_PORT}/api/admin/user-update`, {
     method: "POST",
-    body: formData,
     headers: {
       Authorization: localStorage.getItem("_token_"),
     },
+    body: formData,
   });
 
   if (!fetchResult.ok) {
@@ -135,6 +135,7 @@ export async function fetchUpdateUser(formData) {
   }
 
   const json = await fetchResult.json();
+  console.log(json);
 
   if (json.error) {
     throw new Error(JSON.stringify(json.error));
