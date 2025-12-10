@@ -1,15 +1,16 @@
-import { useState, useEffect, useContext } from "react";
-import { Navigate, useParams } from "react-router-dom";
+import { useState, useEffect, useContext, useRef } from "react";
+import { useParams } from "react-router-dom";
 import {
   fetchUpdateUser,
   fetchApproveUser,
   fetchRejectUser,
   fetchGetUserDetail,
-} from "../../../http/admin/user/adminUserFetch.js";
+} from "@/http/admin/user/adminUserFetch.js";
 import "@/styles/admin/admin_detail.css";
+import { UserContext } from "../../../contexts/UserContext.jsx";
 import BloggerDetail from "./BloggerDetail.jsx";
 import AdvertiserDetail from "./AdvertiserDetail.jsx";
-import { UserContext } from "../../../contexts/UserContext.jsx";
+import { BlogAddressCrtfctn } from "@/ui/Modal.jsx";
 
 export default function UserDetail() {
   console.log("UserDetail 렌더링 완료");
@@ -45,6 +46,12 @@ export default function UserDetail() {
   // 처리 로딩 상태
   const [isProcessing, setIsProcessing] = useState(false);
 
+  // 블로그 인증 모달 참조
+  const crtfctnModalRef = useRef(null);
+
+  // 재조회 트리거 상태 (모달 성공 시 사용)
+  const [shouldRefetch, setShouldRefetch] = useState(0);
+
   // 회원 정보 가져오는 fetch
   useEffect(() => {
     (async () => {
@@ -61,7 +68,19 @@ export default function UserDetail() {
         setLoading(false);
       }
     })();
-  }, [usrId, isModify]);
+  }, [usrId, isModify, shouldRefetch]);
+
+  // 모달 열기 ==> BloggerDetail
+  const openCrtfctnModal = () => {
+    if (crtfctnModalRef.current) {
+      crtfctnModalRef.current.open();
+    }
+  };
+
+  // 블로그 주소 인증 성공 후 처리 (재조회 트리거)
+  const handleCrtfctnSuccess = () => {
+    setShouldRefetch((prev) => prev + 1);
+  };
 
   // 가입 반려, 승인 fetch
   const openAlertHandler = async (type) => {
@@ -295,6 +314,7 @@ export default function UserDetail() {
                 setModifiedData={setLocalModifiedData}
                 isModify={isModify}
                 handleInputBlur={handleInputBlur}
+                openCrtfctnModal={openCrtfctnModal}
               />
             )}
             {/* 광고주 전용 정보 */}
@@ -411,6 +431,12 @@ export default function UserDetail() {
           </div>
         </div>
       </div>
+      <BlogAddressCrtfctn
+        ref={crtfctnModalRef}
+        userInfo={userInfo}
+        adminId={CURRENT_ADMIN_ID}
+        onCrtfctnSuccess={handleCrtfctnSuccess} // 성공 콜백 함수
+      />
     </>
   );
 }

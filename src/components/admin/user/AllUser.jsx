@@ -12,13 +12,13 @@ export default function AllUser() {
   const [loading, setLoading] = useState(true);
 
   // 에러 상태
-  const [error, setError] = useState(undefined);
+  const [error, setError] = useState(null);
 
   // fetch
   useEffect(() => {
     (async () => {
       setLoading(true);
-      setError(undefined);
+      setError(null);
 
       try {
         const fetchResult = await fetchGetAllUserList();
@@ -79,7 +79,9 @@ export default function AllUser() {
             <div className="cell">{user.cmpnAllCnt}</div>
             <div className="cell">{user.registAcpt}</div>
             {user.blgAddrs ? (
-              <div className="cell">{user.blgAddrs}</div>
+              <div className="cell">
+                <Link to={`${user.blgAddrs}`}>{user.blgAddrs}</Link>
+              </div>
             ) : (
               <div className="cell">-</div>
             )}

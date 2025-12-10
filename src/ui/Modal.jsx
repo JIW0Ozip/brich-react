@@ -1,6 +1,6 @@
 import { createPortal } from "react-dom";
 import CampaignBlock from "../components/campaign/CampaignBlock";
-import { useImperativeHandle, useState } from "react";
+import { useImperativeHandle, useRef, useState } from "react";
 import { fetchPutPostApprove } from "../http/campaign/campaignFetch";
 
 export function Area({ cdId, cdNm }) {
@@ -47,7 +47,7 @@ export function ViewPost({
   denyHist,
   pstSttsCd,
   cmpnPstAdptId,
-  onResponse
+  onResponse,
 }) {
   const [show, setShow] = useState();
   const [showDeny, setDenyShow] = useState(false);
@@ -69,15 +69,15 @@ export function ViewPost({
   const onShowContainerHandler = () => {
     setShowContainer(showContainer === false ? true : false);
   };
-  
+
   const onPostApproveHandler = async () => {
-    const update = await fetchPutPostApprove({cmpnPstAdptId: cmpnPstAdptId});
+    const update = await fetchPutPostApprove({ cmpnPstAdptId: cmpnPstAdptId });
 
     if (update) {
       onClose();
       onResponse();
     }
-  }
+  };
 
   const modalStyle = {
     display: show ? "flex" : "none",
@@ -105,7 +105,11 @@ export function ViewPost({
         <div className="button-list"></div>
         {denyCount < 3 && pstSttsCd !== "6004" && (
           <div className="button-list">
-            <button type="button" className="button_120_50 post-approve" onClick={onPostApproveHandler}>
+            <button
+              type="button"
+              className="button_120_50 post-approve"
+              onClick={onPostApproveHandler}
+            >
               승인
             </button>
             <button
@@ -179,4 +183,91 @@ export function ViewPost({
   );
 
   return <>{createPortal(post, document.querySelector("#modals"))}</>;
+}
+
+/**
+ * 블로그 수동 인증 모달
+ */
+export function BlogAddressCrtfctn({
+  crtfctnModalRef,
+  userInfo,
+  adminId,
+  onCrtfctnSuccess,
+}) {
+  console.log("-- BlogAddressCrtfctn 렌더링 완료");
+
+  const modalRef = useRef();
+
+  // 블로그 주소 입력 값을 위한 상태
+  const [blogAddress, setBlogAddress] = useState(userInfo?.blgAddrs || "");
+  const blogAdressInputRef = useRef(null);
+
+  // (before) 현재 블로그 주소
+  const currentBlgAddrs = userInfo?.blgAddrs || "";
+
+  // (before) 최근 인증일
+  const befRcntBlgCrtfctnDt = userInfo?.rcntBlgCrtfctnDt || "";
+
+  useImperativeHandle(modalRef, () => ({
+    open() {
+      setBlogAddress(currentBlgAddrs);
+      modalRef.current.showModal();
+      setTimeout(() => blogAdressInputRef.current?.focus(), 0);
+    },
+    close() {
+      modalRef.current.close();
+    },
+  }));
+
+  const handleClose = () => {
+    modalRef.current.close();
+    // onClose();
+  };
+
+  // "확인" 버튼 클릭 시,
+  const handleSave = async () => {
+    // TODO: 여기 아래로 아직 안 씀. UserDetail, BloggerDetail은 수정 완료.
+
+    return;
+  };
+
+  const crtfctn = (
+    <div id="blog-address-modal" ref={modalRef}>
+      <div id="modal-content-area">
+        <div id="modal-title-area">
+          <span id="modal-title">블로그 인증 처리</span>
+        </div>
+
+        <div id="modal-user-id-area">
+          블로거 아이디
+          <div id="modal-user-id">{userInfo.logId}</div>
+        </div>
+
+        <div id="modal-blog-address-area">
+          블로그 주소
+          <input
+            type="text"
+            id="blogAddress"
+            placeholder="수동 인증할 블로그 주소 입력"
+          />
+        </div>
+
+        <div id="modal-admin-id-area">
+          <span id="modal-admin-id-title">처리할 관리자</span>
+          <div id="modal-admin-id">{adminId}</div>
+        </div>
+
+        <div id="modal-btn-area">
+          <button type="button" id="modal-close-btn" onClick={handleClose}>
+            닫기
+          </button>
+          <button type="button" id="modal-save-btn">
+            확인
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+
+  return <>{createPortal(crtfctn, document.querySelector("#modals"))}</>;
 }

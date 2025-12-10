@@ -12,13 +12,13 @@ export default function Advertiser() {
   const [loading, setLoading] = useState(true);
 
   // 에러 상태
-  const [error, setError] = useState(undefined);
+  const [error, setError] = useState(null);
 
   // fetch
   useEffect(() => {
     (async () => {
       setLoading(true);
-      setError(undefined);
+      setError(null);
 
       try {
         const fetchResult = await fetchGetAdvertiserList();

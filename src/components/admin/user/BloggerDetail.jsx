@@ -6,15 +6,12 @@ export default function BloggerDetail({
   userInfo,
   setModifiedData,
   isModify,
-  // handleInputBlur, // 블로그 주소 수동 인증 때 사용
+  openCrtfctnModal,
 }) {
   console.log("-BloggerDetail 렌더링 완료");
 
   // 블로그 전체 카테고리
   const [blogCategory, setBlogCategory] = useState([]);
-
-  // 블로그 수동 인증 버튼 클릭 판단 여부
-  // const [isCrtfctn, setIsCrtfctn] = useState(false);
 
   // 블로그 전체 카테고리 받아오는 fetch
   useEffect(() => {
@@ -131,9 +128,7 @@ export default function BloggerDetail({
           <button
             type="button"
             className="blog-crtfctn-active-btn"
-            // onClick={() => {
-            //   setIsCrtfctn(true);
-            // }}
+            onClick={openCrtfctnModal}
           >
             수동 인증
           </button>
@@ -169,7 +164,10 @@ export default function BloggerDetail({
             </>
           ) : (
             // 회원 지역 설정 모달 필요
-            <input type="text" defaultValue="모달 필요" readOnly />
+            <>
+              <button type="button">지역 선택</button>
+              <input type="text" defaultValue="모달 필요" readOnly />
+            </>
           )}
         </div>
       </div>
