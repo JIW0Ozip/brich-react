@@ -2,6 +2,8 @@ import { createPortal } from "react-dom";
 import CampaignBlock from "../components/campaign/CampaignBlock";
 import { useImperativeHandle, useRef, useState } from "react";
 import { fetchPutPostApprove } from "../http/campaign/campaignFetch";
+import { fetchPutBlogAddressCertify } from "../http/admin/user/adminUserFetch";
+import "@/styles/admin/admin_blog_crtfctn_modal.css";
 
 export function Area({ cdId, cdNm }) {
   const area = (
@@ -196,7 +198,8 @@ export function BlogAddressCrtfctn({
 }) {
   console.log("-- BlogAddressCrtfctn 렌더링 완료");
 
-  const modalRef = useRef();
+  // 모달 상태 관리
+  const [show, setShow] = useState();
 
   // 블로그 주소 입력 값을 위한 상태
   const [blogAddress, setBlogAddress] = useState(userInfo?.blgAddrs || "");
@@ -208,31 +211,82 @@ export function BlogAddressCrtfctn({
   // (before) 최근 인증일
   const befRcntBlgCrtfctnDt = userInfo?.rcntBlgCrtfctnDt || "";
 
-  useImperativeHandle(modalRef, () => ({
+  useImperativeHandle(crtfctnModalRef, () => ({
     open() {
       setBlogAddress(currentBlgAddrs);
-      modalRef.current.showModal();
+      setShow(true);
       setTimeout(() => blogAdressInputRef.current?.focus(), 0);
     },
     close() {
-      modalRef.current.close();
+      setShow(false);
     },
   }));
 
   const handleClose = () => {
-    modalRef.current.close();
-    // onClose();
+    setShow(false);
   };
 
   // "확인" 버튼 클릭 시,
   const handleSave = async () => {
-    // TODO: 여기 아래로 아직 안 씀. UserDetail, BloggerDetail은 수정 완료.
+    const newBlogAddr = blogAddress.trim();
 
-    return;
+    // 유효성 검사 시작
+    if (newBlogAddr === "") {
+      if (!confirm("블로그 주소가 비어있습니다.\n이대로 진행하시겠습니까?")) {
+        return;
+      }
+    } else if (currentBlgAddrs === newBlogAddr) {
+      alert("이전과 같은 값으로 변경할 수 없습니다.\n다시 입력해 주세요.");
+      blogAdressInputRef.current?.focus();
+      return;
+    }
+
+    if (!confirm("정말 블로그 수동 인증을 진행하시겠습니까?")) {
+      return;
+    }
+
+    // 데이터 준비
+    const requestData = {
+      usrId: userInfo.usrId,
+      isBlogAddressChange: true,
+      blgAddrs: newBlogAddr,
+      befAddrs: currentBlgAddrs,
+      befBlgCrtfctnDt: befRcntBlgCrtfctnDt,
+      adminId: adminId,
+    };
+
+    // fetch 호출
+    try {
+      const fetchResult = await fetchPutBlogAddressCertify(requestData);
+
+      // 통신 성공 시,
+      if (fetchResult) {
+        alert(
+          `블로그 주소 수동 인증이 완료되었습니다.\n처리 관리자: ${adminId}`
+        );
+        setShow(false);
+        onCrtfctnSuccess(); // UserDetail의 재조회 트리거 호출
+      }
+    } catch (error) {
+      alert("블로그 수동 인증 실패: " + error);
+      console.error("Manual Certify Error: ", error);
+    }
+  };
+
+  const modalStyle = {
+    display: show ? "flex" : "none",
   };
 
   const crtfctn = (
-    <div id="blog-address-modal" ref={modalRef}>
+    <div
+      id="blog-address-modal"
+      style={modalStyle}
+      onClick={(event) => {
+        if (event.target.id === "blog-address-modal") {
+          handleClose();
+        }
+      }}
+    >
       <div id="modal-content-area">
         <div id="modal-title-area">
           <span id="modal-title">블로그 인증 처리</span>
@@ -248,7 +302,9 @@ export function BlogAddressCrtfctn({
           <input
             type="text"
             id="blogAddress"
+            ref={blogAdressInputRef}
             placeholder="수동 인증할 블로그 주소 입력"
+            onBlur={(event) => setBlogAddress(event.target.value)}
           />
         </div>
 
@@ -261,7 +317,7 @@ export function BlogAddressCrtfctn({
           <button type="button" id="modal-close-btn" onClick={handleClose}>
             닫기
           </button>
-          <button type="button" id="modal-save-btn">
+          <button type="button" id="modal-save-btn" onClick={handleSave}>
             확인
           </button>
         </div>

@@ -166,7 +166,6 @@ export default function BloggerDetail({
             // 회원 지역 설정 모달 필요
             <>
               <button type="button">지역 선택</button>
-              <input type="text" defaultValue="모달 필요" readOnly />
             </>
           )}
         </div>

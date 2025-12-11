@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { fetchGetAllUserList } from "../../../http/admin/user/adminUserFetch";
+import { fetchGetAllUserList } from "@/http/admin/user/adminUserFetch";
 
 export default function AllUser() {
   console.log("AllUser 렌더링 완료");

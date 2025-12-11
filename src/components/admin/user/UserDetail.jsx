@@ -1,6 +1,7 @@
 import { useState, useEffect, useContext, useRef } from "react";
 import { useParams } from "react-router-dom";
 import {
+  fetchPenaltyProcess,
   fetchUpdateUser,
   fetchApproveUser,
   fetchRejectUser,
@@ -41,7 +42,7 @@ export default function UserDetail() {
   const [loading, setLoading] = useState(true);
 
   // 에러 상태
-  const [error, setError] = useState(undefined);
+  const [error, setError] = useState(null);
 
   // 처리 로딩 상태
   const [isProcessing, setIsProcessing] = useState(false);
@@ -51,6 +52,9 @@ export default function UserDetail() {
 
   // 재조회 트리거 상태 (모달 성공 시 사용)
   const [shouldRefetch, setShouldRefetch] = useState(0);
+
+  // 징계 옵션 상태
+  const [selectedPenalty, setSelectedPenalty] = useState("");
 
   // 회원 정보 가져오는 fetch
   useEffect(() => {
@@ -223,6 +227,78 @@ export default function UserDetail() {
     }
   };
 
+  // 징계 옵션 라디오 버튼 변경 핸들러
+  const handlePenaltyChange = (event) => {
+    setSelectedPenalty(event.target.value);
+  };
+
+  // 징계 "처리" 버튼 클릭 핸들러
+  const handlePenaltySubmit = async () => {
+    if (!selectedPenalty) {
+      alert("징계 처리 유형을 선택해 주세요.");
+      return;
+    }
+
+    let penaltyKeyword = "";
+    if (selectedPenalty === "warning") {
+      penaltyKeyword = "경고";
+
+      if (userInfo.pnltCnt >= 2) {
+        if (
+          !confirm(
+            `해당 회원의 징계 누적 횟수는 ${userInfo.pnltCnt}회로, 경고 시 영구 정지 처리됩니다.\n계속 진행하시겠습니까?`
+          )
+        ) {
+          return;
+        }
+      } else {
+        if (
+          !confirm(
+            "해당 사용자에게 경고를 1회 누적시킵니다.\n경고는 처리 일자 기준 1달간 유지됩니다.\n계속 진행하시겠습니까?"
+          )
+        ) {
+          return;
+        }
+      }
+    } else if (selectedPenalty === "ban") {
+      penaltyKeyword = "정지";
+
+      if (!confirm("영구 정지는 되돌릴 수 없습니다.\n계속 진행하시겠습니까?")) {
+        return;
+      }
+    }
+
+    // 전송 데이터 세팅
+    const requestData = {
+      adminId: CURRENT_ADMIN_ID,
+      usrId: usrId,
+      penaltyOption: selectedPenalty,
+      penaltyKeyword: penaltyKeyword,
+    };
+
+    setIsProcessing(true);
+
+    // fetch
+    try {
+      await fetchPenaltyProcess(requestData);
+      alert(
+        `해당 사용자를 ${penaltyKeyword} 처리하였습니다.\n처리 관리자: ${CURRENT_ADMIN_ID}`
+      );
+      if (
+        penaltyKeyword === "정지" ||
+        (userInfo.pnltCnt >= 2 && selectedPenalty === "warning")
+      ) {
+        location.href = "/admin/user-list";
+      }
+    } catch (err) {
+      const errorMessage =
+        err.message || `${penaltyKeyword} 처리 중 알 수 없는 오류 발생`;
+      alert(`징계 처리 실패: ${errorMessage}`);
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
   // 로딩 중일 경우
   if (loading) {
     return <div className="loading-msg">회원 정보를 불러오는 중입니다...</div>;
@@ -358,6 +434,8 @@ export default function UserDetail() {
                       name="penalty-option"
                       className="option_item"
                       value="warning"
+                      checked={selectedPenalty === "warning"}
+                      onChange={handlePenaltyChange}
                     />
 
                     <label htmlFor="ban">정지</label>
@@ -367,10 +445,16 @@ export default function UserDetail() {
                       name="penalty-option"
                       className="option_item"
                       value="ban"
+                      checked={selectedPenalty === "ban"}
+                      onChange={handlePenaltyChange}
                     />
 
-                    <button className="penalty-btn control-btn save-btn">
-                      처리
+                    <button
+                      className="penalty-btn control-btn save-btn"
+                      onClick={handlePenaltySubmit}
+                      disabled={isProcessing || !selectedPenalty}
+                    >
+                      {isProcessing ? "징계 처리 중..." : "처리"}
                     </button>
                   </div>
 
@@ -432,7 +516,7 @@ export default function UserDetail() {
         </div>
       </div>
       <BlogAddressCrtfctn
-        ref={crtfctnModalRef}
+        crtfctnModalRef={crtfctnModalRef}
         userInfo={userInfo}
         adminId={CURRENT_ADMIN_ID}
         onCrtfctnSuccess={handleCrtfctnSuccess} // 성공 콜백 함수
