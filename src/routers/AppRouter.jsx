@@ -15,7 +15,7 @@ import BlogSubmittedMyCampaign from "../components/campaign/BlogSubmittedMyCampa
 import Login from "../components/user/LoginApp.jsx";
 import LoginApp from "../components/user/LoginApp.jsx";
 import UserContextProvider from "../contexts/UserContextProvider.jsx";
-import DashboardApp from "../components/dashboard/DashboardApp.jsx";
+import DashboardApp from "../components/blog/DashboardApp.jsx";
 import FindApp from "../components/user/FindApp.jsx";
 import Find from "../components/user/Find.jsx";
 import FindResult from "../components/user/FindResult.jsx";
@@ -29,6 +29,7 @@ import InqrList from "../components/help/InqrList.jsx";
 import InqrView from "../components/help/InqrView.jsx";
 import InqrWrite from "../components/help/InqrWrite.jsx";
 import Faq from "../components/help/Faq.jsx";
+import ManageApp from "../components/blog/ManageApp.jsx";
 
 const routes = createBrowserRouter([
   {
@@ -36,12 +37,29 @@ const routes = createBrowserRouter([
     element: <MainLayout />,
     children: [
       {
-        path: "blog/mycampaign",
+        path: "blog",
         children: [
           {
-            path: "submitted",
-            element: <BlogSubmittedMyCampaign />,
+            path: "dashboard",
+            element: <DashboardApp />,
+            children: [],
           },
+          {
+            path: "manage",
+            element: <ManageApp />,
+            children: [],
+          },
+
+          {
+            path: "mycampaign",
+            children: [
+              {
+                path: "submitted",
+                element: <BlogSubmittedMyCampaign />,
+              },
+            ],
+          },
+
           // {
           //   path: "ongoing",
           //   element: <BlogCampaignOnGoing />,
@@ -142,11 +160,7 @@ const routes = createBrowserRouter([
         element: <></>,
         children: [],
       },
-      {
-        path: "dashboard",
-        element: <DashboardApp />,
-        children: [],
-      },
+
       {
         path: "admin",
         children: [
