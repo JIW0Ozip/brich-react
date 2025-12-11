@@ -1,11 +1,14 @@
-import { useState, useEffect, useContext, useRef } from "react";
+import { useState, useEffect, useContext, useRef, useCallback } from "react";
 import {
   fetchGetChatRoomList,
+  fetchGetMyRoomIdList,
   fetchLeaveChatRoom,
 } from "../../http/chat/chatFetch";
 import { UserContext } from "../../contexts/UserContext";
 import { useLocation, useNavigate } from "react-router-dom";
 import { ChatRoomLeaveModal } from "../../ui/Modal";
+import { Client } from "@stomp/stompjs";
+import { formatTimeAgo } from "../../common/timeUtil";
 
 export default function ChatRoomList() {
   const navigate = useNavigate();
@@ -13,6 +16,7 @@ export default function ChatRoomList() {
   const { state } = useLocation();
   const cmpnId = state?.cmpnId;
   const auth = user?.autr;
+  const myId = user?.usrId;
   const [currentFilter, setCurrentFilter] = useState("all");
   const [currentPage, setCurrentPage] = useState(0);
   const [chatRoomList, setChatRoomList] = useState([]);
@@ -21,45 +25,199 @@ export default function ChatRoomList() {
   const [showLeaveModal, setShowLeaveModal] = useState(false);
   const [selectedChatRoomId, setSelectedChatRoomId] = useState(null);
 
+  const stompClientRef = useRef(null);
+  const subscriptionsRef = useRef(new Map());
+
   console.log("currentPage:", currentPage, loading);
 
-  // 채팅방 목록 로드
-  const loadChatRoomList = async (filter, pageNo) => {
-    try {
-      setLoading(true);
-      const response = await fetchGetChatRoomList({
-        status: filter,
-        pageNo: pageNo,
-        cmpnId: auth === "ROLE-20251203-000004" ? cmpnId : undefined,
+  const loadChatRoomList = useCallback(
+    async (filter, pageNo) => {
+      console.log("로딩시작 ");
+      try {
+        setLoading(true);
+        const response = await fetchGetChatRoomList({
+          status: filter,
+          pageNo: pageNo,
+          cmpnId: auth === "ROLE-20251203-000004" ? cmpnId : undefined,
+        });
+
+        const result = response.body;
+        setChatRoomList(result.chatRoomList || []);
+        setPageInfo(result);
+      } catch (error) {
+        console.error("채팅방 목록 로드 실패:", error);
+      } finally {
+        setLoading(false);
+        console.log("로딩끝 ");
+      }
+    },
+    [auth, cmpnId]
+  );
+
+  const updateChatRoomLocally = useCallback(
+    (chtRmId, chatMessage) => {
+      setChatRoomList((prevList) => {
+        const roomIndex = prevList.findIndex(
+          (room) => room.chtRmId === chtRmId
+        );
+
+        if (roomIndex === -1) {
+          // 새로운 채팅방이면 목록 새로고침
+          loadChatRoomList(currentFilter, currentPage);
+          return prevList;
+        }
+
+        const newList = [...prevList];
+        const room = { ...newList[roomIndex] };
+
+        // 최신 메시지 정보 업데이트
+        room.lastMsgCn = chatMessage.msgCn || "";
+        room.lastMsgCrtDt =
+          formatTimeAgo(chatMessage.crtDt) ||
+          formatTimeAgo(new Date().toISOString());
+
+        // 내가 보낸 메시지가 아니면 안읽음 수 증가
+        if (chatMessage.usrId !== myId) {
+          room.unreadCnt = (room.unreadCnt || 0) + 1;
+        }
+
+        // 해당 채팅방을 맨 위로 이동
+        newList.splice(roomIndex, 1);
+        newList.unshift(room);
+
+        return newList;
       });
+    },
+    [myId, currentFilter, currentPage, loadChatRoomList]
+  );
 
-      const result = response.body;
-      setChatRoomList(result.chatRoomList || []);
-      setPageInfo(result);
-    } catch (error) {
-      console.error("채팅방 목록 로드 실패:", error);
-      alert("채팅방 목록을 불러오는데 실패했습니다.");
-    } finally {
-      setLoading(false);
+  const subscribeToRooms = useCallback(
+    async (stompClient) => {
+      try {
+        const myRoomIds = await fetchGetMyRoomIdList();
+        console.log("내 채팅방 목록:", myRoomIds);
+
+        // 기존 구독 해제
+        subscriptionsRef.current.forEach((sub) => {
+          try {
+            sub.unsubscribe();
+          } catch (error) {
+            console.error("구독 해제 실패:", error);
+          }
+        });
+        subscriptionsRef.current.clear();
+
+        // 각 채팅방 구독
+        myRoomIds.forEach((chtRmId) => {
+          const subscription = stompClient.subscribe(
+            `/topic/chat/${chtRmId}`,
+            (message) => {
+              const chatMessage = JSON.parse(message.body);
+              console.log("메시지 수신:", chatMessage);
+
+              // ✅ 로컬 상태 즉시 업데이트 (API 호출 없음)
+              updateChatRoomLocally(chtRmId, chatMessage);
+            }
+          );
+          subscriptionsRef.current.set(chtRmId, subscription);
+        });
+      } catch (error) {
+        console.error("채팅방 목록 구독 실패:", error);
+      }
+    },
+    [updateChatRoomLocally]
+  );
+
+  //WebSocket 연결
+  const connectWebSocket = useCallback(async () => {
+    if (!myId) {
+      console.log("myId가 없어서 WebSocket 연결을 건너뜁니다.");
+      return;
     }
-  };
 
-  // 초기 로드
+    if (stompClientRef.current?.connected) {
+      console.log("이미 WebSocket이 연결되어 있습니다.");
+      return;
+    }
+
+    console.log("=== WebSocket 연결 시작 ===");
+
+    const wsUrl = `ws://localhost:8080/ws-chat`;
+    console.log(wsUrl);
+
+    const stompClient = new Client({
+      brokerURL: wsUrl,
+      reconnectDelay: 5000,
+      heartbeatIncoming: 4000,
+      heartbeatOutgoing: 4000,
+
+      onConnect: async (frame) => {
+        console.log("WebSocket 연결 성공:", frame);
+        await subscribeToRooms(stompClient);
+      },
+
+      onStompError: (frame) => {
+        console.error("STOMP 에러:", frame.headers["message"]);
+        console.error("에러 상세:", frame.body);
+      },
+
+      onWebSocketError: (error) => {
+        console.error("WebSocket 연결 실패:", error);
+      },
+    });
+
+    stompClient.activate();
+    stompClientRef.current = stompClient;
+  }, [myId, subscribeToRooms]);
+
+  const disconnectWebSocket = useCallback(() => {
+    // 구독 해제
+    subscriptionsRef.current.forEach((sub) => {
+      try {
+        sub.unsubscribe();
+      } catch (error) {
+        console.error("구독 해제 실패:", error);
+      }
+    });
+    subscriptionsRef.current.clear();
+
+    if (stompClientRef.current?.connected) {
+      stompClientRef.current.deactivate();
+      console.log("WebSocket 연결 해제");
+    }
+  }, []);
+
   useEffect(() => {
-    loadChatRoomList("all", 0);
-  }, [auth]);
+    if (!myId) {
+      console.log("myId가 아직 로드되지 않았습니다.");
+      return;
+    }
+
+    loadChatRoomList(currentFilter, currentPage);
+    connectWebSocket();
+
+    return () => {
+      console.log("ChatRoomList cleanup - WebSocket 연결 해제");
+      disconnectWebSocket();
+    };
+  }, [
+    myId,
+    currentFilter,
+    currentPage,
+    loadChatRoomList,
+    connectWebSocket,
+    disconnectWebSocket,
+  ]);
 
   // 필터 변경
   const handleFilterChange = (filter) => {
     setCurrentFilter(filter);
     setCurrentPage(0);
-    loadChatRoomList(filter, 0);
   };
 
   // 페이지 변경
   const handlePageChange = (pageNo) => {
     setCurrentPage(pageNo);
-    loadChatRoomList(currentFilter, pageNo);
   };
 
   // 채팅방 클릭
@@ -81,15 +239,19 @@ export default function ChatRoomList() {
     setShowLeaveModal(true);
   };
 
-  // 채팅방 나가기 확인
   const confirmLeaveChatRoom = async () => {
     setShowLeaveModal(false);
     try {
       const result = await fetchLeaveChatRoom(selectedChatRoomId);
       console.log(result);
       alert(result.message);
+
       // 목록 새로고침
-      loadChatRoomList(currentFilter, currentPage);
+      await loadChatRoomList(currentFilter, currentPage);
+
+      if (stompClientRef.current?.connected) {
+        await subscribeToRooms(stompClientRef.current);
+      }
     } catch (error) {
       console.error("채팅방 나가기 실패:", error);
       alert("채팅방 나가기에 실패했습니다.");

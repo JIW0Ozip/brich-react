@@ -156,3 +156,22 @@ export const fetchLeaveChatRoom = async (chtRmId) => {
 
   return json.body;
 };
+
+// 내 채팅방 아이디 목록 (알림, 채팅방 목록에서 메시지 업데이트 용)
+export const fetchGetMyRoomIdList = async () => {
+  const fetchResult = await fetch(`${API_PORT}/api/v1/chat/my-rooms`, {
+    headers: {
+      Authorization: localStorage.getItem("_token_"),
+    },
+  });
+  if (!fetchResult.ok) {
+    throw new Error("서버와 통신에 실패했습니다.");
+  }
+
+  const json = await fetchResult.json();
+  if (json.error) {
+    throw new Error(JSON.stringify(json.error));
+  }
+
+  return json.body;
+};
