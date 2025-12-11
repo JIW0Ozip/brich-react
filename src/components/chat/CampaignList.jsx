@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { fetchGetCampaignList } from "../../http/chat/chatFetch.js";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 export default function CampaignList() {
   const navigate = useNavigate();
@@ -43,6 +43,11 @@ export default function CampaignList() {
     setCurrentFilter(filter);
     setCurrentPage(0);
     loadCampaignList(filter, 0);
+  };
+
+  // 캠페인으로 링크 클릭 시 이벤트 전파 방지
+  const handleLinkClick = (e) => {
+    e.stopPropagation();
   };
 
   // 페이지 변경
@@ -162,9 +167,7 @@ export default function CampaignList() {
 
         {/* 캠페인 목록 */}
         <div className="content-list">
-          {loading ? (
-            <div className="loading">로딩중...</div>
-          ) : campaigns.length > 0 ? (
+          {campaigns.length > 0 ? (
             campaigns.map((item) => (
               <div
                 key={item.cmpnId}
@@ -178,15 +181,17 @@ export default function CampaignList() {
                     <div className="campaign-status end">종료</div>
                   )}
                 </div>
-                <a
-                  href={`/campaigndetail/${item.cmpnId}`}
+                <Link
+                  to={`/campaign/main/detail/${item.cmpnId}`}
                   className="campaign-link"
-                  onClick={(e) => e.stopPropagation()}
+                  onClick={handleLinkClick}
                 >
                   캠페인으로
-                </a>
+                </Link>
               </div>
             ))
+          ) : loading ? (
+            <div className="loading">로딩중...</div>
           ) : (
             <div className="no-data">캠페인이 없습니다.</div>
           )}

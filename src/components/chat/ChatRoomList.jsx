@@ -1,10 +1,14 @@
-import React, { useState, useEffect, useContext } from "react";
-import { fetchGetChatRoomList } from "../../http/chat/chatFetch";
+import { useState, useEffect, useContext, useRef } from "react";
+import {
+  fetchGetChatRoomList,
+  fetchLeaveChatRoom,
+} from "../../http/chat/chatFetch";
 import { UserContext } from "../../contexts/UserContext";
 import { useLocation, useNavigate } from "react-router-dom";
+import { ChatRoomLeaveModal } from "../../ui/Modal";
 
 export default function ChatRoomList() {
-  const naviagate = useNavigate();
+  const navigate = useNavigate();
   const { user } = useContext(UserContext);
   const { state } = useLocation();
   const cmpnId = state?.cmpnId;
@@ -14,8 +18,10 @@ export default function ChatRoomList() {
   const [chatRoomList, setChatRoomList] = useState([]);
   const [pageInfo, setPageInfo] = useState({});
   const [loading, setLoading] = useState(false);
+  const [showLeaveModal, setShowLeaveModal] = useState(false);
+  const [selectedChatRoomId, setSelectedChatRoomId] = useState(null);
 
-  console.log("currentPage:", currentPage);
+  console.log("currentPage:", currentPage, loading);
 
   // 채팅방 목록 로드
   const loadChatRoomList = async (filter, pageNo) => {
@@ -58,18 +64,41 @@ export default function ChatRoomList() {
 
   // 채팅방 클릭
   const handleChatRoomClick = (chtRmId) => {
-    window.location.href = `/chat/${chtRmId}`;
+    navigate(`/chat/room`, { state: { chtRmId } });
   };
 
   // 신고하기
   const handleReport = (targetId, e) => {
+    console.log("target", targetId);
     e.stopPropagation();
-    window.location.href = `/report/write/${targetId}`;
+    navigate(`/report/write`, { state: { targetUsrId: targetId } });
+  };
+
+  // 채팅방 나가기 버튼 클릭
+  const handleLeaveChatRoomClick = (chtRmId, e) => {
+    e.stopPropagation();
+    setSelectedChatRoomId(chtRmId);
+    setShowLeaveModal(true);
+  };
+
+  // 채팅방 나가기 확인
+  const confirmLeaveChatRoom = async () => {
+    setShowLeaveModal(false);
+    try {
+      const result = await fetchLeaveChatRoom(selectedChatRoomId);
+      console.log(result);
+      alert(result.message);
+      // 목록 새로고침
+      loadChatRoomList(currentFilter, currentPage);
+    } catch (error) {
+      console.error("채팅방 나가기 실패:", error);
+      alert("채팅방 나가기에 실패했습니다.");
+    }
   };
 
   // 뒤로가기
   const handleGoBack = () => {
-    naviagate(-1);
+    navigate(-1);
   };
 
   return (
@@ -114,9 +143,7 @@ export default function ChatRoomList() {
 
         {/* 채팅방 목록 */}
         <div className="content-list">
-          {loading ? (
-            <div className="loading">로딩중...</div>
-          ) : chatRoomList.length > 0 ? (
+          {chatRoomList.length > 0 ? (
             chatRoomList.map((item) => (
               <ChatRoomItem
                 key={item.chtRmId}
@@ -124,6 +151,7 @@ export default function ChatRoomList() {
                 auth={auth}
                 onClick={() => handleChatRoomClick(item.chtRmId)}
                 onReport={(e) => handleReport(item.targetId, e)}
+                onLeave={(e) => handleLeaveChatRoomClick(item.chtRmId, e)}
               />
             ))
           ) : (
@@ -134,13 +162,39 @@ export default function ChatRoomList() {
         {/* 페이지네이션 */}
         <Pagination pageInfo={pageInfo} onPageChange={handlePageChange} />
       </div>
+
+      {/* 채팅방 나가기 모달 */}
+      <ChatRoomLeaveModal
+        show={showLeaveModal}
+        onCancel={() => setShowLeaveModal(false)}
+        onConfirm={confirmLeaveChatRoom}
+      />
     </div>
   );
 }
 
 // 채팅방 아이템 컴포넌트
-const ChatRoomItem = ({ item, auth, onClick, onReport }) => {
+const ChatRoomItem = ({ item, auth, onClick, onReport, onLeave }) => {
   const [showMenu, setShowMenu] = useState(false);
+  const menuRef = useRef(null);
+
+  // 메뉴 외부 클릭 처리
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      // menuRef 밖을 클릭했을 때만 메뉴 닫기
+      if (menuRef.current && !menuRef.current.contains(event.target)) {
+        setShowMenu(false);
+      }
+    };
+
+    if (showMenu) {
+      document.addEventListener("click", handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener("click", handleClickOutside);
+    };
+  }, [showMenu]);
 
   // 메시지 처리
   const getLastMessage = () => {
@@ -175,10 +229,6 @@ const ChatRoomItem = ({ item, auth, onClick, onReport }) => {
     setShowMenu(!showMenu);
   };
 
-  const handleMenuItemClick = (e) => {
-    e.stopPropagation();
-  };
-
   return (
     <div className="chatroom-content-item" onClick={onClick}>
       <div className="chatroom-info">
@@ -199,7 +249,7 @@ const ChatRoomItem = ({ item, auth, onClick, onReport }) => {
         <div className="last-chat-message">{getLastMessage()}</div>
       </div>
 
-      <div className="chatroom-extra-info">
+      <div className="chatroom-extra-info" ref={menuRef}>
         <div className="chat-latest-info">
           <div className="latest-time">{item.lastMsgCrtDt || ""}</div>
           {item.unreadCnt > 0 && (
@@ -217,7 +267,7 @@ const ChatRoomItem = ({ item, auth, onClick, onReport }) => {
             <div className="report-btn" onClick={onReport}>
               신고하기
             </div>
-            <div className="leave-chat-btn" onClick={handleMenuItemClick}>
+            <div className="leave-chat-btn" onClick={onLeave}>
               채팅방 나가기
             </div>
           </>

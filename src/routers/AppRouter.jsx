@@ -96,7 +96,7 @@ const routes = createBrowserRouter([
             element: <CampaignList />,
           },
           {
-            path: ":chtRmId",
+            path: "room",
             element: <ChatRoom />,
           },
         ],

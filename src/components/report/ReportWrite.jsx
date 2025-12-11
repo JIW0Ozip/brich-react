@@ -1,12 +1,14 @@
 import { useContext, useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   fetchGetBaseReportInfo,
   fetchCreateReport,
 } from "../../http/report/reportFetch";
 import { UserContext } from "../../contexts/UserContext";
 
-export default function ReportWrite({ targetUsrId = "USR-20250319-000016" }) {
+export default function ReportWrite() {
+  const { state } = useLocation();
+  const targetUsrId = state?.targetUsrId;
   const { user } = useContext(UserContext);
   const myUsrId = user?.usrId;
   const [reportBaseInfo, setReportBaseInfo] = useState(null);

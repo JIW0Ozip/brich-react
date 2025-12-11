@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useContext } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { Client } from "@stomp/stompjs";
 import { UserContext } from "../../contexts/UserContext";
 import {
@@ -10,9 +10,11 @@ import {
 } from "../../http/chat/chatFetch.js";
 import { API_PORT } from "../../common/commonVariables.js";
 import { handleFileDownload } from "../../common/fileDownload.js";
+import { ChatRoomLeaveModal } from "../../ui/Modal.jsx";
 
-const ChatRoom = () => {
-  const { chtRmId } = useParams();
+export default function ChatRoom() {
+  const { state } = useLocation();
+  const chtRmId = state?.chtRmId;
   const navigate = useNavigate();
   const { user } = useContext(UserContext);
 
@@ -22,6 +24,7 @@ const ChatRoom = () => {
   const [messageInput, setMessageInput] = useState("");
   const [showMenu, setShowMenu] = useState(false);
   const [isInitialLoading, setIsInitialLoading] = useState(true);
+  const [showLeaveModal, setShowLeaveModal] = useState(false);
 
   // 페이징 관련
   const [currentPage, setCurrentPage] = useState(0);
@@ -34,6 +37,7 @@ const ChatRoom = () => {
   const messageContainerRef = useRef(null);
   const fileInputRef = useRef(null);
   const isFirstLoadRef = useRef(true);
+  const menuRef = useRef(null); // 메뉴 ref 추가
 
   // 사용자 정보
   const myId = user?.usrId;
@@ -408,28 +412,42 @@ const ChatRoom = () => {
   // 캠페인 상세로 이동
   const handleCampaignClick = () => {
     if (campaign?.cmpnId) {
-      // navigate(`/campaigndetail/${campaign.cmpnId}`);
+      navigate(`/campaign/main/detail/${campaign.cmpnId}`);
     }
   };
 
   // 신고하기
   const handleReport = () => {
-    //상대아이디 보내주기
-    if (campaign?.usrId) {
-      navigate(`/report/write`, { state: {} });
-    }
-  };
+    let targetUsrId;
 
-  // 채팅방 나가기
-  const handleLeaveChatRoom = async () => {
-    if (
-      !window.confirm(
-        "채팅방에서 나가시겠습니까?\n채팅방을 되돌릴 수 없습니다."
-      )
-    ) {
+    if (campaign?.usrId !== myId) {
+      // 내가 블로거인 경우 -> 광고주 신고
+      targetUsrId = campaign?.usrId;
+    } else {
+      // 내가 광고주인 경우 -> 블로거 신고
+      const otherUserMessage = messages.find((msg) => msg.usrId !== myId);
+      targetUsrId = otherUserMessage?.usrId;
+    }
+
+    if (!targetUsrId) {
+      alert("상대방 정보를 찾을 수 없습니다.");
       return;
     }
 
+    navigate(`/report/write`, {
+      state: { targetUsrId },
+    });
+  };
+
+  // 채팅방 나가기 버튼 클릭
+  const handleLeaveChatRoomClick = () => {
+    setShowMenu(false);
+    setShowLeaveModal(true);
+  };
+
+  // 채팅방 나가기 확인
+  const confirmLeaveChatRoom = async () => {
+    setShowLeaveModal(false);
     try {
       const result = await fetchLeaveChatRoom(chtRmId);
       alert(result.message);
@@ -442,8 +460,11 @@ const ChatRoom = () => {
 
   // 메뉴 외부 클릭 처리
   useEffect(() => {
-    const handleClickOutside = () => {
-      setShowMenu(false);
+    const handleClickOutside = (event) => {
+      // menuRef 밖을 클릭했을 때만 메뉴 닫기
+      if (menuRef.current && !menuRef.current.contains(event.target)) {
+        setShowMenu(false);
+      }
     };
 
     if (showMenu) {
@@ -497,7 +518,7 @@ const ChatRoom = () => {
           >
             {campaign?.cmpnTitle || "채팅방"}
           </div>
-          <div className="chatroom-extra">
+          <div className="chatroom-extra" ref={menuRef}>
             <img
               src="/img/more-horizontal.png"
               className="chat-leave-btn-rm"
@@ -523,7 +544,7 @@ const ChatRoom = () => {
                   className="leave-chat-btn-rm"
                   onClick={(e) => {
                     e.stopPropagation();
-                    handleLeaveChatRoom();
+                    handleLeaveChatRoomClick();
                   }}
                 >
                   채팅방 나가기
@@ -573,16 +594,21 @@ const ChatRoom = () => {
           </button>
         </div>
       </div>
+
+      {/* 채팅방 나가기 모달 */}
+      <ChatRoomLeaveModal
+        show={showLeaveModal}
+        onCancel={() => setShowLeaveModal(false)}
+        onConfirm={confirmLeaveChatRoom}
+      />
     </div>
   );
-};
+}
 
 // 메시지 아이템 컴포넌트
 const MessageItem = ({ message, myId }) => {
   const formattedTime = formatChatDate(message.crtDt);
   const isMyMessage = message.usrId === myId;
-
-  // console.log(message);
 
   const messageContent = message.msgCn?.trim() || "";
 
@@ -591,6 +617,7 @@ const MessageItem = ({ message, myId }) => {
     message?.usrNm ||
     message?.nm ||
     "알 수 없음";
+
   if (isMyMessage) {
     return (
       <div className="my-message">
@@ -719,5 +746,3 @@ const formatChatDate = (isoString) => {
   // 다른 연도
   return `${y}.${two(m)}.${two(d)}`;
 };
-
-export default ChatRoom;

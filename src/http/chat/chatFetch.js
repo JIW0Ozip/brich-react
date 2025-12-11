@@ -143,7 +143,7 @@ export const fetchLeaveChatRoom = async (chtRmId) => {
       "Content-Type": "application/json",
       Authorization: localStorage.getItem("_token_"),
     },
-    body: JSON.stringify({ chtRmId }),
+    body: chtRmId,
   });
   if (!fetchResult.ok) {
     throw new Error("서버와 통신에 실패했습니다.");

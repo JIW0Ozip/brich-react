@@ -47,7 +47,7 @@ export function ViewPost({
   denyHist,
   pstSttsCd,
   cmpnPstAdptId,
-  onResponse
+  onResponse,
 }) {
   const [show, setShow] = useState();
   const [showDeny, setDenyShow] = useState(false);
@@ -69,15 +69,15 @@ export function ViewPost({
   const onShowContainerHandler = () => {
     setShowContainer(showContainer === false ? true : false);
   };
-  
+
   const onPostApproveHandler = async () => {
-    const update = await fetchPutPostApprove({cmpnPstAdptId: cmpnPstAdptId});
+    const update = await fetchPutPostApprove({ cmpnPstAdptId: cmpnPstAdptId });
 
     if (update) {
       onClose();
       onResponse();
     }
-  }
+  };
 
   const modalStyle = {
     display: show ? "flex" : "none",
@@ -105,7 +105,11 @@ export function ViewPost({
         <div className="button-list"></div>
         {denyCount < 3 && pstSttsCd !== "6004" && (
           <div className="button-list">
-            <button type="button" className="button_120_50 post-approve" onClick={onPostApproveHandler}>
+            <button
+              type="button"
+              className="button_120_50 post-approve"
+              onClick={onPostApproveHandler}
+            >
               승인
             </button>
             <button
@@ -179,4 +183,29 @@ export function ViewPost({
   );
 
   return <>{createPortal(post, document.querySelector("#modals"))}</>;
+}
+
+export function ChatRoomLeaveModal({ show, onCancel, onConfirm }) {
+  if (!show) return null;
+
+  const leaveConfirm = (
+    <div className="modal" style={{ display: "block" }}>
+      <div className="modal-content-leave">
+        <div className="leave-check">
+          <div className="m1">채팅방에서 나가시겠습니까?</div>
+          <div className="m2">채팅방을 되돌릴 수 없습니다.</div>
+          <div className="modal-btn-box">
+            <div className="cancel-btn" onClick={onCancel}>
+              취소
+            </div>
+            <div className="confirm-btn" onClick={onConfirm}>
+              나가기
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  return <>{createPortal(leaveConfirm, document.querySelector("#modals"))}</>;
 }

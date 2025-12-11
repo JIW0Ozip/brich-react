@@ -28,7 +28,7 @@ export default function InqrView() {
   };
 
   if (!inqrDetail) {
-    return <div>로딩 중...</div>;
+    return <div></div>;
   }
 
   const inqr = inqrDetail;
