@@ -75,6 +75,14 @@ const routes = createBrowserRouter([
             ),
           },
           {
+            path: "modify",
+            element: (
+              <ReduxProvider>
+                <CampaignWrite isModify="true" />
+              </ReduxProvider>
+            ),
+          },
+          {
             path: "main",
             element: <CampaignMain />,
           },

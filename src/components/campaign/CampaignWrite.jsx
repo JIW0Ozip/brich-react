@@ -1,22 +1,29 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import { Area } from "../../ui/Modal.jsx";
-import { fetchGetCreatePage } from "../../http/campaign/campaignFetch.js";
+import {
+  fetchGetCreatePage,
+  fetchGetModify,
+  fetChPostCampaignModify,
+  fetchPostCampaignTemporary,
+  fetchPostCampaignWrite,
+} from "../../http/campaign/campaignFetch.js";
 import { useDispatch, useSelector } from "react-redux";
 import ReduxProvider, {
   actionTypes,
 } from "../../store/redux/AreaReduxStore.jsx";
+import { useLocation, useNavigate } from "react-router-dom";
 
-export default function CampaignWrite() {
+export default function CampaignWrite({ isModify = false }) {
   const inputRef = useRef({
     cmpnTitle: null,
     category: null,
     area: null,
-    roadAddr: null,
-    detailAddr: null,
+    rdAdrs: null,
+    dtlAdrs: null,
     image: null,
-    rcrtPrsnn: 0,
+    rcrtPrsnn: null,
     cmpnCn: null,
-    offrPrc: 0,
+    offrPrc: null,
     offrCn: null,
     pstMssn: null,
     hstg: null,
@@ -27,19 +34,157 @@ export default function CampaignWrite() {
   const [common, setCommon] = useState();
   const [isAddress, setIsAddress] = useState(false);
   const [estimate, setEstimate] = useState(0);
+  const [autoActive, setAutoActive] = useState(false);
 
   const checkedCity = useSelector((store) => store.area);
   const dispatcher = useDispatch();
 
+  const navi = useNavigate();
+  const location = useLocation();
+
+  let formData = new FormData();
+
   useEffect(() => {
-    (async () => {
-      const com = await fetchGetCreatePage();
-      setCommon(com);
-    })();
+    if (isModify) {
+      (async () => {
+        const cmpnId = location.state?.cmpnId;
+        const fetchResult = await fetchGetModify(cmpnId);
+        setCommon(fetchResult.common);
+        inputRef.current.cmpnTitle.value = fetchResult.campaign.cmpnTitle;
+        // inputRef.current.category = fetchResult.campaign.ctgCd;
+        inputRef.current.rdAdrs.value = fetchResult.campaign.rdAdrs;
+        inputRef.current.dtlAdrs.value = fetchResult.campaign.dtlAdrs;
+        inputRef.current.rcrtPrsnn.value = fetchResult.campaign.rcrtPrsnn;
+        inputRef.current.cmpnCn.value = fetchResult.campaign.cmpnCn;
+        inputRef.current.offrPrc.value = fetchResult.campaign.offrPrc;
+        inputRef.current.offrCn.value = fetchResult.campaign.offrCn;
+        inputRef.current.pstMssn.value = fetchResult.campaign.pstMssn;
+        inputRef.current.hstg.value = fetchResult.campaign.hstg;
+        inputRef.current.ntfcn.value = fetchResult.campaign.ntfcn;
+
+        if (fetchResult.campaign.rdAdrs || fetchResult.campaign.dtlAdrs) {
+          setIsAddress(true);
+        }
+      })();
+    } else {
+      (async () => {
+        const com = await fetchGetCreatePage();
+        setCommon(com);
+      })();
+    }
   }, []);
 
-  const onSubmitClickHandler = () => {
-    console.log(inputRef.current);
+  useEffect(() => {
+    setEstimate(inputRef.current.rcrtPrsnn.value * common?.personPrice);
+  }, [common]);
+
+  const setFormData = () => {
+    formData.append(
+      "cmpnTitle",
+      inputRef.current.cmpnTitle.value !== ""
+        ? inputRef.current.cmpnTitle.value
+        : "임시저장"
+    );
+    formData.append(
+      "ctgCd",
+      inputRef.current.category !== null ? inputRef.current.category : "3000"
+    );
+    checkedCity.map((city) => {
+      formData.append("area", city.id);
+    });
+    formData.append("rdAdrs", inputRef.current.rdAdrs.value);
+    formData.append("dtlAdrs", inputRef.current.dtlAdrs.value);
+    if (inputRef.current.file.files.length === 1) {
+      formData.append("file", inputRef.current.file.files[0]);
+    }
+    formData.append(
+      "rcrtPrsnn",
+      inputRef.current.rcrtPrsnn.value !== ""
+        ? inputRef.current.rcrtPrsnn.value
+        : 0
+    );
+    formData.append(
+      "cmpnCn",
+      inputRef.current.cmpnCn.value !== ""
+        ? inputRef.current.cmpnCn.value
+        : "임시저장"
+    );
+    formData.append(
+      "offrPrc",
+      inputRef.current.offrPrc.value !== "" ? inputRef.current.offrPrc.value : 0
+    );
+    formData.append(
+      "offrCn",
+      inputRef.current.offrCn.value !== ""
+        ? inputRef.current.offrCn.value
+        : "임시저장"
+    );
+    formData.append(
+      "pstMssn",
+      inputRef.current.pstMssn.value !== ""
+        ? inputRef.current.pstMssn.value
+        : "임시저장"
+    );
+    formData.append(
+      "hstg",
+      inputRef.current.hstg.value !== ""
+        ? inputRef.current.hstg.value
+        : "임시저장"
+    );
+    formData.append(
+      "ntfcn",
+      inputRef.current.ntfcn.value !== ""
+        ? inputRef.current.ntfcn.value
+        : "임시저장"
+    );
+  };
+
+  const onSubmitClickHandler = async () => {
+    if (autoActive) {
+      setFormData();
+      let fetchResult = null;
+
+      if (isModify) {
+        const state = location.state;
+        formData.append("prevCmpnId", state.cmpnId);
+        formData.append("sttsCd", state.cmpnCdId);
+        fetchResult = await fetChPostCampaignModify(formData);
+      } else {
+        fetchResult = await fetchPostCampaignWrite(formData);
+      }
+
+      if (fetchResult) {
+        navi("/campaign/list");
+      } else {
+        alert("생성에 실패했습니다. 다시 시도해주세요.");
+        for (let key of formData.keys()) {
+          formData.delete(key);
+        }
+      }
+    } else {
+      alert("필수 입력을 모두 작성해주세요!");
+      console.log(inputRef);
+    }
+  };
+
+  const onTemporaryClickHandler = async () => {
+    setFormData();
+    const state = location.state;
+    if (state) {
+      formData.append("prevCmpnId", state.cmpnId);
+      formData.append("sttsCd", state.cmpnCdId);
+    }
+
+    const fetchResult = await fetchPostCampaignTemporary(formData);
+
+    if (fetchResult) {
+      navi("/campaign/list");
+    } else {
+      alert("생성에 실패했습니다. 다시 시도해주세요.");
+      for (let key of formData.keys()) {
+        formData.delete(key);
+      }
+    }
   };
 
   const onRcrtPrsnnChange = () => {
@@ -49,6 +194,25 @@ export default function CampaignWrite() {
       inputRef.current.rcrtPrsnn.value = 0;
     }
     setEstimate(inputRef.current.rcrtPrsnn.value * common.personPrice);
+    onRequireInputChangeHandler();
+  };
+
+  const onRequireInputChangeHandler = () => {
+    if (
+      inputRef.current.cmpnTitle.value.trim() !== "" &&
+      inputRef.current.category !== null &&
+      inputRef.current.rcrtPrsnn.value !== "" &&
+      inputRef.current.cmpnCn.value !== "" &&
+      inputRef.current.offrPrc.value !== "" &&
+      inputRef.current.offrCn.value !== "" &&
+      inputRef.current.pstMssn.value !== "" &&
+      inputRef.current.hstg.value !== "" &&
+      inputRef.current.ntfcn.value !== ""
+    ) {
+      setAutoActive(true);
+    } else {
+      setAutoActive(false);
+    }
   };
 
   return (
@@ -63,6 +227,7 @@ export default function CampaignWrite() {
               className="text-input require-input"
               name="cmpnTitle"
               ref={(element) => (inputRef.current.cmpnTitle = element)}
+              onChange={onRequireInputChangeHandler}
             />
 
             <div className="campaign-sub-title require-after">카테고리</div>
@@ -75,6 +240,7 @@ export default function CampaignWrite() {
                     id={cate.cdId}
                     onChange={(event) => {
                       inputRef.current.category = event.currentTarget.id;
+                      onRequireInputChangeHandler();
                     }}
                   />
                   {cate.cdNm}
@@ -123,6 +289,7 @@ export default function CampaignWrite() {
                 onChange={() => {
                   setIsAddress(true);
                 }}
+                checked={isAddress}
               />
               <label htmlFor="address-check">입력</label>
               <input
@@ -131,7 +298,8 @@ export default function CampaignWrite() {
                 id="address-uncheck"
                 onChange={() => {
                   setIsAddress(false);
-                  inputRef.current.roadAddr.value = "";
+                  inputRef.current.rdAdrs.value = "";
+                  inputRef.current.dtlAdrs.value = "";
                 }}
                 checked={!isAddress}
               />
@@ -144,7 +312,7 @@ export default function CampaignWrite() {
                 className="text-input"
                 readOnly
                 disabled={isAddress ? "" : "disabled"}
-                ref={(element) => (inputRef.current.roadAddr = element)}
+                ref={(element) => (inputRef.current.rdAdrs = element)}
                 onClick={(event) => {
                   window.daumPostAddrCode(event);
                 }}
@@ -155,7 +323,7 @@ export default function CampaignWrite() {
                 name="detailAddress"
                 className="text-input"
                 disabled={isAddress ? "" : "disabled"}
-                ref={(element) => (inputRef.current.detailAddr = element)}
+                ref={(element) => (inputRef.current.dtlAdrs = element)}
               />
             </div>
 
@@ -187,6 +355,7 @@ export default function CampaignWrite() {
               className="text-input write-input require-input "
               name="cmpnCn"
               ref={(element) => (inputRef.current.cmpnCn = element)}
+              onChange={onRequireInputChangeHandler}
             ></textarea>
             <div className="require-after">
               <span className="campaign-sub-title">제공</span>
@@ -196,6 +365,7 @@ export default function CampaignWrite() {
                 name="offrPrc"
                 className="require-input"
                 ref={(element) => (inputRef.current.offrPrc = element)}
+                onChange={onRequireInputChangeHandler}
               />
               <span>원</span>
             </div>
@@ -209,30 +379,43 @@ export default function CampaignWrite() {
               className="text-input write-input require-input"
               name="pstMssn"
               ref={(element) => (inputRef.current.pstMssn = element)}
+              onChange={onRequireInputChangeHandler}
             ></textarea>
             <div className="campaign-sub-title require-after">해시태그</div>
             <textarea
               className="text-input write-input require-input"
               name="hstg"
               ref={(element) => (inputRef.current.hstg = element)}
+              onChange={onRequireInputChangeHandler}
             ></textarea>
             <div className="campaign-sub-title require-after">안내사항</div>
             <textarea
               className="text-input write-input require-input"
               name="ntfcn"
               ref={(element) => (inputRef.current.ntfcn = element)}
+              onChange={onRequireInputChangeHandler}
             ></textarea>
 
             <div className="create-button-list grid-item">
-              <button type="button" className="temporary-button">
+              <button
+                type="button"
+                className="temporary-button"
+                onClick={onTemporaryClickHandler}
+              >
                 임시저장
               </button>
-              <button type="button" className="cancel-button">
+              <button
+                type="button"
+                className="cancel-button"
+                onClick={() => {
+                  navi("/campaign/list");
+                }}
+              >
                 취소
               </button>
               <button
                 type="button"
-                className="submit-button auto-active"
+                className={autoActive ? "submit-button" : "disabled"}
                 onClick={onSubmitClickHandler}
               >
                 신청

@@ -427,7 +427,7 @@ export function ViewPost({
             </button>
             <button
               type="button"
-              className={autoActive ? "modal-submit" : ""}
+              className={autoActive ? "modal-submit" : "disabled"}
               onClick={onPostDenyHandler}
             >
               제출

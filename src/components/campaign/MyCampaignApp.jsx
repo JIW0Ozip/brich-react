@@ -3,6 +3,7 @@ import { fetchGetMyCampaigns } from "../../http/campaign/campaignFetch.js";
 import { useEffect, useRef, useState } from "react";
 import StyledPaginator from "../common/StyledPaginator.jsx";
 import paginatorStyle from "../common/Paginator.module.css";
+import { Link } from "react-router-dom";
 
 export default function MyCamapignApp() {
   const keywordRef = useRef();
@@ -90,6 +91,7 @@ function CampaignList({ campaign, onMove }) {
             rcrtStrtDt={camp.rcrtStrtDt}
             cmpnEndDt={camp.cmpnEndDt}
             cmpnCdNm={camp.sttsCdNm}
+            cmpnCdId={camp.sttsCd}
             cmpnId={camp.cmpnId}
           />
         ))}
@@ -108,6 +110,10 @@ function CampaignList({ campaign, onMove }) {
           onMove={onMove}
         />
       </div>
+
+      <Link id="create-campaign" to="/campaign/write">
+        <div>+</div>
+      </Link>
     </>
   );
 }

@@ -7,12 +7,18 @@ export default function CampaignBlock({
   rcrtStrtDt,
   cmpnEndDt,
   cmpnCdNm,
+  cmpnCdId,
   cmpnId,
 }) {
   const navi = useNavigate();
 
   const onClickMoveDetail = () => {
-    navi(`/campaign/main/detail/${cmpnId}`);
+    if (cmpnCdNm === "임시저장") {
+      const params = { cmpnId: cmpnId, cmpnCdId: cmpnCdId };
+      navi(`/campaign/modify`, { state: params });
+    } else {
+      navi(`/campaign/main/detail/${cmpnId}`);
+    }
   };
 
   return (
