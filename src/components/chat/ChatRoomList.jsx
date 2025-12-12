@@ -115,7 +115,6 @@ export default function ChatRoomList() {
               const chatMessage = JSON.parse(message.body);
               console.log("메시지 수신:", chatMessage);
 
-              // ✅ 로컬 상태 즉시 업데이트 (API 호출 없음)
               updateChatRoomLocally(chtRmId, chatMessage);
             }
           );

@@ -117,7 +117,7 @@ export default function ChatRoom() {
               container.scrollTop =
                 scrollTop + (newScrollHeight - scrollHeight);
             }
-          }, 100);
+          }, 1);
         }
         setCurrentPage(page);
       } else {
@@ -369,12 +369,10 @@ export default function ChatRoom() {
 
   // 스크롤 최하단 이동
   const scrollToBottom = () => {
-    setTimeout(() => {
-      if (messageContainerRef.current) {
-        messageContainerRef.current.scrollTop =
-          messageContainerRef.current.scrollHeight;
-      }
-    }, 100);
+    if (messageContainerRef.current) {
+      messageContainerRef.current.scrollTop =
+        messageContainerRef.current.scrollHeight;
+    }
   };
 
   // 스크롤 이벤트 - 상단 도달 시 이전 메시지 로드
@@ -488,9 +486,7 @@ export default function ChatRoom() {
             alt="뒤로가기"
           />
           <div className="content-title">
-            <div className="content-title-text">
-              {campaign?.cmpnTitle || "채팅방"}
-            </div>
+            <div className="content-title-text">{campaign?.cmpnTitle}</div>
           </div>
           <div className="message-container">
             {/* 로딩 중 표시 (선택사항) */}
@@ -516,7 +512,7 @@ export default function ChatRoom() {
             onClick={handleCampaignClick}
             style={{ cursor: "pointer" }}
           >
-            {campaign?.cmpnTitle || "채팅방"}
+            {campaign?.cmpnTitle}
           </div>
           <div className="chatroom-extra" ref={menuRef}>
             <img
