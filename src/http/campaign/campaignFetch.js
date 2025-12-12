@@ -346,3 +346,83 @@ export const fetchGetFav = async () => {
 
   return json.body;
 };
+
+// applyCampaign
+// 캠페인 신청, 취소 하기
+export const fetchApplyCampaign = async ({ cmpnId }) => {
+  const fetchResult = await fetch(`${API_PORT}/api/v1/campaign/blgr/apply`, {
+    method: "POST",
+    headers: createAuthHeaders(),
+    body: JSON.stringify({
+      cmpnId,
+    }),
+  });
+
+  if (!fetchResult.ok) {
+    throw new Error("서버와 통신에 실패했습니다.");
+  }
+
+  const json = await fetchResult.json();
+  if (json.error) {
+    throw new Error(JSON.stringify(json.error));
+  }
+
+  return json.body;
+};
+
+// postSubmit
+// 포스팅 작성
+export const fetchPostSubmit = async ({ postUrl, postTitle, cmpnId }) => {
+  const fetchResult = await fetch(
+    `${API_PORT}/api/v1/campaign/blgr/pstsubmit`,
+    {
+      method: "POST",
+      headers: createAuthHeaders(),
+      body: JSON.stringify({
+        postUrl,
+        postTitle,
+        cmpnId,
+      }),
+    }
+  );
+
+  if (!fetchResult.ok) {
+    throw new Error("서버와 통신에 실패했습니다.");
+  }
+
+  const json = await fetchResult.json();
+  if (json.error) {
+    throw new Error(JSON.stringify(json.error));
+  }
+
+  return json.body;
+};
+
+// rePostSubmit
+// 포스팅 재 제출
+export const fetchRePostSubmit = async ({
+  postSubmitChgCn,
+  cmpnId,
+  postUrl,
+  postTitle,
+}) => {
+  const fetchResult = await fetch(
+    `${API_PORT}/api/v1/campaign/blgr/repstsubmit`,
+    {
+      method: "POST",
+      headers: createAuthHeaders(),
+      body: JSON.stringify({ postSubmitChgCn, cmpnId, postUrl, postTitle }),
+    }
+  );
+
+  if (!fetchResult.ok) {
+    throw new Error("서버와 통신에 실패했습니다.");
+  }
+
+  const json = await fetchResult.json();
+  if (json.error) {
+    throw new Error(JSON.stringify(json.error));
+  }
+
+  return json.body;
+};

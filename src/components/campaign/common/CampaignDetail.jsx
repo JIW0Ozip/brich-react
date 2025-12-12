@@ -44,7 +44,7 @@ export default function CampaignDetail() {
 
                 {roles.includes("ROLE_ADV") && detail.usrId === user.usrId && (
                   <c:choose>
-                    {detail.sttsCdNm === "승인" ||
+                    {detail.sttsCdNm === "승인됨" ||
                       detail.sttsCdNm === "모집중" ||
                       detail.sttsCdNm === "선정중" ||
                       (detail.sttsCdNm === "진행중" && (
@@ -81,6 +81,7 @@ export default function CampaignDetail() {
               </div>
               {(roles.includes("ROLE_BLG") || roles.includes("ROLE_BLG_SUB")) &&
                 !roles.includes("ROLE_ADMIN") &&
+                detail?.sttsCd !== "2009" &&
                 detail?.pstSttsCd && (
                   <div className={`pst-stts-cd-${detail.pstSttsCd}`}>
                     {detail.pstSttsCdNm}

@@ -7,9 +7,9 @@ import { UserContext } from "../../../contexts/UserContext.jsx";
 export default function CampaignMain() {
   //로그인 토큰
   const { user } = useContext(UserContext);
+  const roles = user?.roles || [];
 
   console.log("TopNavigation user:", user);
-  const roles = user?.roles || [];
   console.log("User roles:", roles);
 
   // 카테고리, 캠페인 List

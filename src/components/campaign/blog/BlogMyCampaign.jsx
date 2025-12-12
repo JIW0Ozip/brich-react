@@ -1,4 +1,9 @@
+import { useContext } from "react";
+import { UserContext } from "../../../contexts/UserContext";
+
 export default function BlogCampaignMy({ campaignMyName }) {
+  const { user } = useContext(UserContext);
+  const roles = user?.roles || [];
   return (
     <>
       <div class="cmpn-top-area">
@@ -8,27 +13,21 @@ export default function BlogCampaignMy({ campaignMyName }) {
       </div>
       <div class="cmpn-bottom-area flex-column">
         <div class="cmpn-profile-area flex-row flex-space-between text-align">
-          <div class="px24 profile-star middle-center">
-            {/* ${sessionScope.__LOGIN_USER__.logId} */}
-          </div>
+          <div class="px24 profile-star middle-center">{user?.logId}</div>
           <div class="profile-middle middle-center">
-            <c:choose>
-              <c:when test="${sessionScope.__LOGIN_USER__.autr == 1002}">
+            {roles.includes("ROLE_BLG_SUB") &&
+              !roles.includes("ROLE_BLG") &&
+              !roles.includes("ROLE_ADMIN")(
                 <div class="green-24px  ">멤버쉽 ON</div>
-              </c:when>
-              <c:when test="${sessionScope.__LOGIN_USER__.autr == 1003}">
-                <div class="red-24px ">멤버쉽 OFF</div>
-              </c:when>
-            </c:choose>
+              )}
+            {roles.includes("ROLE_BLG") && !roles.includes("ROLE_ADMIN") && (
+              <div class="red-24px ">멤버쉽 OFF</div>
+            )}
           </div>
           <div class="profile-end middle-center flex-column">
             <span>연결 계정</span>
-            <c:choose>
-              <c:when test="${sessionScope.__LOGIN_USER__.blgTitle ne null}">
-                {/* <div>${sessionScope.__LOGIN_USER__.blgTitle}</div> */}
-              </c:when>
-              <c:otherwise>연결된 블로그가 없습니다.</c:otherwise>
-            </c:choose>
+            {user?.blgTitle && user?.blgTitle}
+            {!user?.blgTitle && "연결된 블로그가 없습니다."}
           </div>
         </div>
       </div>
