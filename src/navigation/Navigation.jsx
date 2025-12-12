@@ -11,9 +11,6 @@ export default function TopNavigation() {
   if (token && !user) {
     login();
   }
-  console.log("TopNavigation user:", user);
-  const roles = user?.roles || [];
-  console.log("User roles:", roles);
 
   return (
     // <nav classNameName="menu-navigation">
@@ -86,9 +83,9 @@ export function LeftNavigation({ children }) {
                 <span>MENU</span>
                 <ul className="menu-content">
                   <li className="menu-dashboard-selected">
-                    <MenuItem to="/dashboard" className="dashboard-font">
+                    <Link to="/blog/dashboard" className="dashboard-font">
                       Dashboard
-                    </MenuItem>
+                    </Link>
                   </li>
                   <li className="menu-campaignmain-selected">
                     <MenuItem to="/campaign/main">캠페인</MenuItem>
@@ -103,14 +100,14 @@ export function LeftNavigation({ children }) {
 
                 <ul className="menu-content">
                   <li className="menu-dashboard-selected">
-                    <a
+                    <Link
                       id="menu-image"
-                      href="/blog/${sessionScope.__LOGIN_USER__.usrId}/dashboard"
+                      to="/blog/dashboard"
                       className="dashboard-font"
                     >
                       {" "}
                       Dashboard
-                    </a>
+                    </Link>
                   </li>
                   <li className="menu-campaignmain-selected">
                     <MenuItem to="/campaign/main">캠페인</MenuItem>

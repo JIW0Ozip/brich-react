@@ -11,7 +11,6 @@ export const fetchCreateUser = async (formData, roleType) => {
       body: formData,
     }
   );
-  console.log(fetchResult);
 
   if (!fetchResult.ok) {
     throw new Error("서버와 통신에 실패했습니다.");
@@ -65,9 +64,7 @@ export const fetchUserInfo = async () => {
   if (!fetchResult.ok) {
     throw new Error("서버와 통신에 실패했습니다.");
   }
-  console.log(fetchResult);
   const json = await fetchResult.json();
-  console.log(json);
   return json.body; // <-- return the user info body so callers receive it
 };
 //카테고리 지역 리스트
