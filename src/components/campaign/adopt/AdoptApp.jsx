@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import {
   fetchGetAdopts,
   fetchGetPostDenyHistories,
@@ -7,6 +7,8 @@ import StyledPaginator from "../../common/StyledPaginator.jsx";
 import paginatorStyle from "../../common/Paginator.module.css";
 import { ViewPost } from "../../../ui/Modal.jsx";
 import AdoptList from "./AdoptList.jsx";
+import CampaignTab from "../CampaignTab.jsx";
+import { CampaignContext } from "../../../contexts/CampaignContext.jsx";
 
 export default function AdoptApp() {
   const [adoptList, setAdoptList] = useState();
@@ -14,6 +16,8 @@ export default function AdoptApp() {
   const [order, setOrder] = useState();
   const [pageNo, setPageNo] = useState();
   const [isPostResponse, setIsPostResponse] = useState(false);
+
+  const campaignInfo = useContext(CampaignContext);
 
   const onClickSortHandler = ({ col, ord }) => {
     setSortCol(col);
@@ -61,7 +65,7 @@ export default function AdoptApp() {
   useEffect(() => {
     (async () => {
       const fetchResult = await fetchGetAdopts({
-        cmpnId: "CMPN-20251109-000213",
+        cmpnId: campaignInfo.campaign.cmpnId,
         sortCol,
         order,
         pageNo,
@@ -73,6 +77,7 @@ export default function AdoptApp() {
   return (
     <>
       <div className="campaign-wrapper">
+        <CampaignTab />
         <div className="campaign-list-wrapper">
           <AdoptList>
             <AdoptList.header

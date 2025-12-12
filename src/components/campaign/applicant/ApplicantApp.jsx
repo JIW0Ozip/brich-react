@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import ApplicantList from "./ApplicantList.jsx";
 import {
   fetchGetApplicants,
@@ -6,6 +6,8 @@ import {
 } from "../../../http/campaign/campaignFetch.js";
 import StyledPaginator from "../../common/StyledPaginator.jsx";
 import paginatorStyle from "../../common/Paginator.module.css";
+import CampaignTab from "../CampaignTab.jsx";
+import { CampaignContext } from "../../../contexts/CampaignContext.jsx";
 
 export default function ApplicantApp() {
   const [applicant, setApplicant] = useState();
@@ -14,6 +16,8 @@ export default function ApplicantApp() {
   const [pageNo, setPageNo] = useState();
   const [keyword, setKeyword] = useState();
   const [isChangeAdopt, setIsChangeAdopt] = useState(false);
+
+  const campaignInfo = useContext(CampaignContext);
 
   const onClickSortHandler = ({ col, ord }) => {
     setSortCol(col);
@@ -45,7 +49,7 @@ export default function ApplicantApp() {
   useEffect(() => {
     (async () => {
       const fetchResult = await fetchGetApplicants({
-        cmpnId: "CMPN-20251109-000212",
+        cmpnId: campaignInfo.campaign.cmpnId,
         sortCol,
         order,
         pageNo,
@@ -53,10 +57,11 @@ export default function ApplicantApp() {
       });
       setApplicant(fetchResult);
     })();
-  }, [sortCol, order, pageNo, keyword, isChangeAdopt]);
+  }, [sortCol, order, pageNo, keyword, isChangeAdopt, campaignInfo]);
 
   return (
     <div className="campaign-wrapper">
+      <CampaignTab />
       <div className="campaign-list-wrapper">
         <ApplicantList>
           <ApplicantList.header

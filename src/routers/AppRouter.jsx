@@ -30,6 +30,7 @@ import Faq from "../components/help/Faq.jsx";
 import ReduxProvider from "../store/redux/AreaReduxStore.jsx";
 import AdoptApp from "../components/campaign/adopt/AdoptApp.jsx";
 import ApplicantApp from "../components/campaign/applicant/ApplicantApp.jsx";
+import CampaignContextProvider from "../contexts/CampaignContextProvider.jsx";
 
 const routes = createBrowserRouter([
   {
@@ -57,14 +58,25 @@ const routes = createBrowserRouter([
       {
         path: "campaign",
         children: [
-          { path: "list", element: <MyCampaignApp /> },
+          {
+            path: "list",
+            element: <MyCampaignApp />,
+          },
           {
             path: "applicant",
-            element: <ApplicantApp />,
+            element: (
+              <CampaignContextProvider>
+                <ApplicantApp />
+              </CampaignContextProvider>
+            ),
           },
           {
             path: "adopt",
-            element: <AdoptApp />,
+            element: (
+              <CampaignContextProvider>
+                <AdoptApp />
+              </CampaignContextProvider>
+            ),
           },
           {
             path: "write",
@@ -88,7 +100,11 @@ const routes = createBrowserRouter([
           },
           {
             path: "main/detail/:campaignId",
-            element: <CampaignDetail />,
+            element: (
+              <CampaignContextProvider>
+                <CampaignDetail />{" "}
+              </CampaignContextProvider>
+            ),
           },
         ],
       },

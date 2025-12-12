@@ -5,6 +5,7 @@ export const actionTypes = {
   AREA_ADD: "area/add",
   AREA_DELETE: "area/delete",
   AREA_ROLLBACK: "area/rollback",
+  AREA_CLEAN: "area/clean",
   BEFORE_SET: "before/set",
 };
 
@@ -25,6 +26,8 @@ const reduxReducers = (store = { area: [], beforeChecked: [] }, action) => {
     };
   } else if (type === actionTypes.AREA_ROLLBACK) {
     return { ...store, area: payload };
+  } else if (type === actionTypes.AREA_CLEAN) {
+    return { ...store, area: [], beforeChecked: [] };
   } else if (type === actionTypes.BEFORE_SET) {
     return { ...store, beforeChecked: payload };
   }

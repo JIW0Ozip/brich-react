@@ -1,16 +1,21 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { fetchGetCampaignDetail } from "../../http/campaign/campaignFetch";
 import CampaignRightBar from "./CampaignRightBar";
+import CampaignTab from "./CampaignTab";
+import { CampaignContext } from "../../contexts/CampaignContext";
 
 export default function CampaignDetail() {
   const [detail, setDetail] = useState();
 
   const { campaignId } = useParams();
+
+  const campaignInfo = useContext(CampaignContext);
   useEffect(() => {
     (async () => {
       const detail = await fetchGetCampaignDetail({ campaignId });
       console.log(detail.crtDt + "============");
+      campaignInfo.init(detail);
       setDetail(detail);
     })();
   }, [campaignId]);
@@ -22,13 +27,7 @@ export default function CampaignDetail() {
   return (
     <>
       <div className="main">
-        <c:if test="${userInfo.usrId eq detail.usrId}">
-          <jsp:include page="/WEB-INF/views/campaign/campaignTab.jsp">
-            <jsp:param value="${detail.cmpnId}" name="cmpnId"></jsp:param>
-            <jsp:param value="${detail.cmpnTitle}" name="cmpnTitle"></jsp:param>
-            <jsp:param value="${detail.sttsCd}" name="sttsCd"></jsp:param>
-          </jsp:include>
-        </c:if>
+        <CampaignTab />
         <div className="campaign-detail-wrapper">
           <div className="cmpn-top-area">
             <div className="cmpn-title flex-space-between">

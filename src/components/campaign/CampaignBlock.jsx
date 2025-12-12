@@ -12,7 +12,7 @@ export default function CampaignBlock({
 }) {
   const navi = useNavigate();
 
-  const onClickMoveDetail = () => {
+  const onClickMoveDetail = async () => {
     if (cmpnCdNm === "임시저장") {
       const params = { cmpnId: cmpnId, cmpnCdId: cmpnCdId };
       navi(`/campaign/modify`, { state: params });

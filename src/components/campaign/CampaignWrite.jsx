@@ -154,6 +154,7 @@ export default function CampaignWrite({ isModify = false }) {
       }
 
       if (fetchResult) {
+        dispatcher({ type: actionTypes.AREA_CLEAN });
         navi("/campaign/list");
       } else {
         alert("생성에 실패했습니다. 다시 시도해주세요.");

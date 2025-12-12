@@ -1,0 +1,26 @@
+.campaignTab {
+  & > ul {
+    display: flex;
+    font-size: 1rem;
+    height: 30px;
+    margin: 20px;
+    padding: 0px;
+
+    & > li {
+      flex-basis: auto;
+      padding: 0 10px;
+      text-align: center;
+      border-bottom: 1px solid #c6c2de;
+
+      & > a {
+        height: 100%;
+        color: #333;
+      }
+
+      & > a.active {
+        border-bottom: 3px solid #333;
+        color: #333;
+      }
+    }
+  }
+}
