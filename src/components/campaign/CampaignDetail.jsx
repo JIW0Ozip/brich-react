@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState } from "react";
-import { useLocation, useParams } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { fetchGetCampaignDetail } from "../../http/campaign/campaignFetch";
 import CampaignRightBar from "./CampaignRightBar";
 import { UserContext } from "../../contexts/UserContext";
@@ -13,6 +13,7 @@ export default function CampaignDetail() {
   const [detail, setDetail] = useState();
   const location = useLocation();
   const cmpnId = location.state?.cmpnId ?? null;
+
   useEffect(() => {
     (async () => {
       const detail = await fetchGetCampaignDetail({ cmpnId });
@@ -91,7 +92,7 @@ export default function CampaignDetail() {
             <div className="cmpn-content-area">
               <ul className="campaign-detail-table">
                 <li>
-                  {detail?.fileVoList && (
+                  {detail?.fileVoList.length > 0 && (
                     <div className="cmpn-images">
                       {detail.fileVoList.map((f) => (
                         <div className="cmpn-image">
@@ -127,14 +128,14 @@ export default function CampaignDetail() {
                 </li>
                 {detail?.addrs && (
                   <>
-                    <li>
+                    {/* <li>
                       <label htmlFor="">위치</label>
                       <div>{detail.addrs}</div>
                     </li>
                     <li>
                       <label>지도</label>
                       <KakaoMap address={detail.addrs} />
-                    </li>
+                    </li> */}
                   </>
                 )}
               </ul>

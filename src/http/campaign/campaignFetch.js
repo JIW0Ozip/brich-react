@@ -102,7 +102,7 @@ function createAuthHeaders() {
     "Content-Type": "application/json",
   };
 
-  // 토큰이 존재하고, "null"/"undefined" 같은 쓰레기 값이 아닐 때만 Authorization 추가
+  // 토큰이 존재하고, "null"/"undefined" 같은 값이 아닐 때만 Authorization 추가
   if (token && token !== "null" && token !== "undefined") {
     headers.Authorization = token;
   }
