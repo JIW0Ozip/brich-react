@@ -1,5 +1,4 @@
 import { useEffect, useRef } from "react";
-// import { API_PORT } from "../../../common/commonVariables";
 import { handleFileDownload } from "../../../common/fileDownload";
 import { Link } from "react-router-dom";
 
@@ -133,7 +132,7 @@ export default function AdvertiserDetail({
                       data-fl-id={files.flId}
                       title="클릭하여 해당 파일 다운로드"
                       className="file-download-link"
-                      onClick={() => handleFileDownload(files.flGrpId, files)}
+                      onClick={() => handleFileDownload(userInfo.usrId, files)}
                     >
                       &#128196;{files.flNm}
                     </a>

@@ -200,15 +200,16 @@ pre {
   font-size: 0.95rem;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
-
-.save-btn {
+.penalty-btn,
+.cancel-btn {
   background-color: #ff676a;
   color: #ffffff;
   margin-left: 15px;
   font-weight: 500;
 }
 
-.modify-btn {
+.modify-btn,
+.save-btn {
   /* 수정 버튼 */
   background-color: #7b61ff;
   font-weight: 500;
@@ -229,12 +230,20 @@ pre {
   color: #ffffff;
 }
 
-.save-btn:hover {
+.penalty-btn:hover {
   background-color: rgba(190, 59, 61);
 }
 
 .modify-btn:hover {
   background-color: rgba(81, 59, 190);
+}
+
+.save-btn:hover {
+  background-color: rgba(81, 59, 190);
+}
+
+.cancel-btn:hover {
+  background-color: rgba(190, 59, 61);
 }
 
 .reject-btn:hover {

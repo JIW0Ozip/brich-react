@@ -1,9 +1,9 @@
 import "@/styles/admin/admin_detail.css";
 import { useContext, useEffect, useState } from "react";
-import { UserContext } from "../../../contexts/UserContext";
+import { UserContext } from "../../../contexts/UserContext.jsx";
 import { Link, useParams } from "react-router-dom";
-import { fetchGetInqrDetail } from "../../../http/inqr/inqrFetch";
-import { handleFileDownload } from "../../../common/fileDownload";
+import { fetchGetInqrDetail } from "../../../http/admin/inqr/adminInqrFetch.js";
+import { handleFileDownload } from "../../../common/fileDownload.js";
 
 export default function AdminInqrDetail() {
   console.log("AdminInqrDetail 렌더링 완료");
@@ -53,16 +53,14 @@ export default function AdminInqrDetail() {
   // 로딩 중일 경우
   if (loading) {
     return (
-      <div classNameName="loading-msg">
-        전체 문의 목록을 불러오는 중입니다...
-      </div>
+      <div className="loading-msg">전체 문의 목록을 불러오는 중입니다...</div>
     );
   }
 
   // 에러일 경우
   if (error) {
     return (
-      <div classNameName="error-msg" style={{ color: "red" }}>
+      <div className="error-msg" style={{ color: "red" }}>
         데이터 로딩 실패: {error}
       </div>
     );
@@ -122,9 +120,7 @@ export default function AdminInqrDetail() {
                         data-fl-grp-id={inqrFileList.flGrpId}
                         data-fl-id={inqrFileList.flId}
                         title="클릭하여 해당 파일 다운로드"
-                        onClick={() =>
-                          handleFileDownload(inqrFileList.flGrpId, inqrFileList)
-                        }
+                        onClick={() => handleFileDownload(inqrId, inqrFileList)}
                         className="file-link"
                       >
                         &#128196;{inqrFileList.flNm}
@@ -168,9 +164,7 @@ export default function AdminInqrDetail() {
                           data-ansr-fl-grp-id={ansrFiles.flGrpId}
                           data-ansr-fl-id={ansrFiles.flId}
                           title="클릭하여 해당 파일 다운로드"
-                          onClick={() =>
-                            handleFileDownload(ansrFiles.flGrpId, ansrFiles)
-                          }
+                          onClick={() => handleFileDownload(inqrId, ansrFiles)}
                         >
                           &#128196;{ansrFiles.flNm}
                         </a>

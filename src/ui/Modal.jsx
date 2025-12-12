@@ -564,6 +564,8 @@ export function VerifyModal({ modalRef, onClose }) {
   );
   return <>{createPortal(modal, document.querySelector("#modals"))}</>;
 }
+
+// 블로그 수동 인증 모달
 export function BlogAddressCrtfctn({
   crtfctnModalRef,
   userInfo,

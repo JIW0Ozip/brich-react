@@ -450,7 +450,7 @@ export default function UserDetail() {
                     />
 
                     <button
-                      className="penalty-btn control-btn save-btn"
+                      className="penalty-btn control-btn"
                       onClick={handlePenaltySubmit}
                       disabled={isProcessing || !selectedPenalty}
                     >
@@ -473,7 +473,7 @@ export default function UserDetail() {
               <>
                 <button
                   type="button"
-                  className="control-btn cancel-btn modify-btn"
+                  className="control-btn cancel-btn"
                   onClick={() => {
                     setIsmodify(false);
                   }}
