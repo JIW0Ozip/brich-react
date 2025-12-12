@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { fetchGetAdvertiserList } from "../../../http/admin/user/adminUserFetch";
 
 export default function Advertiser() {
-  console.log("Advertiser 렌더링 완료");
+  console.log("-Advertiser 렌더링 완료");
 
   // 리스트 상태
   const [userList, setUserList] = useState([]);
@@ -12,13 +12,13 @@ export default function Advertiser() {
   const [loading, setLoading] = useState(true);
 
   // 에러 상태
-  const [error, setError] = useState(undefined);
+  const [error, setError] = useState(null);
 
   // fetch
   useEffect(() => {
     (async () => {
       setLoading(true);
-      setError(undefined);
+      setError(null);
 
       try {
         const fetchResult = await fetchGetAdvertiserList();

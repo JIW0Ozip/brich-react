@@ -278,3 +278,27 @@ h3 {
   max-width: 900px;
   margin: 10px auto 0;
 }
+.simple-paginator {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.simple-paginator button {
+  background-color: #5a6acf;
+  color: #fff;
+  border: none;
+  padding: 8px 16.5px;
+  border-radius: 6px;
+  cursor: pointer;
+  border: 1px solid #dde4f0;
+  font-size: 1.3rem;
+  & > img {
+    filter: sepia(100%) saturate(500%) hue-rotate(180deg);
+  }
+}
+.simple-paginator button:disabled {
+  background-color: #fbfcfe;
+  color: #5a6acf;
+}

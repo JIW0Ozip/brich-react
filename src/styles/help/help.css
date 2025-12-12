@@ -18,7 +18,9 @@
     border-bottom: 3px solid #333;
   }
 }
-
+#inqrCn {
+  height: 200px;
+}
 .faq-category {
   margin-top: 20px;
   margin-left: 75px;
@@ -35,6 +37,10 @@
   margin-top: 15px;
   align-items: center;
   height: 80%;
+}
+
+.content-box-c.inqr-page {
+  height: 700px;
 }
 
 .content-box.inqr-page {
@@ -92,6 +98,7 @@
 }
 .report-input-tag.answer {
   height: 100px;
+  resize: none;
 }
 
 .require-mark.ctg {

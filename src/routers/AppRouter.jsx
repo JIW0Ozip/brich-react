@@ -13,7 +13,7 @@ import BlogSubmittedMyCampaign from "../components/campaign/BlogSubmittedMyCampa
 import Login from "../components/user/LoginApp.jsx";
 import LoginApp from "../components/user/LoginApp.jsx";
 import UserContextProvider from "../contexts/UserContextProvider.jsx";
-import DashboardApp from "../components/dashboard/DashboardApp.jsx";
+import DashboardApp from "../components/blog/DashboardApp.jsx";
 import FindApp from "../components/user/FindApp.jsx";
 import Find from "../components/user/Find.jsx";
 import FindResult from "../components/user/FindResult.jsx";
@@ -31,6 +31,14 @@ import ReduxProvider from "../store/redux/AreaReduxStore.jsx";
 import AdoptApp from "../components/campaign/adopt/AdoptApp.jsx";
 import ApplicantApp from "../components/campaign/applicant/ApplicantApp.jsx";
 import CampaignContextProvider from "../contexts/CampaignContextProvider.jsx";
+import ChatApp from "../components/chat/ChatApp.jsx";
+import ChatRoomList from "../components/chat/ChatRoomList.jsx";
+import ChatRoom from "../components/chat/ChatRoom.jsx";
+import CampaignList from "../components/chat/CampaignList.jsx";
+import ManageApp from "../components/blog/ManageApp.jsx";
+import CategoryManage from "../components/campaign/CategoryManage.jsx";
+import AdminInqrList from "../components/admin/inqr/AdminInqrList.jsx";
+import AdminInqrDetail from "../components/admin/inqr/AdminInqrDetail.jsx";
 
 const routes = createBrowserRouter([
   {
@@ -38,12 +46,29 @@ const routes = createBrowserRouter([
     element: <MainLayout />,
     children: [
       {
-        path: "blog/mycampaign",
+        path: "blog",
         children: [
           {
-            path: "submitted",
-            element: <BlogSubmittedMyCampaign />,
+            path: "dashboard",
+            element: <DashboardApp />,
+            children: [],
           },
+          {
+            path: "manage",
+            element: <ManageApp />,
+            children: [],
+          },
+
+          {
+            path: "mycampaign",
+            children: [
+              {
+                path: "submitted",
+                element: <BlogSubmittedMyCampaign />,
+              },
+            ],
+          },
+
           // {
           //   path: "ongoing",
           //   element: <BlogCampaignOnGoing />,
@@ -99,10 +124,10 @@ const routes = createBrowserRouter([
             element: <CampaignMain />,
           },
           {
-            path: "main/detail/:campaignId",
+            path: "main/detail",
             element: (
               <CampaignContextProvider>
-                <CampaignDetail />{" "}
+                <CampaignDetail />
               </CampaignContextProvider>
             ),
           },
@@ -110,19 +135,19 @@ const routes = createBrowserRouter([
       },
       {
         path: "chat",
-        element: <></>,
+        element: <ChatApp />,
         children: [
           {
             path: "",
-            element: <></>,
+            element: <ChatRoomList />,
           },
           {
             path: "campaigns",
-            element: <></>,
+            element: <CampaignList />,
           },
           {
-            path: ":chtRmId",
-            element: <></>,
+            path: "room",
+            element: <ChatRoom />,
           },
         ],
       },
@@ -171,17 +196,17 @@ const routes = createBrowserRouter([
         element: <></>,
         children: [],
       },
-      {
-        path: "dashboard",
-        element: <DashboardApp />,
-        children: [],
-      },
+
       {
         path: "admin",
         children: [
+          { path: "", element: <UserList /> },
           { path: "user-list", element: <UserList /> },
           { path: "user-detail/:usrId", element: <UserDetail /> },
+          { path: "inqr-list", element: <AdminInqrList /> },
+          { path: "inqr-detail/:inqrId", element: <AdminInqrDetail /> },
           { path: "campaign-detail/:cmpnId", element: "<CampaignDetail />" },
+          { path: "category-manage", element: <CategoryManage /> },
         ],
       },
     ],

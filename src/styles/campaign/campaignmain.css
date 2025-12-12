@@ -120,9 +120,7 @@
     }
   }
 
-  .campaign-main-list-area .campaign-main-block:hover,
-  .campaign-main-list-area .campaign-main-block:focus,
-  .campaign-main-list-area .campaign-main-block:focus-within {
+  .campaign-main-list-area .campaign-main-block:hover {
     outline: none;
     transform: translate3d(0, -10px, 0);
   }
@@ -572,4 +570,30 @@
 .end-pay {
   font-size: 24px;
   text-decoration: underline;
+}
+.my-sub-menu {
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  transition: max-height 0.3s ease, opacity 0.3s ease, padding 0.3s ease;
+}
+
+.my-sub-menu.my-sub-menu-open {
+  max-height: 500px;
+  opacity: 1;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.caret-down {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  transition: transform 0.25s ease;
+}
+
+.caret-down.caret-open {
+  transform: rotate(-180deg);
 }

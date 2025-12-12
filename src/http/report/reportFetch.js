@@ -4,9 +4,9 @@ export const fetchGetReportList = async ({ usrId, pageNo = 0 }) => {
   const fetchResult = await fetch(
     `${API_PORT}/api/v1/report?rptrUsrId=${usrId}&pageNo=${pageNo}`,
     {
-      // headers: {
-      //   Authorization: localStorage.getItem("_token_"),
-      // },
+      headers: {
+        Authorization: localStorage.getItem("_token_"),
+      },
     }
   );
   if (!fetchResult.ok) {
@@ -25,9 +25,9 @@ export const fetchGetReportDetail = async (reportId) => {
   const fetchResult = await fetch(
     `${API_PORT}/api/v1/report/view/${reportId}`,
     {
-      // headers: {
-      //   Authorization: localStorage.getItem("_token_"),
-      // },
+      headers: {
+        Authorization: localStorage.getItem("_token_"),
+      },
     }
   );
 
@@ -45,9 +45,9 @@ export const fetchGetReportDetail = async (reportId) => {
 
 export const fetchGetBaseReportInfo = async (targetUsrId) => {
   const fetchResult = await fetch(`${API_PORT}/api/v1/report/${targetUsrId}`, {
-    // headers: {
-    //   Authorization: localStorage.getItem("_token_"),
-    // },
+    headers: {
+      Authorization: localStorage.getItem("_token_"),
+    },
   });
 
   if (!fetchResult.ok) {
@@ -65,9 +65,9 @@ export const fetchGetBaseReportInfo = async (targetUsrId) => {
 export const fetchCreateReport = async (formData) => {
   const fetchResult = await fetch(`${API_PORT}/api/v1/report`, {
     method: "POST",
-    // headers: {
-    //   Authorization: localStorage.getItem("_token_"),
-    // },
+    headers: {
+      Authorization: localStorage.getItem("_token_"),
+    },
     body: formData,
   });
 

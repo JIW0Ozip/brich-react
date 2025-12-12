@@ -28,7 +28,7 @@ export default function InqrView() {
   };
 
   if (!inqrDetail) {
-    return <div>로딩 중...</div>;
+    return <div></div>;
   }
 
   const inqr = inqrDetail;
@@ -38,7 +38,7 @@ export default function InqrView() {
     <>
       <HelpTab />
       <div className="chat-main inqr-page">
-        <div className="content-box inqr-page">
+        <div className="content-box-c inqr-page">
           <div className="report-input">
             <label className="report-title inqr-page">
               문의 제목{" "}
@@ -56,7 +56,7 @@ export default function InqrView() {
           <div className="report-input">
             <label className="report-title">문의 내용</label>
             <textarea
-              className="report-input-tag answer text"
+              className="report-input-tag text textarea-c"
               id="inqrCn"
               name="rptCn"
               value={inqr.inqrCn || ""}

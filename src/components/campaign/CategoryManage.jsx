@@ -2,6 +2,15 @@
 import React, { useEffect, useState, useCallback } from "react";
 import CategoryList from "./CategoryList.jsx";
 import CategoryModal from "./CategoryModal.jsx";
+import {
+  fetchGetCampaignCategoryList,
+  fetchGetChildrenCategoryList,
+  fetchGetParentCategoryList,
+  fetchAddCampaignCategory,
+  fetchDivCampaignCategory,
+  fetchMergeCampaignCategory,
+  fetchChangeOrderCampaignCategory,
+} from "../../http/admin/campaign/adminCategoryFetch";
 
 function arraysEqual(a, b) {
   if (!a || !b) return false;
@@ -9,7 +18,7 @@ function arraysEqual(a, b) {
   return a.every((v, i) => v === b[i]);
 }
 
-const AdminCategoryManage = ({ adminId }) => {
+const CategoryManage = ({ adminId }) => {
   const [categories, setCategories] = useState([]);
   const [parentIds, setParentIds] = useState([]);
   const [originalParentIds, setOriginalParentIds] = useState([]);
@@ -23,11 +32,7 @@ const AdminCategoryManage = ({ adminId }) => {
   const [selectedOptionId, setSelectedOptionId] = useState("");
 
   useEffect(() => {
-    fetch("/admin/category-manage/list")
-      .then((res) => {
-        if (!res.ok) throw new Error("카테고리 목록 조회 실패");
-        return res.json();
-      })
+    fetchGetCampaignCategoryList()
       .then((data) => {
         setCategories(data || []);
 
@@ -111,16 +116,7 @@ const AdminCategoryManage = ({ adminId }) => {
         orderedCdIdList: parentIds,
       };
 
-      const res = await fetch("/admin/category-manage/change-order", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      });
-
-      if (!res.ok) {
-        const text = await res.text();
-        throw new Error(`HTTP status ${res.status}: ${text}`);
-      }
+      await fetchChangeOrderCampaignCategory(body);
 
       alert("카테고리 노출 순서 변경 사항을 저장하였습니다.");
       setIsOrderChanged(false);
@@ -146,15 +142,12 @@ const AdminCategoryManage = ({ adminId }) => {
   };
 
   const loadCategoryList = async (type, currentCdId) => {
-    const url =
-      type === "DIV"
-        ? `/admin/category-manage/modal-list/children?parentCdId=${currentCdId}`
-        : `/admin/category-manage/modal-list/parent?excludeCdId=${currentCdId}`;
-
     try {
-      const res = await fetch(url);
-      if (!res.ok) throw new Error("카테고리 목록 조회 실패");
-      const list = await res.json();
+      const list =
+        type === "DIV"
+          ? await fetchGetChildrenCategoryList(currentCdId)
+          : await fetchGetParentCategoryList(currentCdId);
+
       setSelectOptions(list || []);
     } catch (e) {
       console.error(e);
@@ -201,12 +194,7 @@ const AdminCategoryManage = ({ adminId }) => {
 
     try {
       const body = { adminId, cdNm: name };
-
-      await fetch("/admin/category-manage/add", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      });
+      await fetchAddCampaignCategory(body);
 
       alert(`${name} 카테고리 추가를 완료하였습니다.`);
       window.location.reload();
@@ -228,12 +216,7 @@ const AdminCategoryManage = ({ adminId }) => {
 
     try {
       const body = { adminId, cdId: selectedOptionId };
-
-      await fetch("/admin/category-manage/div", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      });
+      await fetchDivCampaignCategory(body);
 
       alert(
         `${targetCategory.cdNm}에서 ${selectedName} 분할을 완료하였습니다.`
@@ -262,12 +245,7 @@ const AdminCategoryManage = ({ adminId }) => {
         srt: targetCategory.srt,
         cdId: targetCategory.cdId,
       };
-
-      await fetch("/admin/category-manage/merge", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      });
+      await fetchMergeCampaignCategory(body);
 
       alert(
         `${targetCategory.cdNm}을(를) ${selectedName}에 병합을 완료하였습니다.`

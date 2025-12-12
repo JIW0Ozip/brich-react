@@ -1,4 +1,4 @@
-.content-box {
+.content-box-r {
   padding: 40px;
 }
 .report-title {
@@ -64,10 +64,10 @@ select {
   background-color: #ff676a;
 }
 
-textarea {
+.textarea-c {
   font-size: 18px;
   padding: 10px;
-  height: 180px;
+  height: 250px;
   overflow: auto;
   resize: none;
   outline: none;
