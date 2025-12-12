@@ -4,8 +4,6 @@ import CampaignMain from "../components/campaign/CampaignMain.jsx";
 import UserList from "../components/admin/user/UserList.jsx";
 import UserDetail from "../components/admin/user/UserDetail.jsx";
 import MyCampaignApp from "../components/campaign/MyCampaignApp.jsx";
-import ApplicantApp from "../components/campaign/ApplicantApp.jsx";
-import AdoptApp from "../components/campaign/AdoptApp.jsx";
 import CampaignWrite from "../components/campaign/CampaignWrite.jsx";
 import RoleType from "../components/user/RoleType.jsx";
 import SignUp from "../components/user/SignUp.jsx";
@@ -29,6 +27,10 @@ import InqrList from "../components/help/InqrList.jsx";
 import InqrView from "../components/help/InqrView.jsx";
 import InqrWrite from "../components/help/InqrWrite.jsx";
 import Faq from "../components/help/Faq.jsx";
+import ReduxProvider from "../store/redux/AreaReduxStore.jsx";
+import AdoptApp from "../components/campaign/adopt/AdoptApp.jsx";
+import ApplicantApp from "../components/campaign/applicant/ApplicantApp.jsx";
+import CampaignContextProvider from "../contexts/CampaignContextProvider.jsx";
 import ChatApp from "../components/chat/ChatApp.jsx";
 import ChatRoomList from "../components/chat/ChatRoomList.jsx";
 import ChatRoom from "../components/chat/ChatRoom.jsx";
@@ -81,18 +83,41 @@ const routes = createBrowserRouter([
       {
         path: "campaign",
         children: [
-          { path: "list", element: <MyCampaignApp /> },
+          {
+            path: "list",
+            element: <MyCampaignApp />,
+          },
           {
             path: "applicant",
-            element: <ApplicantApp />,
+            element: (
+              <CampaignContextProvider>
+                <ApplicantApp />
+              </CampaignContextProvider>
+            ),
           },
           {
             path: "adopt",
-            element: <AdoptApp />,
+            element: (
+              <CampaignContextProvider>
+                <AdoptApp />
+              </CampaignContextProvider>
+            ),
           },
           {
             path: "write",
-            element: <CampaignWrite />,
+            element: (
+              <ReduxProvider>
+                <CampaignWrite />
+              </ReduxProvider>
+            ),
+          },
+          {
+            path: "modify",
+            element: (
+              <ReduxProvider>
+                <CampaignWrite isModify="true" />
+              </ReduxProvider>
+            ),
           },
           {
             path: "main",
@@ -100,7 +125,11 @@ const routes = createBrowserRouter([
           },
           {
             path: "main/detail",
-            element: <CampaignDetail />,
+            element: (
+              <CampaignContextProvider>
+                <CampaignDetail />
+              </CampaignContextProvider>
+            ),
           },
         ],
       },

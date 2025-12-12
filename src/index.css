@@ -862,7 +862,7 @@ input[name="offrPrc"] {
     color: #fff;
   }
 
-  & > button[disabled="disabled"] {
+  & > button.disabled {
     background-color: #eee;
     color: #ccc;
     border: 0;
@@ -887,10 +887,11 @@ input[name="offrPrc"] {
     border-radius: 10px;
   }
 
-  & > button[disabled="disabled"] {
+  & > button.disabled {
     background-color: #eee;
     color: #ccc;
     border: 0;
+    border-radius: 4px;
   }
 }
 
@@ -1024,6 +1025,11 @@ input[name="offrPrc"] {
     & .deny-file {
       display: flex;
       gap: 10px;
+
+      & > div {
+        background-color: #eee;
+        border-radius: 5px;
+      }
     }
   }
 }

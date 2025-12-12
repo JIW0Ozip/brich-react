@@ -1,3 +1,5 @@
+import { useNavigate } from "react-router-dom";
+
 export default function CampaignBlock({
   title,
   cnfmDt,
@@ -5,10 +7,23 @@ export default function CampaignBlock({
   rcrtStrtDt,
   cmpnEndDt,
   cmpnCdNm,
+  cmpnCdId,
+  cmpnId,
 }) {
+  const navi = useNavigate();
+
+  const onClickMoveDetail = async () => {
+    if (cmpnCdNm === "임시저장") {
+      const params = { cmpnId: cmpnId, cmpnCdId: cmpnCdId };
+      navi(`/campaign/modify`, { state: params });
+    } else {
+      navi(`/campaign/main/detail/${cmpnId}`);
+    }
+  };
+
   return (
     <>
-      <div className="campaign-block">
+      <div className="campaign-block" onClick={onClickMoveDetail}>
         <img src="/img/logo.png" />
         <div className="flex-grow-1">
           <div>{title}</div>

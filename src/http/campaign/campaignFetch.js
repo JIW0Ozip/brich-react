@@ -1,4 +1,5 @@
 import { API_PORT } from "../../common/commonVariables.js";
+import { fetchRejectUser } from "../admin/user/adminUserFetch.js";
 
 // ========================================================================= 석진
 export const fetchGetMyCampaigns = async ({
@@ -13,7 +14,7 @@ export const fetchGetMyCampaigns = async ({
   );
 
   const json = await fetchResult.json();
-  // console.log(json);
+  console.log(json);
   return json;
 };
 
@@ -88,6 +89,89 @@ export const fetchPutPostApprove = async ({ cmpnPstAdptId }) => {
   );
 
   const json = await fetchResult.json();
+  return json;
+};
+
+export const fetchPostPostDeny = async ({
+  cmpnPstAdptId,
+  cmpnId,
+  reason,
+  pstDdln,
+  files,
+}) => {
+  const formData = new FormData();
+  formData.append("cmpnPstAdptId", cmpnPstAdptId);
+  formData.append("cmpnId", cmpnId);
+  formData.append("reason", reason);
+  formData.append("pstDdln", pstDdln);
+
+  if (files.length > 0) {
+    for (let i = 0; i < files.length; i++) {
+      formData.append("file", files[i]);
+    }
+  }
+
+  const fetchResult = await fetch(API_PORT + "/api/v1/campaign/post-deny", {
+    method: "POST",
+    body: formData,
+  });
+
+  const json = fetchResult.json();
+  return json;
+};
+
+export const fetchGetCreatePage = async () => {
+  const fetchResult = await fetch(API_PORT + "/api/v1/campaign/write");
+
+  const json = await fetchResult.json();
+  console.log(json.body);
+  return json.body;
+};
+
+export const fetchGetDistrict = async (cdId) => {
+  const fetchResult = await fetch(API_PORT + `/api/v1/campaign/${cdId}`);
+
+  const json = await fetchResult.json();
+  console.log(json.body);
+  return json.body;
+};
+
+export const fetchPostCampaignWrite = async (formData) => {
+  const fetchResult = await fetch(API_PORT + "/api/v1/campaign/write", {
+    method: "POST",
+    body: formData,
+  });
+  const json = await fetchResult.json();
+  return json;
+};
+
+export const fetchGetModify = async (cmpnId) => {
+  const fetchResult = await fetch(
+    API_PORT + `/api/v1/campaign/modify?cmpnId=${cmpnId}`
+  );
+
+  const json = await fetchResult.json();
+  console.log(json.body);
+  return json.body;
+};
+
+export const fetChPostCampaignModify = async (formData) => {
+  const fetchResult = await fetch(API_PORT + "/api/v1/campaign/modify", {
+    method: "POST",
+    body: formData,
+  });
+
+  const json = fetchResult.json();
+  return json;
+};
+
+export const fetchPostCampaignTemporary = async (formData) => {
+  const fetchResult = await fetch(API_PORT + "/api/v1/campaign/temporary", {
+    method: "POST",
+    body: formData,
+  });
+
+  const json = fetchResult.json();
   return json;
 };
 

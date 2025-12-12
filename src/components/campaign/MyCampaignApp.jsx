@@ -1,7 +1,9 @@
 import CampaignBlock from "./CampaignBlock.jsx";
 import { fetchGetMyCampaigns } from "../../http/campaign/campaignFetch.js";
 import { useEffect, useRef, useState } from "react";
-import Paginator from "../common/Paginator.jsx";
+import StyledPaginator from "../common/StyledPaginator.jsx";
+import paginatorStyle from "../common/Paginator.module.css";
+import { Link } from "react-router-dom";
 
 export default function MyCamapignApp() {
   const keywordRef = useRef();
@@ -26,7 +28,7 @@ export default function MyCamapignApp() {
   };
 
   useEffect(() => {
-    const getFetch = async () => {
+    (async () => {
       const campaign = await fetchGetMyCampaigns({
         usrId: "USR-20240413-000007",
         pageNo,
@@ -34,9 +36,7 @@ export default function MyCamapignApp() {
         filter,
       });
       setCampaign(campaign);
-    };
-
-    getFetch();
+    })();
   }, [pageNo, keyword, filter]);
 
   return (
@@ -91,21 +91,29 @@ function CampaignList({ campaign, onMove }) {
             rcrtStrtDt={camp.rcrtStrtDt}
             cmpnEndDt={camp.cmpnEndDt}
             cmpnCdNm={camp.sttsCdNm}
+            cmpnCdId={camp.sttsCd}
+            cmpnId={camp.cmpnId}
           />
         ))}
       </div>
 
-      <Paginator
-        havePrevPageGroup={campaign?.paginator.havePrevPageGroup}
-        prevGroupStartPageNo={campaign?.paginator.prevGroupStartPageNo}
-        groupStartPageNo={campaign?.paginator.groupStartPageNo}
-        groupEndPageNo={campaign?.paginator.groupEndPageNo}
-        pageNo={campaign?.paginator.pageNo}
-        haveNextPageGroup={campaign?.paginator.haveNextPageGroup}
-        nextGroupStartPageNo={campaign?.paginator.nextGroupStartPageNo}
-        pageCount={campaign?.paginator.pageCount}
-        onMove={onMove}
-      />
+      <div className={paginatorStyle.paginatorWrapper}>
+        <StyledPaginator
+          havePrevPageGroup={campaign?.paginator.havePrevPageGroup}
+          prevGroupStartPageNo={campaign?.paginator.prevGroupStartPageNo}
+          groupStartPageNo={campaign?.paginator.groupStartPageNo}
+          groupEndPageNo={campaign?.paginator.groupEndPageNo}
+          pageNo={campaign?.paginator.pageNo}
+          haveNextPageGroup={campaign?.paginator.haveNextPageGroup}
+          nextGroupStartPageNo={campaign?.paginator.nextGroupStartPageNo}
+          pageCount={campaign?.paginator.pageCount}
+          onMove={onMove}
+        />
+      </div>
+
+      <Link id="create-campaign" to="/campaign/write">
+        <div>+</div>
+      </Link>
     </>
   );
 }
