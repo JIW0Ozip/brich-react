@@ -1,8 +1,9 @@
 import { createPortal } from "react-dom";
 import CampaignBlock from "../components/campaign/CampaignBlock";
-import { useImperativeHandle, useState } from "react";
+import { useContext, useImperativeHandle, useState } from "react";
 import { fetchPutPostApprove } from "../http/campaign/campaignFetch";
-import { fetchGeneratedCode } from "../http/blog/blogFetch";
+import { fetchGeneratedCode, fetchVerifyBlog } from "../http/blog/blogFetch";
+import { UserContext } from "../contexts/UserContext";
 
 export function Area({ cdId, cdNm }) {
   const area = (
@@ -200,6 +201,7 @@ export function ViewPost({
 
 export function VerifyModal({ modalRef, onClose }) {
   const [show, setShow] = useState();
+  const { user } = useContext(UserContext);
   useImperativeHandle(modalRef, () => ({
     open() {
       setShow(true);
@@ -241,6 +243,15 @@ export function VerifyModal({ modalRef, onClose }) {
     }
   };
 
+  const verifyHandler = async () => {
+    const usrId = user?.usrId;
+    const blogUrlInput = document.getElementById("blog-url");
+    const blogUrl = blogUrlInput ? blogUrlInput.value : "";
+    console.log(usrId, blogUrl);
+    const result = await fetchVerifyBlog(usrId, blogUrl);
+    console.log(result);
+  };
+
   const modal = (
     <div id="verify-modal" className="verify-modal" style={modalStyle}>
       <div
@@ -278,7 +289,11 @@ export function VerifyModal({ modalRef, onClose }) {
           블로그 주소: <input id="blog-url" type="text" />
         </span>
         <p>아래 버튼을 눌러 블로그 인증을 진행하세요.</p>
-        <button id="run-verification" className="verify-btn-green">
+        <button
+          id="run-verification"
+          className="verify-btn-green"
+          onClick={verifyHandler}
+        >
           인증 시작
         </button>
 
