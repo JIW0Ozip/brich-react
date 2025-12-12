@@ -24,6 +24,7 @@ export const fetchGeneratedCode = async () => {
     headers: {
       Authorization: token,
     },
+    credentials: "include",
     method: "POST",
   });
   if (!fetchResult.ok) {
@@ -38,6 +39,7 @@ export const fetchVerifyBlog = async (usrId, blogUrl) => {
   try {
     const response = await fetch(`${API_PORT}/api/v1/crawling/verify`, {
       method: "POST",
+      credentials: "include",
       headers: {
         "Content-Type": "application/json",
         Authorization: token,

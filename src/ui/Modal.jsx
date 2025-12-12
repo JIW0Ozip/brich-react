@@ -463,6 +463,12 @@ export function ViewPost({
 export function VerifyModal({ modalRef, onClose }) {
   const [show, setShow] = useState();
   const { user } = useContext(UserContext);
+  const [generating, setGenerating] = useState(false);
+
+  // new: verification code state + copy status
+  const [verificationCode, setVerificationCode] = useState("");
+  const [copied, setCopied] = useState(false);
+
   useImperativeHandle(modalRef, () => ({
     open() {
       setShow(true);
@@ -481,8 +487,6 @@ export function VerifyModal({ modalRef, onClose }) {
     pointerEvents: show ? "auto" : "none",
   };
 
-  const [generating, setGenerating] = useState(false);
-
   const generateBtnHandler = async () => {
     if (generating) return;
     setGenerating(true);
@@ -490,17 +494,38 @@ export function VerifyModal({ modalRef, onClose }) {
     try {
       const response = await fetchGeneratedCode();
       console.log(response);
-      const code = response?.code;
-      const codeContainer = document.getElementById("verification-code");
-      if (codeContainer) codeContainer.textContent = `인증 코드: ${code}`;
+      const code = response?.code ?? "";
+      setVerificationCode(code);
 
-      // 버튼을 비활성화 (JSX에 disabled 바인딩이 없으면 직접 DOM 조작)
-      const btn = document.getElementById("generate-code");
-      if (btn) btn.disabled = true;
+      // 자동으로 클립보드에 복사 (브라우저에서 허용하면)
+      try {
+        if (code && navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(code);
+          setCopied(true);
+          setTimeout(() => setCopied(false), 1500);
+        }
+      } catch (err) {
+        // 복사 실패해도 에러는 무시하고 버튼으로 복사 가능
+        console.warn("clipboard write failed", err);
+      }
+
+      // disable generate button by state
+      // (we keep generating state for that purpose)
     } catch (err) {
       console.error(err);
       // 실패 시 재활성화
       setGenerating(false);
+    }
+  };
+
+  const copyCodeHandler = async () => {
+    if (!verificationCode) return;
+    try {
+      await navigator.clipboard.writeText(verificationCode);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch (err) {
+      alert("클립보드 복사에 실패했습니다. 수동으로 복사해 주세요.");
     }
   };
 
@@ -511,6 +536,9 @@ export function VerifyModal({ modalRef, onClose }) {
     console.log(usrId, blogUrl);
     const result = await fetchVerifyBlog(usrId, blogUrl);
     console.log(result);
+    result.success
+      ? alert("블로그 인증에 성공했습니다!")
+      : alert("블로그 인증에 실패했습니다.");
   };
 
   const modal = (
@@ -539,13 +567,36 @@ export function VerifyModal({ modalRef, onClose }) {
           className="verify-btn"
           id="generate-code"
           onClick={generateBtnHandler}
+          disabled={generating}
         >
           인증 코드 생성
         </button>
+
+        {/* show generated code and copy button */}
         <div
-          id="verification-code"
-          style={{ margin: "10px 0", fontSize: "1.3em" }}
-        ></div>
+          style={{
+            margin: "10px 0",
+            fontSize: "1.1em",
+            display: "flex",
+            gap: 8,
+            alignItems: "center",
+          }}
+        >
+          <div id="verification-code" style={{ minWidth: 220 }}>
+            {verificationCode ? `인증 코드: ${verificationCode}` : ""}
+          </div>
+          {verificationCode && (
+            <button
+              id="copy-code"
+              className="verify-btn"
+              type="button"
+              onClick={copyCodeHandler}
+            >
+              {copied ? "복사됨" : "복사"}
+            </button>
+          )}
+        </div>
+
         <span>
           블로그 주소: <input id="blog-url" type="text" />
         </span>
