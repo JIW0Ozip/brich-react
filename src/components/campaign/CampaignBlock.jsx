@@ -17,7 +17,7 @@ export default function CampaignBlock({
       const params = { cmpnId: cmpnId, cmpnCdId: cmpnCdId };
       navi(`/campaign/modify`, { state: params });
     } else {
-      navi(`/campaign/main/detail/${cmpnId}`);
+      navi(`/campaign/main/detail`, { state: { cmpnId: cmpnId } });
     }
   };
 

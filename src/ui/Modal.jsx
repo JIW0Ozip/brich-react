@@ -5,7 +5,7 @@ import {
   useState,
   useRef,
   useEffect,
-  Fragment, 
+  Fragment,
   useContext,
 } from "react";
 import {
@@ -86,7 +86,6 @@ export function Area({ areaRef, cityList, onClose }) {
   const modalStyle = {
     display: show ? "flex" : "none",
   };
-
 
   const area = (
     <div className="modal" ref={areaRef} style={modalStyle}>
@@ -712,7 +711,7 @@ export function ChatRoomLeaveModal({ show, onCancel, onConfirm }) {
           <div className="m1">채팅방에서 나가시겠습니까?</div>
           <div className="m2">채팅방을 되돌릴 수 없습니다.</div>
           <div className="modal-btn-box">
-            <div className="cancel-btn" onClick={onCancel}>
+            <div className="cancel-btn-c" onClick={onCancel}>
               취소
             </div>
             <div className="confirm-btn" onClick={onConfirm}>

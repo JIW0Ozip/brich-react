@@ -1,4 +1,4 @@
-import { Children, useState, useContext } from "react";
+import { Children, useState, useContext, useEffect } from "react";
 import { Link, NavLink } from "react-router-dom";
 import MenuItem from "../navigation/MenuItem.jsx";
 
@@ -7,10 +7,12 @@ import { UserContext } from "../contexts/UserContext";
 export default function TopNavigation() {
   const { login, logout, user } = useContext(UserContext);
 
-  const token = localStorage.getItem("_token_");
-  if (token && !user) {
-    login();
-  }
+  useEffect(() => {
+    const token = localStorage.getItem("_token_");
+    if (token && !user) {
+      login();
+    }
+  }, [user, login]);
 
   return (
     // <nav classNameName="menu-navigation">
@@ -68,10 +70,13 @@ export function LeftNavigation({ children }) {
 
   const { login, user } = useContext(UserContext);
 
-  const token = localStorage.getItem("_token_");
-  if (token && !user) {
-    login();
-  }
+  useEffect(() => {
+    const token = localStorage.getItem("_token_");
+    if (token && !user) {
+      login();
+    }
+  }, [user, login]);
+
   const roles = user?.roles || [];
   return (
     <div className="application-main">
@@ -173,10 +178,10 @@ export function LeftNavigation({ children }) {
                     <MenuItem to="/campaign/main">캠페인</MenuItem>
                   </li>
                   <li className="menu-my-campaign-list">
-                    <a href="/adv/campaign/list">MY 캠페인</a>
+                    <MenuItem to="/campaign/list">MY 캠페인</MenuItem>
                   </li>
                   <li className="menu-my-campaign-write">
-                    <a href="/adv/campaign/write">캠페인 만들기</a>
+                    <MenuItem to="/campaign/write">캠페인 만들기</MenuItem>
                   </li>
                   <li className="menu-message-selected">
                     <a href="/adv/chat/campaigns">메세지</a>

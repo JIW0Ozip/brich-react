@@ -490,7 +490,7 @@ a:has(.chat-img) {
     font-size: 14px;
   }
 }
-.cancel-btn,
+.cancel-btn-c,
 .confirm-btn {
   cursor: pointer;
   color: #fff;
@@ -506,7 +506,7 @@ a:has(.chat-img) {
   }
 }
 
-.cancel-btn {
+.cancel-btn-c {
   background-color: #bcbec2;
 }
 
