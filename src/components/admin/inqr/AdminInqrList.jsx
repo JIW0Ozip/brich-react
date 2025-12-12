@@ -2,6 +2,7 @@ import { useContext, useEffect, useState } from "react";
 import { UserContext } from "../../../contexts/UserContext";
 import "@/styles/admin/admin_list.css";
 import { fetchGetInqrList } from "../../../http/admin/inqr/adminInqrFetch";
+import { Link } from "react-router-dom";
 
 export default function AdminInqrList() {
   console.log("AdminInqrList 렌더링 완료");
@@ -85,11 +86,8 @@ export default function AdminInqrList() {
                     <div className="cell">{inqrInfo.logId}</div>
                     <div className="cell">
                       <Link to={`/admin/inqr-detail/${inqrInfo.inqrId}`}>
-                        {/* TODO: 리스트 반복문, 파일 아이콘 조건 */}
-                        <c:if test="${not empty inqrInfo.inqrFlGrpId}">
-                          &#128196;
-                        </c:if>
-                        ${inqrInfo.inqrTitle}
+                        {inqrInfo.inqrFlGrpId && <span>&#128196;</span>}
+                        {inqrInfo.inqrTitle}
                       </Link>
                     </div>
                     <div className="cell">{inqrInfo.cdNm}</div>

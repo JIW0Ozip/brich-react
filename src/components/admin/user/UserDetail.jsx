@@ -60,7 +60,7 @@ export default function UserDetail() {
   useEffect(() => {
     (async () => {
       setLoading(true);
-      setError(undefined);
+      setError(null);
 
       try {
         const fetchResult = await fetchGetUserDetail(usrId);

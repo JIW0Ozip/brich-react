@@ -30,6 +30,7 @@ import InqrView from "../components/help/InqrView.jsx";
 import InqrWrite from "../components/help/InqrWrite.jsx";
 import Faq from "../components/help/Faq.jsx";
 import AdminInqrList from "../components/admin/inqr/AdminInqrList.jsx";
+import AdminInqrDetail from "../components/admin/inqr/AdminInqrDetail.jsx";
 
 const routes = createBrowserRouter([
   {
@@ -155,6 +156,7 @@ const routes = createBrowserRouter([
           { path: "user-list", element: <UserList /> },
           { path: "user-detail/:usrId", element: <UserDetail /> },
           { path: "inqr-list", element: <AdminInqrList /> },
+          { path: "inqr-detail/:inqrId", element: <AdminInqrDetail /> },
           { path: "campaign-detail/:cmpnId", element: "<CampaignDetail />" },
         ],
       },
