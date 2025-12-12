@@ -16,13 +16,13 @@ export default function CampaignDetail() {
   const [detail, setDetail] = useState();
   const location = useLocation();
   const cmpnId = location.state?.cmpnId ?? null;
-  const campaignInfo = useContext(CampaignContext);
+  // const campaignInfo = useContext(CampaignContext);
 
   useEffect(() => {
     (async () => {
       const detail = await fetchGetCampaignDetail({ cmpnId });
       console.log(detail.crtDt + "============");
-      campaignInfo.init(detail);
+      // campaignInfo.init(detail);
       setDetail(detail);
     })();
   }, [cmpnId]);

@@ -23,6 +23,7 @@ export default function BlogOnGoingMyCampaign() {
           <CampaignList
             campaignList={campaignList}
             isgoing={true}
+            initURL={"/blog/mycampaign/ongoing/detail"}
           ></CampaignList>
         </div>
       </div>

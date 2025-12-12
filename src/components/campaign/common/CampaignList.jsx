@@ -2,7 +2,12 @@ import { NavLink } from "react-router-dom";
 import "../../../styles/campaign/campaignmain.css";
 import FavByUser from "./FavByUser";
 
-export default function CampaignList({ campaignList, sttsYn, isgoing }) {
+export default function CampaignList({
+  campaignList,
+  sttsYn,
+  isgoing,
+  initURL = "/campaign/main/detail",
+}) {
   // 포스팅 상태
   function cmpnstate(sttsCd, pstSttsCd, sttsYn) {
     if (sttsYn === true) {
@@ -64,10 +69,7 @@ export default function CampaignList({ campaignList, sttsYn, isgoing }) {
             data-cmpn-id={campaignList.cmpnId}
           >
             {/* 경로추적해야함! */}
-            <NavLink
-              to={`/campaign/main/detail`}
-              state={{ cmpnId: campaignList.cmpnId }}
-            >
+            <NavLink to={initURL} state={{ cmpnId: campaignList.cmpnId }}>
               <div className="campaign-thumbnail">
                 {cmpnImage(campaignList.fileVoList, campaignList.flGrpId)}
                 {/* 하트하트하트 */}

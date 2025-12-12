@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import BlogCampaignMy from "./BlogMyCampaign";
 import CampaignList from "../common/CampaignList";
 import { fetchGetsubmitted } from "../../../http/campaign/campaignFetch";
+import { Outlet } from "react-router-dom";
 
 export default function BlogSubmittedMyCampaign() {
   const [campaignList, setCampaignList] = useState([]);
@@ -23,6 +24,7 @@ export default function BlogSubmittedMyCampaign() {
           <CampaignList
             campaignList={campaignList}
             isgoing={false}
+            initURL={"/blog/mycampaign/submitted/detail"}
           ></CampaignList>
         </div>
       </div>

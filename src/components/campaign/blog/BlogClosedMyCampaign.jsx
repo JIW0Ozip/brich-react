@@ -24,6 +24,7 @@ export default function BlogClosedMyCampaign() {
             campaignList={campaignList}
             sttsYn={true}
             isgoing={false}
+            initURL={"/blog/mycampaign/closed/detail"}
           ></CampaignList>
         </div>
       </div>

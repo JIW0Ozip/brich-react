@@ -24,6 +24,7 @@ export default function BlogFavMyCampaign() {
             campaignList={campaignList}
             sttsYn={true}
             isgoing={false}
+            initURL={"/blog/mycampaign/fav/detail"}
           ></CampaignList>
         </div>
       </div>
