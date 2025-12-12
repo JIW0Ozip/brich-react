@@ -112,17 +112,27 @@ export function LeftNavigation({ children }) {
                   <li className="menu-campaignmain-selected">
                     <MenuItem to="/campaign/main">캠페인</MenuItem>
                   </li>
-                  <li className="my-campaign" onClick={handleToggle}>
-                    <div className="flex-row flex-space-between height-center">
+                  <li className="my-campaign">
+                    <div
+                      className="flex-row flex-space-between height-center"
+                      onClick={handleToggle}
+                    >
                       MY 캠페인
                       <div
+                        className={`caret-down ${open ? "caret-open" : ""}`}
+                      ></div>
+                      {/* <div
                         className={`caret-down ${open ? "display-none" : ""}`}
                       ></div>
                       <div
                         className={`caret-up ${open ? "" : "display-none"}`}
-                      ></div>
+                      ></div> */}
                     </div>
-                    <ul className={`my-sub-menu ${open ? "" : "display-none"}`}>
+                    <ul
+                      className={`my-sub-menu ${
+                        open ? "my-sub-menu-open" : ""
+                      }`}
+                    >
                       <li className="menu-my-submitted-campaign-selected">
                         <MenuItem to="blog/mycampaign/submitted">
                           신청한 캠페인
@@ -189,16 +199,18 @@ export function LeftNavigation({ children }) {
                     <MenuItem to="/admin/user-list">회원 관리</MenuItem>
                   </li>
                   <li className="menu-admin-inqr-selected">
-                    <a href="/admin/inqr_list">문의 관리</a>
+                    <MenuItem to="/admin/inqr-list">문의 관리</MenuItem>
                   </li>
                   <li className="menu-admin-report-selected">
-                    <a href="/admin/report_list">신고 관리</a>
+                    <MenuItem to="/admin/report-list">신고 관리</MenuItem>
                   </li>
                   <li className="menu-admin-campaign-selected">
-                    <a href="/admin/campaign-list">캠페인 관리</a>
+                    <MenuItem to="/admin/campaign-list">캠페인 관리</MenuItem>
                   </li>
                   <li className="menu-admin-category-selected">
-                    <a href="/admin/category-manage">카테고리 관리</a>
+                    <MenuItem to="/admin/category-manage">
+                      카테고리 관리
+                    </MenuItem>
                   </li>
                   {/* <!-- <li><a href="/">도움말 관리</a></li>  --> */}
                 </ul>

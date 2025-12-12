@@ -30,6 +30,9 @@ import InqrView from "../components/help/InqrView.jsx";
 import InqrWrite from "../components/help/InqrWrite.jsx";
 import Faq from "../components/help/Faq.jsx";
 import ManageApp from "../components/blog/ManageApp.jsx";
+import CategoryManage from "../components/campaign/CategoryManage.jsx";
+import AdminInqrList from "../components/admin/inqr/AdminInqrList.jsx";
+import AdminInqrDetail from "../components/admin/inqr/AdminInqrDetail.jsx";
 
 const routes = createBrowserRouter([
   {
@@ -92,7 +95,7 @@ const routes = createBrowserRouter([
             element: <CampaignMain />,
           },
           {
-            path: "main/detail/:campaignId",
+            path: "main/detail",
             element: <CampaignDetail />,
           },
         ],
@@ -164,9 +167,13 @@ const routes = createBrowserRouter([
       {
         path: "admin",
         children: [
+          { path: "", element: <UserList /> },
           { path: "user-list", element: <UserList /> },
           { path: "user-detail/:usrId", element: <UserDetail /> },
+          { path: "inqr-list", element: <AdminInqrList /> },
+          { path: "inqr-detail/:inqrId", element: <AdminInqrDetail /> },
           { path: "campaign-detail/:cmpnId", element: "<CampaignDetail />" },
+          { path: "category-manage", element: <CategoryManage /> },
         ],
       },
     ],
