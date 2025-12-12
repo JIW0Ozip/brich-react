@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useState, useMemo, useRef } from "react";
 import "../../styles/blog/dashboard.css";
 import { fetchDashboardData } from "../../http/blog/blogFetch";
 import { UserContext } from "../../contexts/UserContext";
@@ -12,7 +12,11 @@ import {
   YAxis,
   Area,
   ResponsiveContainer,
+  BarChart,
+  Bar,
 } from "recharts";
+import { Chart } from "chart.js/auto";
+import ChartDataLabels from "chartjs-plugin-datalabels";
 
 export default function DashboardApp() {
   const [dashboardData, setDashboardData] = useState(null);
@@ -157,7 +161,8 @@ export default function DashboardApp() {
           <div className="dashboard-detail">
             추천 키워드 중 경쟁률이 낮고, 상위 노출 가능성이 높음
           </div>
-          <canvas id="bubbleChart"></canvas>
+
+          <GoldenKeywordChart dashboardData={dashboardData} />
         </div>
         <div className="dashboard-section blog-index-section">
           <div className="section-header">
@@ -263,17 +268,82 @@ export default function DashboardApp() {
             <div className="modal-content">
               <span className="close">&times;</span>
               <h3>블로그 상세 통계 </h3>
-
               <div className="table-container"></div>
             </div>
           </div>
           <span className="sub-info">▲ 2.1% 지난 주 대비</span>
-          <canvas id="dailyVisitorChart"></canvas>
+          <DailyVisitorChart dashboardData={dashboardData} />
         </div>
       </div>
     </div>
   );
 }
+
+function DailyVisitorChart({ dashboardData }) {
+  const getArray = (v) => {
+    if (!v) return [];
+    if (Array.isArray(v)) return v;
+    if (Array.isArray(v.list)) return v.list;
+    return [];
+  };
+
+  const daily14 = getArray(
+    dashboardData?.dailyVisitorsResult ??
+      dashboardData?.dailyVisitorList ??
+      dashboardData?.responseDailyVisitorListVO
+  );
+
+  const labels = daily14.map((r) => r.vstDt);
+  const counts = daily14.map((r) => Number(r.vstrCnt ?? 0));
+
+  const half = Math.floor(counts.length / 2);
+  const lastWeekLabels = labels.slice(0, half);
+  const lastWeekCounts = counts.slice(0, half);
+  const recentWeekLabels = labels.slice(half);
+  const recentWeekCounts = counts.slice(half);
+
+  const len = Math.min(recentWeekLabels.length, recentWeekCounts.length);
+  const chartData = Array.from({ length: len }).map((_, i) => ({
+    date: recentWeekLabels[i],
+    lastWeek: lastWeekCounts[i] ?? 0,
+    recentWeek: recentWeekCounts[i] ?? 0,
+  }));
+
+  if (chartData.length === 0) {
+    return <div className="no-data">표시할 방문자 데이터 없음</div>;
+  }
+
+  return (
+    <div style={{ width: "100%", height: 260 }}>
+      <ResponsiveContainer width="100%" height="100%">
+        <BarChart
+          data={chartData}
+          margin={{ top: 10, right: 10, left: 0, bottom: 10 }}
+        >
+          <CartesianGrid vertical={false} />
+          <XAxis dataKey="date" tickLine={false} axisLine={false} />
+          <YAxis tick={false} axisLine={false} />
+          <Tooltip />
+          <Legend verticalAlign="bottom" height={36} />
+
+          <Bar
+            name="지난 주 방문자 수"
+            dataKey="lastWeek"
+            fill="lightgray"
+            radius={[6, 6, 0, 0]}
+          />
+          <Bar
+            name="최근 1주 방문자 수"
+            dataKey="recentWeek"
+            fill="#00C7E2"
+            radius={[6, 6, 0, 0]}
+          />
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
 function BlogIndexChart({ dashboardData }) {
   const data = dashboardData?.blogIndexList ?? [];
   return (
@@ -309,6 +379,164 @@ function BlogIndexChart({ dashboardData }) {
           <Tooltip />
         </AreaChart>
       </ResponsiveContainer>
+    </div>
+  );
+}
+
+function GoldenKeywordChart({ dashboardData }) {
+  const canvasRef = useRef(null);
+  const chartRef = useRef(null);
+
+  const getArray = (v) => {
+    if (!v) return [];
+    if (Array.isArray(v)) return v;
+    if (Array.isArray(v.list)) return v.list;
+    return [];
+  };
+
+  const goldenKeywordList = useMemo(() => {
+    return getArray(
+      dashboardData?.goldenKeywordList ??
+        dashboardData?.goldenKeywordListVO ??
+        dashboardData?.responseGoldenKeywordListVO
+    );
+  }, [dashboardData]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    if (chartRef.current) {
+      chartRef.current.destroy();
+      chartRef.current = null;
+    }
+
+    if (!goldenKeywordList || goldenKeywordList.length === 0) return;
+
+    const bubbleCtx = canvas.getContext("2d");
+
+    const colors = [
+      "rgba(255, 99, 132, 0.6)",
+      "rgba(54, 162, 235, 0.6)",
+      "rgba(255, 206, 86, 0.6)",
+      "rgba(75, 192, 192, 0.6)",
+      "rgba(153, 102, 255, 0.6)",
+    ];
+
+    const cols = 5;
+    const rows = Math.ceil((goldenKeywordList.length * 3) / cols);
+    const cellWidth = 100 / cols;
+    const cellHeight = 100 / rows;
+    const xPadding = cellWidth / 2;
+    const yPadding = cellHeight / 2;
+
+    const canvasWidth = 600;
+    const canvasHeight = canvas.clientHeight || 300;
+
+    let row = 0;
+    let col = 0;
+
+    const datasets = goldenKeywordList.map((item, index) => {
+      const dataPoints = [];
+      const baseColor = colors[index % colors.length];
+
+      const values = [item.value1, item.value2, item.value3];
+
+      values.forEach((val) => {
+        if (!val) return;
+
+        const fontSize = Math.min(16, 10 + String(val).length * 0.8);
+        const r = Math.max(fontSize * 1.3, 35 + Math.random() * 10);
+
+        const xMargin = (r / canvasWidth) * 100;
+        const yMargin = (r / canvasHeight) * 100;
+
+        const x = Math.min(
+          100 - xMargin,
+          Math.max(
+            xMargin,
+            col * cellWidth +
+              xPadding +
+              (Math.random() - 0.5) * (cellWidth * 0.4)
+          )
+        );
+
+        const y = Math.min(
+          100 - yMargin,
+          Math.max(
+            yMargin,
+            row * cellHeight +
+              yPadding +
+              (Math.random() - 0.5) * (cellHeight * 0.4)
+          )
+        );
+
+        dataPoints.push({ x, y, r, label: String(val) });
+
+        col++;
+        if (col >= cols) {
+          col = 0;
+          row++;
+        }
+      });
+
+      return {
+        label: item.cdNm ?? `그룹 ${index + 1}`,
+        data: dataPoints,
+        backgroundColor: baseColor,
+        borderColor: baseColor.replace("0.6", "1"),
+        borderWidth: 1,
+      };
+    });
+
+    chartRef.current = new Chart(bubbleCtx, {
+      type: "bubble",
+      data: { datasets },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        layout: { padding: 0 },
+        animation: { duration: 1000, easing: "easeOutCubic" },
+        plugins: {
+          datalabels: {
+            color: "#fff",
+            font: { weight: "bold", size: 14 },
+            formatter: (v) => v.label,
+            clip: false,
+          },
+          legend: {
+            position: "top",
+            labels: { boxWidth: 20, padding: 15 },
+          },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => `${ctx.dataset.label}: ${ctx.raw.label}`,
+            },
+          },
+        },
+        scales: {
+          x: { display: false, min: 0, max: 100 },
+          y: { display: false, min: 0, max: 100 },
+        },
+      },
+      plugins: [ChartDataLabels],
+    });
+
+    return () => {
+      if (chartRef.current) {
+        chartRef.current.destroy();
+        chartRef.current = null;
+      }
+    };
+  }, [goldenKeywordList]);
+
+  return (
+    <div style={{ width: "100%", height: 320 }}>
+      {goldenKeywordList.length === 0 ? (
+        <div className="no-data">표시할 키워드 없음</div>
+      ) : (
+        <canvas ref={canvasRef} />
+      )}
     </div>
   );
 }
