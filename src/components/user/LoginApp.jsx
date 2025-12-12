@@ -24,7 +24,7 @@ export default function LoginApp() {
 
     // returnedUser might already be the body (with roles) or an object with .body
     // also fall back to context user which may have been updated
-    console.log("returnedUser:", returnedUser, "context user:", user);
+
     const roles =
       returnedUser?.roles ??
       returnedUser?.body?.roles ??
@@ -35,7 +35,7 @@ export default function LoginApp() {
 
     if (roles.includes("ROLE_BLG")) {
       console.log("블로거 로그인 성공");
-      navigate("/dashboard");
+      navigate("/blog/dashboard");
       return;
     }
     if (roles.includes("ROLE_ADMIN")) {
@@ -53,7 +53,14 @@ export default function LoginApp() {
     <div className="login-body">
       <div className="login-wrapper">
         <div className="login-area">
-          <form method="post" id="login">
+          <form
+            method="post"
+            id="login"
+            onSubmit={(e) => {
+              e.preventDefault();
+              onClickLoginHandler(loginRef.current, login);
+            }}
+          >
             <div className="login-input-box">
               <img src="/img/user.png" alt="user-icon" />
               <label htmlFor="logId" className="require-login"></label>
@@ -84,11 +91,7 @@ export default function LoginApp() {
             <div className="login-error-message"></div>
 
             {/* JSP 동일 */}
-            <button
-              type="button"
-              className="login-button"
-              onClick={onClickLoginHandler.bind(this, loginRef.current, login)}
-            >
+            <button type="submit" className="login-button">
               SIGN IN
             </button>
           </form>
@@ -104,7 +107,7 @@ export default function LoginApp() {
             </Link>
           </button>
 
-          <Link to="/campaignmain" className="login-page-btn">
+          <Link to="/campaign/main" className="login-page-btn">
             비회원으로 둘러보기
           </Link>
         </div>

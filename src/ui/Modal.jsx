@@ -1,31 +1,36 @@
 import { createPortal } from "react-dom";
 import CampaignBlock from "../components/campaign/CampaignBlock";
-import { useImperativeHandle, useState } from "react";
+import { useContext,useRef, useImperativeHandle, useState } from "react";
 import { fetchPutPostApprove } from "../http/campaign/campaignFetch";
+import { fetchGeneratedCode, fetchVerifyBlog } from "../http/blog/blogFetch";
+import { UserContext } from "../contexts/UserContext";
+
+import { fetchPutBlogAddressCertify } from "../http/admin/user/adminUserFetch";
+import "@/styles/admin/admin_blog_crtfctn_modal.css";
 
 export function Area({ cdId, cdNm }) {
   const area = (
-    <div classNameName="modal">
-      <div classNameName="modal-area">
-        <div classNameName="grid-item">지역</div>
-        <div classNameName="do-city grid-item">
+    <div className="modal">
+      <div className="modal-area">
+        <div className="grid-item">지역</div>
+        <div className="do-city grid-item">
           <c:forEach items="${doCityList}" var="doCity">
             <input type="radio" name="do-city" id={cdId} data-do-name={cdNm} />
-            <label htmlFor={cdId} classNameName="button_120_50">
+            <label htmlFor={cdId} className="button_120_50">
               {cdNm}
             </label>
           </c:forEach>
         </div>
 
-        <div classNameName="city-gu-gun grid-item"></div>
+        <div className="city-gu-gun grid-item"></div>
 
-        <div classNameName="checked-cities grid-item"></div>
+        <div className="checked-cities grid-item"></div>
 
-        <div classNameName="modal-button-list grid-item">
-          <button type="button" classNameName="modal-close area-close">
+        <div className="modal-button-list grid-item">
+          <button type="button" className="modal-close area-close">
             닫기
           </button>
-          <button type="button" classNameName="modal-submit">
+          <button type="button" className="modal-submit">
             선택
           </button>
         </div>
@@ -80,7 +85,13 @@ export function ViewPost({
   };
 
   const modalStyle = {
-    display: show ? "flex" : "none",
+    display: "flex",
+    opacity: show ? 1 : 0,
+    transform: show ? "translateY(0)" : "translateY(10px)",
+    transition: "opacity 250ms ease, transform 250ms ease",
+    justifyContent: "center",
+    alignItems: "center",
+    pointerEvents: show ? "auto" : "none",
   };
 
   const denyHistStyle = {
@@ -93,7 +104,13 @@ export function ViewPost({
 
   const post = (
     <div className="modal" ref={modalRef} style={modalStyle}>
-      <div className="modal-post">
+      <div
+        className="modal-post"
+        style={{
+          transform: show ? "translateY(0)" : "translateY(8px)",
+          transition: "transform 250ms ease",
+        }}
+      >
         <CampaignBlock title={title} cnfmDt={cnfmDt} cmpnCdNm={cmpnCdNm} />
         <div>포스팅 보기</div>
         <div>
@@ -185,6 +202,247 @@ export function ViewPost({
   return <>{createPortal(post, document.querySelector("#modals"))}</>;
 }
 
+export function VerifyModal({ modalRef, onClose }) {
+  const [show, setShow] = useState();
+  const { user } = useContext(UserContext);
+  useImperativeHandle(modalRef, () => ({
+    open() {
+      setShow(true);
+    },
+    close() {
+      setShow(false);
+    },
+  }));
+  const modalStyle = {
+    display: "flex",
+    opacity: show ? 1 : 0,
+    transform: show ? "translateY(0)" : "translateY(10px)",
+    transition: "opacity 250ms ease, transform 250ms ease",
+    justifyContent: "center",
+    alignItems: "center",
+    pointerEvents: show ? "auto" : "none",
+  };
+
+  const [generating, setGenerating] = useState(false);
+
+  const generateBtnHandler = async () => {
+    if (generating) return;
+    setGenerating(true);
+
+    try {
+      const response = await fetchGeneratedCode();
+      console.log(response);
+      const code = response?.code;
+      const codeContainer = document.getElementById("verification-code");
+      if (codeContainer) codeContainer.textContent = `인증 코드: ${code}`;
+
+      // 버튼을 비활성화 (JSX에 disabled 바인딩이 없으면 직접 DOM 조작)
+      const btn = document.getElementById("generate-code");
+      if (btn) btn.disabled = true;
+    } catch (err) {
+      console.error(err);
+      // 실패 시 재활성화
+      setGenerating(false);
+    }
+  };
+
+  const verifyHandler = async () => {
+    const usrId = user?.usrId;
+    const blogUrlInput = document.getElementById("blog-url");
+    const blogUrl = blogUrlInput ? blogUrlInput.value : "";
+    console.log(usrId, blogUrl);
+    const result = await fetchVerifyBlog(usrId, blogUrl);
+    console.log(result);
+  };
+
+  const modal = (
+    <div id="verify-modal" className="verify-modal" style={modalStyle}>
+      <div
+        className="verify-modal-content"
+        style={{
+          transform: show ? "translateY(0)" : "translateY(8px)",
+          transition: "transform 250ms ease",
+        }}
+      >
+        <button
+          type="button"
+          className="verify-close"
+          onClick={() => {
+            setShow(false);
+            if (typeof onClose === "function") onClose();
+          }}
+        >
+          &times;
+        </button>
+        <h3>블로그 인증</h3>
+
+        <p>인증 코드를 생성하고 블로그 소개글에 추가하세요.</p>
+        <button
+          className="verify-btn"
+          id="generate-code"
+          onClick={generateBtnHandler}
+        >
+          인증 코드 생성
+        </button>
+        <div
+          id="verification-code"
+          style={{ margin: "10px 0", fontSize: "1.3em" }}
+        ></div>
+        <span>
+          블로그 주소: <input id="blog-url" type="text" />
+        </span>
+        <p>아래 버튼을 눌러 블로그 인증을 진행하세요.</p>
+        <button
+          id="run-verification"
+          className="verify-btn-green"
+          onClick={verifyHandler}
+        >
+          인증 시작
+        </button>
+
+        <div id="verify-result" className="result"></div>
+      </div>
+    </div>
+  );
+  return <>{createPortal(modal, document.querySelector("#modals"))}</>;
+}
+export function BlogAddressCrtfctn({
+  crtfctnModalRef,
+  userInfo,
+  adminId,
+  onCrtfctnSuccess,
+}) {
+  console.log("-- BlogAddressCrtfctn 렌더링 완료");
+
+  // 모달 상태 관리
+  const [show, setShow] = useState();
+
+  // 블로그 주소 입력 값을 위한 상태
+  const [blogAddress, setBlogAddress] = useState(userInfo?.blgAddrs || "");
+  const blogAdressInputRef = useRef(null);
+
+  // (before) 현재 블로그 주소
+  const currentBlgAddrs = userInfo?.blgAddrs || "";
+
+  // (before) 최근 인증일
+  const befRcntBlgCrtfctnDt = userInfo?.rcntBlgCrtfctnDt || "";
+
+  useImperativeHandle(crtfctnModalRef, () => ({
+    open() {
+      setBlogAddress(currentBlgAddrs);
+      setShow(true);
+      setTimeout(() => blogAdressInputRef.current?.focus(), 0);
+    },
+    close() {
+      setShow(false);
+    },
+  }));
+
+  const handleClose = () => {
+    setShow(false);
+  };
+
+  // "확인" 버튼 클릭 시,
+  const handleSave = async () => {
+    const newBlogAddr = blogAddress.trim();
+
+    // 유효성 검사 시작
+    if (newBlogAddr === "") {
+      if (!confirm("블로그 주소가 비어있습니다.\n이대로 진행하시겠습니까?")) {
+        return;
+      }
+    } else if (currentBlgAddrs === newBlogAddr) {
+      alert("이전과 같은 값으로 변경할 수 없습니다.\n다시 입력해 주세요.");
+      blogAdressInputRef.current?.focus();
+      return;
+    }
+
+    if (!confirm("정말 블로그 수동 인증을 진행하시겠습니까?")) {
+      return;
+    }
+
+    // 데이터 준비
+    const requestData = {
+      usrId: userInfo.usrId,
+      isBlogAddressChange: true,
+      blgAddrs: newBlogAddr,
+      befAddrs: currentBlgAddrs,
+      befBlgCrtfctnDt: befRcntBlgCrtfctnDt,
+      adminId: adminId,
+    };
+
+    // fetch 호출
+    try {
+      const fetchResult = await fetchPutBlogAddressCertify(requestData);
+
+      // 통신 성공 시,
+      if (fetchResult) {
+        alert(
+          `블로그 주소 수동 인증이 완료되었습니다.\n처리 관리자: ${adminId}`
+        );
+        setShow(false);
+        onCrtfctnSuccess(); // UserDetail의 재조회 트리거 호출
+      }
+    } catch (error) {
+      alert("블로그 수동 인증 실패: " + error);
+      console.error("Manual Certify Error: ", error);
+    }
+  };
+
+  const modalStyle = {
+    display: show ? "flex" : "none",
+  };
+
+  const crtfctn = (
+    <div
+      id="blog-address-modal"
+      style={modalStyle}
+      onClick={(event) => {
+        if (event.target.id === "blog-address-modal") {
+          handleClose();
+        }
+      }}
+    >
+      <div id="modal-content-area">
+        <div id="modal-title-area">
+          <span id="modal-title">블로그 인증 처리</span>
+        </div>
+
+        <div id="modal-user-id-area">
+          블로거 아이디
+          <div id="modal-user-id">{userInfo.logId}</div>
+        </div>
+
+        <div id="modal-blog-address-area">
+          블로그 주소
+          <input
+            type="text"
+            id="blogAddress"
+            ref={blogAdressInputRef}
+            placeholder="수동 인증할 블로그 주소 입력"
+            onBlur={(event) => setBlogAddress(event.target.value)}
+          />
+        </div>
+
+        <div id="modal-admin-id-area">
+          <span id="modal-admin-id-title">처리할 관리자</span>
+          <div id="modal-admin-id">{adminId}</div>
+        </div>
+
+        <div id="modal-btn-area">
+          <button type="button" id="modal-close-btn" onClick={handleClose}>
+            닫기
+          </button>
+          <button type="button" id="modal-save-btn" onClick={handleSave}>
+            확인
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+
+  return <>{createPortal(crtfctn, document.querySelector("#modals"))}</>;
+}
 export function ChatRoomLeaveModal({ show, onCancel, onConfirm }) {
   if (!show) return null;
 
