@@ -74,7 +74,7 @@ const routes = createBrowserRouter([
             element: <CampaignMain />,
           },
           {
-            path: "main/detail/:campaignId",
+            path: "main/detail",
             element: <CampaignDetail />,
           },
         ],

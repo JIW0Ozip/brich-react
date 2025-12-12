@@ -62,7 +62,10 @@ export default function CampaignList({ campaignList }) {
             data-cmpn-id={campaignList.cmpnId}
           >
             {/* 경로추적해야함! */}
-            <NavLink to={`/campaign/main/detail/${campaignList.cmpnId}`}>
+            <NavLink
+              to={`/campaign/main/detail`}
+              state={{ cmpnId: campaignList.cmpnId }}
+            >
               <div className="campaign-thumbnail">
                 {cmpnImage(campaignList.fileVoList, campaignList.flGrpId)}
                 {/* 하트하트하트 */}
@@ -70,9 +73,7 @@ export default function CampaignList({ campaignList }) {
               </div>
             </NavLink>
             <div className="campaign-one-title padding-10px">
-              <c:if test="${not empty campaignList.parentArea}">
-                {campaignList.parentArea}
-              </c:if>
+              {campaignList.parentArea && `[ ${campaignList.parentArea} ]`}
               {campaignList.cmpnTitle}
             </div>
 

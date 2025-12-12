@@ -104,7 +104,7 @@ export default function LoginApp() {
             </Link>
           </button>
 
-          <Link to="/campaignmain" className="login-page-btn">
+          <Link to="/campaign/main" className="login-page-btn">
             비회원으로 둘러보기
           </Link>
         </div>

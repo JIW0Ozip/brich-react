@@ -47,7 +47,6 @@ export default function CampaignMain() {
           searchKeyword,
           pageNo,
           listSize: 8,
-          loginId: user?.usrId,
         });
 
         const newList = fetchResult.responseCampaignList ?? [];
@@ -160,16 +159,7 @@ export default function CampaignMain() {
           </div>
         </form>
         {/* <!-- 캠페인 리스트 --> */}
-        <CampaignList
-          campaignList={campaignList}
-          pageNo={pageNo}
-          setPageNo={setPageNo}
-          isLoading={isLoading}
-          setIsLoading={setIsLoading}
-          hasMore={hasMore}
-          setHasMore={setHasMore}
-          user={user}
-        ></CampaignList>
+        <CampaignList campaignList={campaignList}></CampaignList>
         {/* <!-- 캠페인 리스트 --> */}
 
         {/* 스크롤 감지용 sentinel */}

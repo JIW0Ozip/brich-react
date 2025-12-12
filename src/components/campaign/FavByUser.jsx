@@ -2,7 +2,7 @@ import { useContext, useEffect, useState } from "react";
 import { UserContext } from "../../contexts/UserContext";
 import { fetchLoveYN } from "../../http/campaign/campaignFetch";
 
-export default function FavByUser({ campaignList }) {
+export default function FavByUser({ campaignList, whereClass }) {
   const { user } = useContext(UserContext);
   const [isLoved, setIsLoved] = useState(false);
   const roles = user?.roles || [];
@@ -28,7 +28,7 @@ export default function FavByUser({ campaignList }) {
   if (!canShowHeart) return null;
 
   return (
-    <div className={`campaign-fav love-${campaignList?.favYn}`}>
+    <div className={`campaign-fav ${whereClass} love-${campaignList?.favYn}`}>
       <div
         className={`love-on ${isLoved ? "" : "display-none"}`}
         onClick={HandleLoveYN}
