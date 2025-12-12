@@ -1,13 +1,13 @@
 import { useContext, useEffect, useState } from "react";
-import { useParams, useLocation } from "react-router-dom";
-import { fetchGetCampaignDetail } from "../../http/campaign/campaignFetch";
+import { useLocation } from "react-router-dom";
+import { fetchGetCampaignDetail } from "../../../http/campaign/campaignFetch.js";
 import CampaignRightBar from "./CampaignRightBar";
-import CampaignTab from "./CampaignTab";
-import { CampaignContext } from "../../contexts/CampaignContext";
+import CampaignTab from "../CampaignTab.jsx";
+import { CampaignContext } from "../../../contexts/CampaignContext.jsx";
 
-import { UserContext } from "../../contexts/UserContext";
+import { UserContext } from "../../../contexts/UserContext.jsx";
 import FavByUser from "./FavByUser.jsx";
-import KakaoMap from "../common/KakaoMap.jsx";
+import KakaoMap from "../../common/KakaoMap.jsx";
 
 export default function CampaignDetail() {
   const { user } = useContext(UserContext);

@@ -126,12 +126,6 @@ export function LeftNavigation({ children }) {
                       <div
                         className={`caret-down ${open ? "caret-open" : ""}`}
                       ></div>
-                      {/* <div
-                        className={`caret-down ${open ? "display-none" : ""}`}
-                      ></div>
-                      <div
-                        className={`caret-up ${open ? "" : "display-none"}`}
-                      ></div> */}
                     </div>
                     <ul
                       className={`my-sub-menu ${

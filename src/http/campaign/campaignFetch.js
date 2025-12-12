@@ -1,5 +1,4 @@
 import { API_PORT } from "../../common/commonVariables.js";
-import { fetchRejectUser } from "../admin/user/adminUserFetch.js";
 
 // ========================================================================= 석진
 export const fetchGetMyCampaigns = async ({
@@ -255,6 +254,85 @@ export const fetchLoveYN = async ({ cmpnId, loginId }) => {
       cmpnId,
       loginId,
     }),
+  });
+
+  if (!fetchResult.ok) {
+    throw new Error("서버와 통신에 실패했습니다.");
+  }
+
+  const json = await fetchResult.json();
+  if (json.error) {
+    throw new Error(JSON.stringify(json.error));
+  }
+
+  return json.body;
+};
+
+// blog My캠페인 - 신청한 캠페인
+export const fetchGetsubmitted = async () => {
+  const fetchResult = await fetch(
+    `${API_PORT}/api/v1/campaign/blgr/submitted`,
+    {
+      method: "POST",
+      headers: createAuthHeaders(),
+    }
+  );
+
+  if (!fetchResult.ok) {
+    throw new Error("서버와 통신에 실패했습니다.");
+  }
+
+  const json = await fetchResult.json();
+  if (json.error) {
+    throw new Error(JSON.stringify(json.error));
+  }
+
+  return json.body;
+};
+
+// blog My캠페인 - 진행중 캠페인
+export const fetchGetOnGoing = async () => {
+  const fetchResult = await fetch(`${API_PORT}/api/v1/campaign/blgr/ongoing`, {
+    method: "POST",
+    headers: createAuthHeaders(),
+  });
+
+  if (!fetchResult.ok) {
+    throw new Error("서버와 통신에 실패했습니다.");
+  }
+
+  const json = await fetchResult.json();
+  if (json.error) {
+    throw new Error(JSON.stringify(json.error));
+  }
+
+  return json.body;
+};
+
+// blog My캠페인 - 마감된 캠페인
+export const fetchGetClosed = async () => {
+  const fetchResult = await fetch(`${API_PORT}/api/v1/campaign/blgr/closed`, {
+    method: "POST",
+    headers: createAuthHeaders(),
+  });
+
+  if (!fetchResult.ok) {
+    throw new Error("서버와 통신에 실패했습니다.");
+  }
+
+  const json = await fetchResult.json();
+  if (json.error) {
+    throw new Error(JSON.stringify(json.error));
+  }
+
+  return json.body;
+};
+
+// blog My캠페인 - 관심 캠페인
+export const fetchGetFav = async () => {
+  const fetchResult = await fetch(`${API_PORT}/api/v1/campaign/blgr/fav`, {
+    method: "POST",
+    headers: createAuthHeaders(),
   });
 
   if (!fetchResult.ok) {

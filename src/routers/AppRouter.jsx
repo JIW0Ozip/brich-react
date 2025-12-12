@@ -1,6 +1,6 @@
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import MainLayout from "../layout/MainLayout.jsx";
-import CampaignMain from "../components/campaign/CampaignMain.jsx";
+import CampaignMain from "../components/campaign/common/CampaignMain.jsx";
 import UserList from "../components/admin/user/UserList.jsx";
 import UserDetail from "../components/admin/user/UserDetail.jsx";
 import MyCampaignApp from "../components/campaign/MyCampaignApp.jsx";
@@ -8,8 +8,8 @@ import CampaignWrite from "../components/campaign/CampaignWrite.jsx";
 import RoleType from "../components/user/RoleType.jsx";
 import SignUp from "../components/user/SignUp.jsx";
 import RegistApp from "../components/user/RegistApp.jsx";
-import CampaignDetail from "../components/campaign/CampaignDetail.jsx";
-import BlogSubmittedMyCampaign from "../components/campaign/BlogSubmittedMyCampaign.jsx";
+import CampaignDetail from "../components/campaign/common/CampaignDetail.jsx";
+import BlogSubmittedMyCampaign from "../components/campaign/blog/BlogSubmittedMyCampaign.jsx";
 import Login from "../components/user/LoginApp.jsx";
 import LoginApp from "../components/user/LoginApp.jsx";
 import UserContextProvider from "../contexts/UserContextProvider.jsx";
@@ -39,6 +39,9 @@ import ManageApp from "../components/blog/ManageApp.jsx";
 import CategoryManage from "../components/campaign/CategoryManage.jsx";
 import AdminInqrList from "../components/admin/inqr/AdminInqrList.jsx";
 import AdminInqrDetail from "../components/admin/inqr/AdminInqrDetail.jsx";
+import BlogOnGoingMyCampaign from "../components/campaign/blog/BlogOnGoingMyCampaign.jsx";
+import BlogClosedMyCampaign from "../components/campaign/blog/BlogClosedMyCampaign.jsx";
+import BlogFavMyCampaign from "../components/campaign/blog/BlogFavMyCampaign.jsx";
 
 const routes = createBrowserRouter([
   {
@@ -66,18 +69,17 @@ const routes = createBrowserRouter([
                 path: "submitted",
                 element: <BlogSubmittedMyCampaign />,
               },
+              {
+                path: "ongoing",
+                element: <BlogOnGoingMyCampaign />,
+              },
+              { path: "closed", element: <BlogClosedMyCampaign /> },
+              {
+                path: "fav",
+                element: <BlogFavMyCampaign />,
+              },
             ],
           },
-
-          // {
-          //   path: "ongoing",
-          //   element: <BlogCampaignOnGoing />,
-          // },
-          // { path: "closed", element: <ClosedCampaign /> },
-          // {
-          //   path: "fav",
-          //   element: <FavCampaign />,
-          // },
         ],
       },
       {

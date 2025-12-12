@@ -1,6 +1,6 @@
 import { useContext, useEffect, useState } from "react";
-import { UserContext } from "../../contexts/UserContext";
-import { fetchLoveYN } from "../../http/campaign/campaignFetch";
+import { UserContext } from "../../../contexts/UserContext";
+import { fetchLoveYN } from "../../../http/campaign/campaignFetch";
 
 export default function FavByUser({ campaignList, whereClass }) {
   const { user } = useContext(UserContext);
