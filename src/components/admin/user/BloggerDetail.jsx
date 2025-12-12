@@ -2,7 +2,14 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { fetchGetBlogCategoryList } from "../../../http/admin/user/adminUserFetch";
 
-export default function BloggerDetail({ userInfo, setModifedData, isModify }) {
+export default function BloggerDetail({
+  userInfo,
+  setModifiedData,
+  isModify,
+  openCrtfctnModal,
+}) {
+  console.log("-BloggerDetail 렌더링 완료");
+
   // 블로그 전체 카테고리
   const [blogCategory, setBlogCategory] = useState([]);
 
@@ -26,15 +33,15 @@ export default function BloggerDetail({ userInfo, setModifedData, isModify }) {
   const categoryChangeHandler = (event) => {
     const { value, checked } = event.target; // value: cdId
 
-    // UserDetail의 setModifedData에 콜백 함수 전달 ==> usrBlgCtg만 업데이트
-    setModifedData((prev) => {
+    // UserDetail의 setModifiedData에 콜백 함수 전달 ==> usrBlgCtg만 업데이트
+    setModifiedData((prev) => {
       // 기존 카테고리 복사 (빈 배열은 에러 때문에... 방어 용도)
       let newCategories = [...(prev.usrBlgCtg || [])];
 
       if (checked) {
         newCategories.push({
           cdId: value,
-          cdNm: event.target.getAttribute("data-cd-nm"),
+          cdNm: event.target.getAttribute("data-cd-nm"), // 여기를 지운다는 말
         });
       } else {
         // 체크 해제 시 해당 카테고리 제거
@@ -115,10 +122,14 @@ export default function BloggerDetail({ userInfo, setModifedData, isModify }) {
             type="text"
             className="modify-values"
             name="blgAddr"
-            defaultValue={userInfo?.blgAddrs || "-"}
+            defaultValue={userInfo?.blgAddrs}
             readOnly
           />
-          <button type="button" className="blog-crtfctn-active-btn">
+          <button
+            type="button"
+            className="blog-crtfctn-active-btn"
+            onClick={openCrtfctnModal}
+          >
             수동 인증
           </button>
         </div>
@@ -153,7 +164,9 @@ export default function BloggerDetail({ userInfo, setModifedData, isModify }) {
             </>
           ) : (
             // 회원 지역 설정 모달 필요
-            <input type="text" defaultValue="모달 필요" readOnly />
+            <>
+              <button type="button">지역 선택</button>
+            </>
           )}
         </div>
       </div>
@@ -182,7 +195,7 @@ export default function BloggerDetail({ userInfo, setModifedData, isModify }) {
                   id={`category-${category.cdId}`}
                   value={category.cdId}
                   data-cd-nm={category.cdNm}
-                  defaultChecked={userInfo?.usrBlgCtg?.some(
+                  checked={userInfo?.usrBlgCtg?.some(
                     (selectedCategory) =>
                       selectedCategory.cdId === category.cdId
                   )}

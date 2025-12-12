@@ -1,19 +1,31 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useContext, useRef } from "react";
 import { useParams } from "react-router-dom";
 import {
+  fetchPenaltyProcess,
+  fetchUpdateUser,
   fetchApproveUser,
   fetchRejectUser,
   fetchGetUserDetail,
-} from "../../../http/admin/user/adminUserFetch.js";
+} from "@/http/admin/user/adminUserFetch.js";
 import "@/styles/admin/admin_detail.css";
+import { UserContext } from "../../../contexts/UserContext.jsx";
 import BloggerDetail from "./BloggerDetail.jsx";
 import AdvertiserDetail from "./AdvertiserDetail.jsx";
+import { BlogAddressCrtfctn } from "@/ui/Modal.jsx";
 
 export default function UserDetail() {
   console.log("UserDetail 렌더링 완료");
 
-  // 임시 관리자 usrId
-  const CURRENT_ADMIN_ID = "SYSTEM";
+  const { login, user } = useContext(UserContext);
+
+  const token = localStorage.getItem("_token_");
+  if (token && !user) {
+    login();
+  }
+
+  // 관리자 usrId
+  const CURRENT_ADMIN_ID = user?.usrId;
+  console.log("관리자: ", CURRENT_ADMIN_ID);
 
   const { usrId } = useParams();
 
@@ -24,24 +36,55 @@ export default function UserDetail() {
   const [isModify, setIsmodify] = useState(false);
 
   // 수정 상태 때 사용할 로컬 상태
-  const [localModifedData, setLocalModifedData] = useState();
+  const [localModifiedData, setLocalModifiedData] = useState();
 
   // 페이지 로딩 상태
   const [loading, setLoading] = useState(true);
 
   // 에러 상태
-  const [error, setError] = useState(undefined);
+  const [error, setError] = useState(null);
 
   // 처리 로딩 상태
   const [isProcessing, setIsProcessing] = useState(false);
 
-  // 모달 상태/값 제어 state
-  // const [modalState, setModalState] = useState({
-  //   isOpen: false,
-  //   action: undefined,
-  //   title: "",
-  //   content: "",
-  // });
+  // 블로그 인증 모달 참조
+  const crtfctnModalRef = useRef(null);
+
+  // 재조회 트리거 상태 (모달 성공 시 사용)
+  const [shouldRefetch, setShouldRefetch] = useState(0);
+
+  // 징계 옵션 상태
+  const [selectedPenalty, setSelectedPenalty] = useState("");
+
+  // 회원 정보 가져오는 fetch
+  useEffect(() => {
+    (async () => {
+      setLoading(true);
+      setError(null);
+
+      try {
+        const fetchResult = await fetchGetUserDetail(usrId);
+        setUserInfo(fetchResult);
+        console.log("UserDetail fetch: ", fetchResult);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, [usrId, isModify, shouldRefetch]);
+
+  // 모달 열기 ==> BloggerDetail
+  const openCrtfctnModal = () => {
+    if (crtfctnModalRef.current) {
+      crtfctnModalRef.current.open();
+    }
+  };
+
+  // 블로그 주소 인증 성공 후 처리 (재조회 트리거)
+  const handleCrtfctnSuccess = () => {
+    setShouldRefetch((prev) => prev + 1);
+  };
 
   // 가입 반려, 승인 fetch
   const openAlertHandler = async (type) => {
@@ -84,37 +127,24 @@ export default function UserDetail() {
     }
   };
 
-  // 회원 정보 가져오는 fetch
-  useEffect(() => {
-    (async () => {
-      setLoading(true);
-      setError(undefined);
-
-      try {
-        const fetchResult = await fetchGetUserDetail(usrId);
-        setUserInfo(fetchResult);
-        console.log("UserDetail fetch: ", fetchResult);
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    })();
-  }, []);
-
   // 수정 상태일 경우,
   useEffect(() => {
-    if (isModify && userInfo.usrId) {
+    if (isModify && userInfo && Object.keys(userInfo).length > 0) {
       // 수정 전의 복사본 데이터 생성
-      setLocalModifedData(JSON.parse(JSON.stringify(userInfo)));
+      setLocalModifiedData(JSON.parse(JSON.stringify(userInfo)));
     }
-  }, [isModify, userInfo.usrId]); // 페이지 진입/모드 변경될 시에 실행
 
-  // 수정 상태에서의 텍스트 필드 공통 핸들러
+    // 수정 모드를 취소했을 경우,
+    if (!isModify && userInfo) {
+      setLocalModifiedData(undefined); // 또는 빈 객체로 설정
+    }
+  }, [isModify, userInfo]); // 페이지 진입/상태 변경될 시에 실행
+
+  // 수정 상태에서의 텍스트 필드 공통 핸들러 (focus를 잃을 경우 실행)
   // BloggerDetail, AdvertiserDetail로 props 전달 위함
-  const handleInputChange = (event) => {
+  const handleInputBlur = (event) => {
     const { name, value } = event.target;
-    setUserInfo((prev) => ({
+    setLocalModifiedData((prev) => ({
       ...prev,
       [name]: value,
     }));
@@ -122,18 +152,150 @@ export default function UserDetail() {
 
   // 수정 상태에서 "완료" 버튼 클릭 시,
   const handleComplete = () => {
-    if (!confirm(`${userInfo.nm}의 정보를 수정하시겠습니까?`)) {
+    if (!confirm("수정된 내용을 저장하시겠습니까?")) {
       return;
-    } else {
-      // UserDetail의 최종 데이터(userInfo)를 덮어씌움
-      setUserInfo(localModifedData);
+    }
 
-      try {
-        // 수정 fetch
-        setIsmodify(false); // 수정 상태 해제
-      } catch (err) {
-        console.log("사용자 정보 수정 실패: ", err);
+    setIsProcessing(true);
+
+    // 1. 변경된 모든 데이터 수집
+    const modifiedData = { ...localModifiedData };
+
+    // 카테고리 객체 -> 배열 변환
+    if (modifiedData.usrBlgCtg && Array.isArray(modifiedData.usrBlgCtg)) {
+      modifiedData.usrBlgCtg = modifiedData.usrBlgCtg.map(
+        (category) => category.cdId
+      );
+    }
+
+    // 2. 수집한 데이터를 담을 formData
+    const formData = new FormData();
+
+    // 텍스트/배열 처리
+    formData.append("adminId", CURRENT_ADMIN_ID);
+    formData.append("usrId", modifiedData.usrId);
+    formData.append("logId", modifiedData.logId || "");
+    formData.append("eml", modifiedData.eml || "");
+    formData.append("nm", modifiedData.nm || "");
+    formData.append("autr", modifiedData.autr || "");
+    formData.append("cmpny", modifiedData.cmpny || "");
+    formData.append("flGrpId", modifiedData.flGrpId || "");
+    formData.append("updtRsn", modifiedData.updtRsn || "[회원 정보 수정]");
+
+    // 3. 리스트(List) 타입 필드 처리 - usrBlgCtg (List<String>)
+    modifiedData.usrBlgCtg?.forEach((cdId) => {
+      // 서버에서 List<String>으로 받으려면 동일한 이름으로 반복 append
+      formData.append("usrBlgCtg", cdId);
+    });
+
+    // 파일 처리
+    // 새 파일 처리
+    if (modifiedData.newFiles && modifiedData.newFiles.length > 0) {
+      modifiedData.newFiles.forEach((file) => {
+        // 서버의 List<MultipartFile> newFiles 변수명과 일치하도록
+        formData.append("newFiles", file);
+      });
+    }
+
+    // 삭제될 파일 처리
+    if (modifiedData.filesToDelete && modifiedData.filesToDelete.length > 0) {
+      modifiedData.filesToDelete.forEach((flId) => {
+        // 서버의 List<String> deleteFileIds와 일치하도록
+        formData.append("deleteFileIds", flId);
+      });
+    }
+
+    handleRunSaveFetch(formData);
+  };
+
+  // 회원 정보 수정 fetch 호출
+  const handleRunSaveFetch = async (formData) => {
+    try {
+      const fetchResult = await fetchUpdateUser(formData);
+      alert(
+        `회원 정보 수정이 정상적으로 완료되었습니다.\n수정 관리자 ID: ${CURRENT_ADMIN_ID}`
+      );
+      console.log("UserDetail - handleRunSaveFetch: ", fetchResult);
+      setUserInfo(fetchResult);
+      setIsmodify(false);
+      console.log("수정 fetch 끝난 뒤 userInfo 값: ", userInfo.autr);
+    } catch (err) {
+      console.log("회원 정보 수정 실패: ", err);
+      alert(`수정 실패: ${err.message}`);
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  // 징계 옵션 라디오 버튼 변경 핸들러
+  const handlePenaltyChange = (event) => {
+    setSelectedPenalty(event.target.value);
+  };
+
+  // 징계 "처리" 버튼 클릭 핸들러
+  const handlePenaltySubmit = async () => {
+    if (!selectedPenalty) {
+      alert("징계 처리 유형을 선택해 주세요.");
+      return;
+    }
+
+    let penaltyKeyword = "";
+    if (selectedPenalty === "warning") {
+      penaltyKeyword = "경고";
+
+      if (userInfo.pnltCnt >= 2) {
+        if (
+          !confirm(
+            `해당 회원의 징계 누적 횟수는 ${userInfo.pnltCnt}회로, 경고 시 영구 정지 처리됩니다.\n계속 진행하시겠습니까?`
+          )
+        ) {
+          return;
+        }
+      } else {
+        if (
+          !confirm(
+            "해당 사용자에게 경고를 1회 누적시킵니다.\n경고는 처리 일자 기준 1달간 유지됩니다.\n계속 진행하시겠습니까?"
+          )
+        ) {
+          return;
+        }
       }
+    } else if (selectedPenalty === "ban") {
+      penaltyKeyword = "정지";
+
+      if (!confirm("영구 정지는 되돌릴 수 없습니다.\n계속 진행하시겠습니까?")) {
+        return;
+      }
+    }
+
+    // 전송 데이터 세팅
+    const requestData = {
+      adminId: CURRENT_ADMIN_ID,
+      usrId: usrId,
+      penaltyOption: selectedPenalty,
+      penaltyKeyword: penaltyKeyword,
+    };
+
+    setIsProcessing(true);
+
+    // fetch
+    try {
+      await fetchPenaltyProcess(requestData);
+      alert(
+        `해당 사용자를 ${penaltyKeyword} 처리하였습니다.\n처리 관리자: ${CURRENT_ADMIN_ID}`
+      );
+      if (
+        penaltyKeyword === "정지" ||
+        (userInfo.pnltCnt >= 2 && selectedPenalty === "warning")
+      ) {
+        location.href = "/admin/user-list";
+      }
+    } catch (err) {
+      const errorMessage =
+        err.message || `${penaltyKeyword} 처리 중 알 수 없는 오류 발생`;
+      alert(`징계 처리 실패: ${errorMessage}`);
+    } finally {
+      setIsProcessing(false);
     }
   };
 
@@ -147,6 +309,15 @@ export default function UserDetail() {
     return (
       <div className="error-msg" style={{ color: "red" }}>
         데이터 로딩 실패: {error}
+      </div>
+    );
+  }
+
+  // 로딩은 끝났으나, 데이터가 존재하지 않는 경우
+  if (!userInfo?.usrId || !userInfo?.autr) {
+    return (
+      <div className="error-msg">
+        <p>회원 상세 정보를 불러오지 못했거나 데이터가 유효하지 않습니다.</p>
       </div>
     );
   }
@@ -165,9 +336,11 @@ export default function UserDetail() {
                   userInfo.logId
                 ) : (
                   <input
-                    text="text"
+                    type="text"
+                    name="logId"
                     className="modify-value"
                     defaultValue={userInfo.logId}
+                    onBlur={handleInputBlur}
                   />
                 )}
               </div>
@@ -180,9 +353,11 @@ export default function UserDetail() {
                   userInfo.eml
                 ) : (
                   <input
-                    text="text"
+                    type="text"
+                    name="eml"
                     className="modify-value"
                     defaultValue={userInfo.eml}
+                    onBlur={handleInputBlur}
                   />
                 )}
               </div>
@@ -195,9 +370,11 @@ export default function UserDetail() {
                   userInfo.nm
                 ) : (
                   <input
-                    text="text"
+                    type="text"
+                    name="nm"
                     className="modify-value"
                     defaultValue={userInfo.nm}
+                    onBlur={handleInputBlur}
                   />
                 )}
               </div>
@@ -208,20 +385,23 @@ export default function UserDetail() {
             {(userInfo.autr === "ROLE-20251203-000002" ||
               userInfo.autr === "ROLE-20251203-000003") && (
               <BloggerDetail
-                userInfo={isModify ? localModifedData : userInfo}
+                userInfo={isModify ? localModifiedData : userInfo}
                 // 수정 데이터를 담기 위한 setter 전달
-                setLocalModifedData={setLocalModifedData}
+                setModifiedData={setLocalModifiedData}
                 isModify={isModify}
+                handleInputBlur={handleInputBlur}
+                openCrtfctnModal={openCrtfctnModal}
               />
             )}
             {/* 광고주 전용 정보 */}
             {userInfo.autr === "ROLE-20251203-000004" &&
               userInfo.accntBlckStts !== "R" && (
                 <AdvertiserDetail
-                  userInfo={isModify ? localModifedData : userInfo}
+                  userInfo={isModify ? localModifiedData : userInfo}
                   // 수정 데이터를 담기 위한 setter 전달
-                  setLocalModifedData={setLocalModifedData}
+                  setModifiedData={setLocalModifiedData}
                   isModify={isModify}
+                  handleInputBlur={handleInputBlur}
                 />
               )}
 
@@ -254,6 +434,8 @@ export default function UserDetail() {
                       name="penalty-option"
                       className="option_item"
                       value="warning"
+                      checked={selectedPenalty === "warning"}
+                      onChange={handlePenaltyChange}
                     />
 
                     <label htmlFor="ban">정지</label>
@@ -263,10 +445,16 @@ export default function UserDetail() {
                       name="penalty-option"
                       className="option_item"
                       value="ban"
+                      checked={selectedPenalty === "ban"}
+                      onChange={handlePenaltyChange}
                     />
 
-                    <button className="penalty-btn control-btn save-btn">
-                      처리
+                    <button
+                      className="penalty-btn control-btn save-btn"
+                      onClick={handlePenaltySubmit}
+                      disabled={isProcessing || !selectedPenalty}
+                    >
+                      {isProcessing ? "징계 처리 중..." : "처리"}
                     </button>
                   </div>
 
@@ -327,14 +515,12 @@ export default function UserDetail() {
           </div>
         </div>
       </div>
-
-      {/* <CheckModal
-        isOpen={modalState.isOpen}
-        action={modalState.action}
-        title={modalState.title}
-        content={modalState.content}
-        // isProcessing={isProcessing}
-      /> */}
+      <BlogAddressCrtfctn
+        crtfctnModalRef={crtfctnModalRef}
+        userInfo={userInfo}
+        adminId={CURRENT_ADMIN_ID}
+        onCrtfctnSuccess={handleCrtfctnSuccess} // 성공 콜백 함수
+      />
     </>
   );
 }

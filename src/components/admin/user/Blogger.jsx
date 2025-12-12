@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { fetchGetBloggerList } from "../../../http/admin/user/adminUserFetch";
 
 export default function Blogger() {
-  console.log("Blogger 렌더링 완료");
+  console.log("-Blogger 렌더링 완료");
 
   // 리스트 상태
   const [userList, setUserList] = useState([]);
@@ -12,13 +12,13 @@ export default function Blogger() {
   const [loading, setLoading] = useState(true);
 
   // 에러 상태
-  const [error, setError] = useState(undefined);
+  const [error, setError] = useState(null);
 
   // fetch
   useEffect(() => {
     (async () => {
       setLoading(true);
-      setError(undefined);
+      setError(null);
 
       try {
         const fetchResult = await fetchGetBloggerList();
@@ -74,9 +74,23 @@ export default function Blogger() {
             <Link to={`/admin/user-detail/${user.usrId}`}>{user.logId}</Link>
           </div>
           <div className="cell">{user.nm}</div>
-          <div className="cell">{user.blgAddrs}</div>
-          <div className="cell">{user.rcntBlgCrtfctDt}</div>
-          <div className="cell">{user.sbscrptnExprsDt}</div>
+          {user.blgAddrs ? (
+            <div className="cell">
+              <Link to={`${user.blgAddrs}`}>{user.blgAddrs}</Link>
+            </div>
+          ) : (
+            <div className="cell">-</div>
+          )}
+          {user.rcntBlgCrtfctnDt ? (
+            <div className="cell">{user.rcntBlgCrtfctnDt}</div>
+          ) : (
+            <div className="cell">-</div>
+          )}
+          {user.sbscrptnExprsDt ? (
+            <div className="cell">{user.sbscrptnExprsDt}</div>
+          ) : (
+            <div className="cell">-</div>
+          )}
           <div className="cell">{user.cmpnPrgrssCnt}</div>
           <div className="cell">{user.cmpnAllCnt}</div>
           <div className="cell">{user.rcntLgnScsDt}</div>
