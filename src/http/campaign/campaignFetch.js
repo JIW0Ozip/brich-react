@@ -91,10 +91,24 @@ export const fetchPutPostApprove = async ({ cmpnPstAdptId }) => {
   return json;
 };
 
-
 // ==============================================================================
 // ==================================== 태현 =====================================
 // ==============================================================================
+
+function createAuthHeaders() {
+  const token = localStorage.getItem("_token_");
+
+  const headers = {
+    "Content-Type": "application/json",
+  };
+
+  // 토큰이 존재하고, "null"/"undefined" 같은 값이 아닐 때만 Authorization 추가
+  if (token && token !== "null" && token !== "undefined") {
+    headers.Authorization = token;
+  }
+
+  return headers;
+}
 
 // 캠페인 메인 목록 가져오기
 export const fetchGetCampaignMain = async ({
@@ -102,12 +116,18 @@ export const fetchGetCampaignMain = async ({
   sortBy,
   searchKeyword,
   pageNo,
-  listSize = 16,
+  listSize = 8,
 }) => {
   const fetchResult = await fetch(`${API_PORT}/api/v1/campaign/main`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ category, sortBy, searchKeyword, pageNo, listSize }),
+    headers: createAuthHeaders(),
+    body: JSON.stringify({
+      category,
+      sortBy,
+      searchKeyword,
+      pageNo,
+      listSize,
+    }),
   });
 
   if (!fetchResult.ok) {
@@ -122,14 +142,36 @@ export const fetchGetCampaignMain = async ({
   return json.body;
 };
 
-export const fetchGetCampaignDetail = async ({ campaignId }) => {
-  const fetchResult = await fetch(
-    `${API_PORT}/api/v1/campaign/detail/${campaignId}`,
-    {
-      method: "GET",
-      headers: { "Content-Type": "application/json" },
-    }
-  );
+// 캠페인 상세보기
+export const fetchGetCampaignDetail = async ({ cmpnId }) => {
+  const fetchResult = await fetch(`${API_PORT}/api/v1/campaign/detail`, {
+    method: "POST",
+    headers: createAuthHeaders(),
+    body: JSON.stringify({ cmpnId }),
+  });
+
+  if (!fetchResult.ok) {
+    throw new Error("서버와 통신에 실패했습니다.");
+  }
+
+  const json = await fetchResult.json();
+  if (json.error) {
+    throw new Error(JSON.stringify(json.error));
+  }
+
+  return json.body;
+};
+
+// 좋아요, 않좋아요 누르기 fetchLoveYN
+export const fetchLoveYN = async ({ cmpnId, loginId }) => {
+  const fetchResult = await fetch(`${API_PORT}/api/v1/campaign/blgr/dolove`, {
+    method: "POST",
+    headers: createAuthHeaders(),
+    body: JSON.stringify({
+      cmpnId,
+      loginId,
+    }),
+  });
 
   if (!fetchResult.ok) {
     throw new Error("서버와 통신에 실패했습니다.");

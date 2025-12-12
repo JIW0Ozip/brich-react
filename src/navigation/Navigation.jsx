@@ -115,17 +115,27 @@ export function LeftNavigation({ children }) {
                   <li className="menu-campaignmain-selected">
                     <MenuItem to="/campaign/main">캠페인</MenuItem>
                   </li>
-                  <li className="my-campaign" onClick={handleToggle}>
-                    <div className="flex-row flex-space-between height-center">
+                  <li className="my-campaign">
+                    <div
+                      className="flex-row flex-space-between height-center"
+                      onClick={handleToggle}
+                    >
                       MY 캠페인
                       <div
+                        className={`caret-down ${open ? "caret-open" : ""}`}
+                      ></div>
+                      {/* <div
                         className={`caret-down ${open ? "display-none" : ""}`}
                       ></div>
                       <div
                         className={`caret-up ${open ? "" : "display-none"}`}
-                      ></div>
+                      ></div> */}
                     </div>
-                    <ul className={`my-sub-menu ${open ? "" : "display-none"}`}>
+                    <ul
+                      className={`my-sub-menu ${
+                        open ? "my-sub-menu-open" : ""
+                      }`}
+                    >
                       <li className="menu-my-submitted-campaign-selected">
                         <MenuItem to="blog/mycampaign/submitted">
                           신청한 캠페인
