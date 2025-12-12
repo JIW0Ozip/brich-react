@@ -1,18 +1,22 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import HelpTab from "./HelpTab";
 import { useNavigate } from "react-router-dom";
 import { fetchGetInqrList } from "../../http/inqr/inqrFetch";
 import styles from "../common/Paginator.module.css";
 import StyledPaginator from "../common/StyledPaginator";
+import { UserContext } from "../../contexts/UserContext";
 
 export default function InqrList() {
   const [inqrList, setInqrList] = useState(null);
   const [activeTab, setActiveTab] = useState("list");
   // usercontext에서 가져오는 usrId
-  const usrId = "USR-20250919-000019";
+  const { user } = useContext(UserContext);
+  console.log("usrID : ", user?.usrId);
+  const usrId = user?.usrId;
   const navigate = useNavigate();
 
   useEffect(() => {
+    if (!usrId) return;
     (async () => {
       const fetchResult = await fetchGetInqrList({
         usrId: usrId,

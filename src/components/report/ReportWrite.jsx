@@ -1,14 +1,16 @@
-import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useContext, useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   fetchGetBaseReportInfo,
   fetchCreateReport,
 } from "../../http/report/reportFetch";
+import { UserContext } from "../../contexts/UserContext";
 
-export default function ReportWrite({
-  myUsrId = "USR-20250919-000019",
-  targetUsrId = "USR-20250319-000016",
-}) {
+export default function ReportWrite() {
+  const { state } = useLocation();
+  const targetUsrId = state?.targetUsrId;
+  const { user } = useContext(UserContext);
+  const myUsrId = user?.usrId;
   const [reportBaseInfo, setReportBaseInfo] = useState(null);
   const [formData, setFormData] = useState({
     rptTitle: "",
@@ -92,7 +94,7 @@ export default function ReportWrite({
 
   return (
     <div className="chat-main">
-      <div className="content-box">
+      <div className="content-box-c content-box-r">
         <div className="report-input">
           <label className="report-title">
             신고 제목 <span className="require-mark">*</span>
@@ -149,7 +151,7 @@ export default function ReportWrite({
             신고 내용 <span className="require-mark">*</span>
           </label>
           <textarea
-            className="report-input-tag text"
+            className="report-input-tag text textarea-c"
             id="rptCn"
             name="rptCn"
             value={formData.rptCn}

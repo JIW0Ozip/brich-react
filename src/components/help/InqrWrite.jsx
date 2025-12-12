@@ -1,12 +1,16 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import HelpTab from "./HelpTab";
 import {
   fetchGetInqrCategory,
   fetchCreateInqr,
 } from "../../http/inqr/inqrFetch";
+import { UserContext } from "../../contexts/UserContext";
 
-export default function InqrWrite({ usrId = "USR-20250919-000019" }) {
+export default function InqrWrite() {
+  const { user } = useContext(UserContext);
+  const usrId = user?.usrId;
+
   const [category, setCategory] = useState([]);
   const [formData, setFormData] = useState({
     inqrTitle: "",
@@ -93,7 +97,7 @@ export default function InqrWrite({ usrId = "USR-20250919-000019" }) {
     <>
       <HelpTab />
       <div className="chat-main inqr-page">
-        <div className="content-box inqr-page">
+        <div className="content-box-c inqr-page">
           <div className="report-input">
             <label className="report-title inqr-page">
               문의 제목 <span className="require-mark">*</span>
@@ -133,7 +137,7 @@ export default function InqrWrite({ usrId = "USR-20250919-000019" }) {
               문의 내용 <span className="require-mark">*</span>
             </label>
             <textarea
-              className="report-input-tag text"
+              className="report-input-tag text textarea-c"
               id="inqrCn"
               name="inqrCn"
               value={formData.inqrCn}

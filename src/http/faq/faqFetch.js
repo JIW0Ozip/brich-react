@@ -2,9 +2,9 @@ import { API_PORT } from "../../common/commonVariables";
 
 export const fetchGetFaq = async () => {
   const fetchResult = await fetch(`${API_PORT}/api/v1/faq`, {
-    // headers: {
-    //   Authorization: localStorage.getItem("_token_"),
-    // },
+    headers: {
+      Authorization: localStorage.getItem("_token_"),
+    },
   });
   if (!fetchResult.ok) {
     throw new Error("서버와 통신에 실패했습니다.");
