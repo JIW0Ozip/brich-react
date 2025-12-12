@@ -13,7 +13,8 @@ export default function CampaignTab() {
       <ul>
         <li>
           <NavLink
-            to={`/campaign/main/detail/${campaignInfo.campaign.cmpnId}`}
+            to={`/campaign/main/detail`}
+            state={{ cmpnId: campaignInfo?.campaign.cmpnId }}
             className={({ isActive }) => (isActive ? "active" : "")}
           >
             {campaignInfo?.campaign.cmpnTitle}

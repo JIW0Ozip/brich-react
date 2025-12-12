@@ -7,15 +7,6 @@ export default function FavByUser({ campaignList, whereClass }) {
   const [isLoved, setIsLoved] = useState(false);
   const roles = user?.roles || [];
 
-  if (!user) return null;
-
-  const HandleLoveYN = async (e) => {
-    // NavLink로 이벤트 안 올라가게 막기
-    e.preventDefault();
-    e.stopPropagation();
-    await fetchLoveYN({ cmpnId: campaignList.cmpnId, loginId: user.usrId });
-    setIsLoved((prev) => !prev);
-  };
   useEffect(() => {
     setIsLoved(campaignList?.favYn === "Y");
   }, [campaignList?.favYn]);
@@ -25,6 +16,14 @@ export default function FavByUser({ campaignList, whereClass }) {
     (roles.includes("ROLE_BLG_SUB") || roles.includes("ROLE_BLG")) &&
     !roles.includes("ROLE_ADMIN");
 
+  const HandleLoveYN = async (e) => {
+    // NavLink로 이벤트 안 올라가게 막기
+    e.preventDefault();
+    e.stopPropagation();
+    await fetchLoveYN({ cmpnId: campaignList.cmpnId, loginId: user.usrId });
+    setIsLoved((prev) => !prev);
+  };
+  if (!user) return null;
   if (!canShowHeart) return null;
 
   return (
