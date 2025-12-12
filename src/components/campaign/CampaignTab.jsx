@@ -1,44 +1,46 @@
 import { NavLink } from "react-router-dom";
-import { CampaignContext } from "../../contexts/CampaignContext";
-import { useContext } from "react";
 
 import campaignTabStyle from "./CampaignTab.module.css";
 
-export default function CampaignTab() {
-  const campaignInfo = useContext(CampaignContext);
-  console.log(campaignInfo);
-
+export default function CampaignTab({ campaignInfo }) {
   return (
     <div className={campaignTabStyle.campaignTab}>
       <ul>
         <li>
           <NavLink
             to={`/campaign/main/detail`}
-            state={{ cmpnId: campaignInfo?.campaign.cmpnId }}
+            state={{ cmpnInfo: campaignInfo, cmpnId: campaignInfo.cmpnId }}
             className={({ isActive }) => (isActive ? "active" : "")}
           >
-            {campaignInfo?.campaign.cmpnTitle}
+            {campaignInfo.cmpnTitle}
           </NavLink>
         </li>
+        {["2007", "2008", "2009"].includes(campaignInfo.sttsCd) ? (
+          <li>
+            <NavLink
+              to="/campaign/adopt"
+              state={{ cmpnInfo: campaignInfo }}
+              className={({ isActive }) => (isActive ? "active" : "")}
+            >
+              채택
+            </NavLink>
+          </li>
+        ) : (
+          <li>
+            <NavLink
+              to="/campaign/applicant"
+              state={{ cmpnInfo: campaignInfo }}
+              className={({ isActive }) => (isActive ? "active" : "")}
+            >
+              신청자 목록
+            </NavLink>
+          </li>
+        )}
+
         <li>
           <NavLink
-            to="/campaign/applicant"
-            className={({ isActive }) => (isActive ? "active" : "")}
-          >
-            신청자 목록
-          </NavLink>
-        </li>
-        <li>
-          <NavLink
-            to="/campaign/adopt"
-            className={({ isActive }) => (isActive ? "active" : "")}
-          >
-            채택
-          </NavLink>
-        </li>
-        <li>
-          <NavLink
-            to="/"
+            to="/campaign/deny-history"
+            state={{ cmpnId: campaignInfo.cmpnId }}
             className={({ isActive }) => (isActive ? "active" : "")}
           >
             반려 기록

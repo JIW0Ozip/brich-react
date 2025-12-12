@@ -7,7 +7,8 @@ import {
 import StyledPaginator from "../../common/StyledPaginator.jsx";
 import paginatorStyle from "../../common/Paginator.module.css";
 import CampaignTab from "../CampaignTab.jsx";
-import { CampaignContext } from "../../../contexts/CampaignContext.jsx";
+import { useLocation } from "react-router-dom";
+import { UserContext } from "../../../contexts/UserContext.jsx";
 
 export default function ApplicantApp() {
   const [applicant, setApplicant] = useState();
@@ -17,7 +18,33 @@ export default function ApplicantApp() {
   const [keyword, setKeyword] = useState();
   const [isChangeAdopt, setIsChangeAdopt] = useState(false);
 
-  const campaignInfo = useContext(CampaignContext);
+  const location = useLocation();
+  const cmpnInfo = location.state.cmpnInfo;
+
+  useEffect(() => {
+    if (isChangeAdopt === true) {
+      setIsChangeAdopt(false);
+    }
+  }, [isChangeAdopt]);
+
+  useEffect(() => {
+    (async () => {
+      const fetchResult = await fetchGetApplicants({
+        cmpnId: cmpnInfo.cmpnId,
+        sortCol,
+        order,
+        pageNo,
+        keyword,
+      });
+      setApplicant(fetchResult);
+    })();
+  }, [sortCol, order, pageNo, keyword, isChangeAdopt]);
+
+  const { user } = useContext(UserContext);
+
+  if (user !== undefined && !user?.roles.includes("ROLE_ADV")) {
+    return <div>잘못된 접근입니다.</div>;
+  }
 
   const onClickSortHandler = ({ col, ord }) => {
     setSortCol(col);
@@ -33,35 +60,16 @@ export default function ApplicantApp() {
   };
 
   const onClickAdoptHandler = async (params) => {
-    params["usrId"] = "USR-20240413-000007";
+    params["usrId"] = user.usrId;
     const fetchResult = await fetchPutAdopt(params);
     if (fetchResult) {
       setIsChangeAdopt(true);
     }
   };
 
-  useEffect(() => {
-    if (isChangeAdopt === true) {
-      setIsChangeAdopt(false);
-    }
-  }, [isChangeAdopt]);
-
-  useEffect(() => {
-    (async () => {
-      const fetchResult = await fetchGetApplicants({
-        cmpnId: campaignInfo.campaign.cmpnId,
-        sortCol,
-        order,
-        pageNo,
-        keyword,
-      });
-      setApplicant(fetchResult);
-    })();
-  }, [sortCol, order, pageNo, keyword, isChangeAdopt, campaignInfo]);
-
   return (
     <div className="campaign-wrapper">
-      <CampaignTab />
+      {cmpnInfo.usrId === user.usrId && <CampaignTab campaignInfo={cmpnInfo} />}
       <div className="campaign-list-wrapper">
         <ApplicantList>
           <ApplicantList.header

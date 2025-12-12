@@ -30,7 +30,6 @@ import Faq from "../components/help/Faq.jsx";
 import ReduxProvider from "../store/redux/AreaReduxStore.jsx";
 import AdoptApp from "../components/campaign/adopt/AdoptApp.jsx";
 import ApplicantApp from "../components/campaign/applicant/ApplicantApp.jsx";
-import CampaignContextProvider from "../contexts/CampaignContextProvider.jsx";
 import ChatApp from "../components/chat/ChatApp.jsx";
 import ChatRoomList from "../components/chat/ChatRoomList.jsx";
 import ChatRoom from "../components/chat/ChatRoom.jsx";
@@ -39,6 +38,7 @@ import ManageApp from "../components/blog/ManageApp.jsx";
 import CategoryManage from "../components/campaign/CategoryManage.jsx";
 import AdminInqrList from "../components/admin/inqr/AdminInqrList.jsx";
 import AdminInqrDetail from "../components/admin/inqr/AdminInqrDetail.jsx";
+import MyCamapignApp from "../components/campaign/MyCampaignApp.jsx";
 
 const routes = createBrowserRouter([
   {
@@ -89,19 +89,15 @@ const routes = createBrowserRouter([
           },
           {
             path: "applicant",
-            element: (
-              <CampaignContextProvider>
-                <ApplicantApp />
-              </CampaignContextProvider>
-            ),
+            element: <ApplicantApp />,
           },
           {
             path: "adopt",
-            element: (
-              <CampaignContextProvider>
-                <AdoptApp />
-              </CampaignContextProvider>
-            ),
+            element: <AdoptApp />,
+          },
+          {
+            path: "deny-history",
+            element: <MyCamapignApp isDeny={true} />,
           },
           {
             path: "write",
@@ -125,11 +121,7 @@ const routes = createBrowserRouter([
           },
           {
             path: "main/detail",
-            element: (
-              <CampaignContextProvider>
-                <CampaignDetail />
-              </CampaignContextProvider>
-            ),
+            element: <CampaignDetail />,
           },
         ],
       },

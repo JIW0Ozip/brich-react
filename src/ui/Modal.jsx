@@ -293,13 +293,7 @@ export function ViewPost({
   };
 
   const modalStyle = {
-    display: "flex",
-    opacity: show ? 1 : 0,
-    transform: show ? "translateY(0)" : "translateY(10px)",
-    transition: "opacity 250ms ease, transform 250ms ease",
-    justifyContent: "center",
-    alignItems: "center",
-    pointerEvents: show ? "auto" : "none",
+    display: show ? "flex" : "none",
   };
 
   const denyHistStyle = {
@@ -327,7 +321,7 @@ export function ViewPost({
           </a>
         </div>
         <div className="button-list"></div>
-        {require.denyCount < 3 && require.pstSttsCd !== "6004" && (
+        {require.denyCount < 3 && require.pstSttsCd === "6002" && (
           <div className="button-list">
             <button
               type="button"

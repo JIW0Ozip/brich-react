@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useContext, useEffect, useRef, useState } from "react";
 import { Area } from "../../ui/Modal.jsx";
 import {
   fetchGetCreatePage,
@@ -12,6 +12,7 @@ import ReduxProvider, {
   actionTypes,
 } from "../../store/redux/AreaReduxStore.jsx";
 import { useLocation, useNavigate } from "react-router-dom";
+import { UserContext } from "../../contexts/UserContext.jsx";
 
 export default function CampaignWrite({ isModify = false }) {
   const inputRef = useRef({
@@ -215,6 +216,12 @@ export default function CampaignWrite({ isModify = false }) {
       setAutoActive(false);
     }
   };
+
+  const { user } = useContext(UserContext);
+
+  if (user !== undefined && !user?.roles.includes("ROLE_ADV")) {
+    return <div>잘못된 접근입니다.</div>;
+  }
 
   return (
     <>

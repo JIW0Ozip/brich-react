@@ -161,7 +161,7 @@ export const fetChPostCampaignModify = async (formData) => {
     body: formData,
   });
 
-  const json = fetchResult.json();
+  const json = await fetchResult.json();
   return json;
 };
 
@@ -171,7 +171,17 @@ export const fetchPostCampaignTemporary = async (formData) => {
     body: formData,
   });
 
-  const json = fetchResult.json();
+  const json = await fetchResult.json();
+  return json;
+};
+
+export const fetchGetCampaignDenyHistory = async (cmpnId) => {
+  const fetchResult = await fetch(
+    API_PORT + `/api/v1/campaign/deny-history/${cmpnId}`
+  );
+
+  const json = await fetchResult.json();
+  console.log(json);
   return json;
 };
 

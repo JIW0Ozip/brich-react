@@ -1,11 +1,15 @@
 import CampaignBlock from "./CampaignBlock.jsx";
-import { fetchGetMyCampaigns } from "../../http/campaign/campaignFetch.js";
-import { useEffect, useRef, useState } from "react";
+import {
+  fetchGetCampaignDenyHistory,
+  fetchGetMyCampaigns,
+} from "../../http/campaign/campaignFetch.js";
+import { useContext, useEffect, useRef, useState } from "react";
 import StyledPaginator from "../common/StyledPaginator.jsx";
 import paginatorStyle from "../common/Paginator.module.css";
 import { Link } from "react-router-dom";
+import { UserContext } from "../../contexts/UserContext.jsx";
 
-export default function MyCamapignApp() {
+export default function MyCamapignApp({ isDeny = false, cmpnId = undefined }) {
   const keywordRef = useRef();
 
   const [campaign, setCampaign] = useState();
@@ -27,17 +31,30 @@ export default function MyCamapignApp() {
     setPageNo(pageNo);
   };
 
+  const { user } = useContext(UserContext);
+
   useEffect(() => {
-    (async () => {
-      const campaign = await fetchGetMyCampaigns({
-        usrId: "USR-20240413-000007",
-        pageNo,
-        searchKeyword: keyword,
-        filter,
-      });
-      setCampaign(campaign);
-    })();
-  }, [pageNo, keyword, filter]);
+    if (isDeny) {
+      (async () => {
+        const campaign = await fetchGetCampaignDenyHistory(cmpnId);
+        setCampaign(campaign);
+      })();
+    } else {
+      (async () => {
+        const campaign = await fetchGetMyCampaigns({
+          usrId: user?.usrId,
+          pageNo,
+          searchKeyword: keyword,
+          filter,
+        });
+        setCampaign(campaign);
+      })();
+    }
+  }, [pageNo, keyword, filter, user]);
+
+  if (user !== undefined && !user?.roles.includes("ROLE_ADV")) {
+    return <div>잘못된 접근입니다.</div>;
+  }
 
   return (
     <div className="campaign-wrapper">
@@ -72,13 +89,17 @@ export default function MyCamapignApp() {
             </select>
           </div>
         </div>
-        <CampaignList campaign={campaign} onMove={onClickMovePageHandler} />
+        <CampaignList
+          campaign={campaign}
+          onMove={onClickMovePageHandler}
+          isDeny={isDeny}
+        />
       </div>
     </div>
   );
 }
 
-function CampaignList({ campaign, onMove }) {
+function CampaignList({ campaign, onMove, isDeny }) {
   return (
     <>
       <div className="campaign-list-content">
@@ -97,19 +118,21 @@ function CampaignList({ campaign, onMove }) {
         ))}
       </div>
 
-      <div className={paginatorStyle.paginatorWrapper}>
-        <StyledPaginator
-          havePrevPageGroup={campaign?.paginator.havePrevPageGroup}
-          prevGroupStartPageNo={campaign?.paginator.prevGroupStartPageNo}
-          groupStartPageNo={campaign?.paginator.groupStartPageNo}
-          groupEndPageNo={campaign?.paginator.groupEndPageNo}
-          pageNo={campaign?.paginator.pageNo}
-          haveNextPageGroup={campaign?.paginator.haveNextPageGroup}
-          nextGroupStartPageNo={campaign?.paginator.nextGroupStartPageNo}
-          pageCount={campaign?.paginator.pageCount}
-          onMove={onMove}
-        />
-      </div>
+      {!isDeny && (
+        <div className={paginatorStyle.paginatorWrapper}>
+          <StyledPaginator
+            havePrevPageGroup={campaign?.paginator.havePrevPageGroup}
+            prevGroupStartPageNo={campaign?.paginator.prevGroupStartPageNo}
+            groupStartPageNo={campaign?.paginator.groupStartPageNo}
+            groupEndPageNo={campaign?.paginator.groupEndPageNo}
+            pageNo={campaign?.paginator.pageNo}
+            haveNextPageGroup={campaign?.paginator.haveNextPageGroup}
+            nextGroupStartPageNo={campaign?.paginator.nextGroupStartPageNo}
+            pageCount={campaign?.paginator.pageCount}
+            onMove={onMove}
+          />
+        </div>
+      )}
 
       <Link id="create-campaign" to="/campaign/write">
         <div>+</div>
