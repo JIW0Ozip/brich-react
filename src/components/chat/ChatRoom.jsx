@@ -410,7 +410,9 @@ export default function ChatRoom() {
   // 캠페인 상세로 이동
   const handleCampaignClick = () => {
     if (campaign?.cmpnId) {
-      navigate(`/campaign/main/detail/${campaign.cmpnId}`);
+      navigate(`/campaign/main/detail`, {
+        state: { cmpnId: campaign?.cmpnId },
+      });
     }
   };
 

@@ -114,3 +114,19 @@ export const fetchUpdatePassword = async (logId, password) => {
 
   return json.body;
 };
+
+export const fetchUpdateRole = async (role) => {
+  const fetchResult = await fetch(`${API_PORT}/api/v1/user/role?role=${role}`, {
+    method: "PUT",
+    headers: {
+      Authorization: localStorage.getItem("_token_"),
+    },
+  });
+
+  if (!fetchResult.ok) {
+    throw new Error("서버와 통신에 실패했습니다.");
+  }
+  const json = await fetchResult.json();
+
+  return json.body;
+};

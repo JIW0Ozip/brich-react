@@ -37,7 +37,7 @@ export default function ReportList() {
 
   //로딩 전 오류 현상 방지 위해
   if (!reportList) {
-    return <div>로딩 중...</div>;
+    return <div></div>;
   }
 
   const reports = reportList.body?.reportList || [];

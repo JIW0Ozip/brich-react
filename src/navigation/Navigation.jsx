@@ -41,7 +41,8 @@ export default function TopNavigation() {
           </div>
           <div className="top-menu-profile-area flex-row">
             <div className="menu-profilename height-center">
-              {user ? user.logId : "Guest"}
+              {user ? (user.logId === "-" ? user.eml : user.logId) : "Guest"}
+              {/* {user ? user.logId : "Guest"} */}
             </div>
 
             {user && (
@@ -164,7 +165,7 @@ export function LeftNavigation({ children }) {
                     <MenuItem to={`/blog/manage`}>포스팅 관리</MenuItem>
                   </li>
                   <li className="menu-message-selected">
-                    <a href="/blgr/chat/rooms">메세지</a>
+                    <MenuItem to="/chat/rooms">메세지</MenuItem>
                   </li>
                 </ul>
               </li>
@@ -184,7 +185,7 @@ export function LeftNavigation({ children }) {
                     <MenuItem to="/campaign/write">캠페인 만들기</MenuItem>
                   </li>
                   <li className="menu-message-selected">
-                    <a href="/adv/chat/campaigns">메세지</a>
+                    <MenuItem to="/chat">메세지</MenuItem>
                   </li>
                 </ul>
               </li>
@@ -246,10 +247,10 @@ export function LeftNavigation({ children }) {
                 {/* </c:otherwise>
                 </c:choose> */}
                 <li className="menu-help-selected other-item">
-                  <a href="/help/inqr/list">Help</a>
+                  <MenuItem to="/help">HELP</MenuItem>
                 </li>
                 <li className="menu-report-selected other-item">
-                  <a href="/report/list">신고</a>
+                  <MenuItem to="/report">신고</MenuItem>
                 </li>
               </ul>
             </li>

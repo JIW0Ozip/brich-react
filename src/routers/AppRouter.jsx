@@ -39,6 +39,8 @@ import ManageApp from "../components/blog/ManageApp.jsx";
 import CategoryManage from "../components/campaign/CategoryManage.jsx";
 import AdminInqrList from "../components/admin/inqr/AdminInqrList.jsx";
 import AdminInqrDetail from "../components/admin/inqr/AdminInqrDetail.jsx";
+import OAuthCallback from "../components/user/OAuthCallback.jsx";
+import OAuthRoleSelect from "../components/user/OAuthRoleSelect.jsx";
 
 const routes = createBrowserRouter([
   {
@@ -138,11 +140,11 @@ const routes = createBrowserRouter([
         element: <ChatApp />,
         children: [
           {
-            path: "",
+            path: "rooms",
             element: <ChatRoomList />,
           },
           {
-            path: "campaigns",
+            path: "",
             element: <CampaignList />,
           },
           {
@@ -251,6 +253,22 @@ const routes = createBrowserRouter([
         element: <FindResult />,
       },
     ],
+  },
+  {
+    path: "/oauth/callback",
+    element: (
+      <UserContextProvider>
+        <OAuthCallback />
+      </UserContextProvider>
+    ),
+  },
+  {
+    path: "/oauth/select-role",
+    element: (
+      <UserContextProvider>
+        <OAuthRoleSelect />
+      </UserContextProvider>
+    ),
   },
 ]);
 
