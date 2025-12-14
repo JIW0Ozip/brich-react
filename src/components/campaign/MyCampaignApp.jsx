@@ -6,16 +6,25 @@ import {
 import { useContext, useEffect, useRef, useState } from "react";
 import StyledPaginator from "../common/StyledPaginator.jsx";
 import paginatorStyle from "../common/Paginator.module.css";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { UserContext } from "../../contexts/UserContext.jsx";
+import CampaignTab from "./CampaignTab.jsx";
 
-export default function MyCamapignApp({ isDeny = false, cmpnId = undefined }) {
+export default function MyCamapignApp({ isDeny = false }) {
   const keywordRef = useRef();
 
-  const [campaign, setCampaign] = useState();
+  const [campaign, setCampaign] = useState(undefined);
   const [keyword, setKeyword] = useState("");
   const [filter, setFilter] = useState();
   const [pageNo, setPageNo] = useState(0);
+
+  const location = useLocation();
+  let cmpnInfo = undefined;
+  let cmpnId = undefined;
+  if (isDeny) {
+    cmpnInfo = location.state.cmpnInfo;
+    cmpnId = cmpnInfo.cmpnId;
+  }
 
   const onClickSearchHandler = () => {
     setKeyword(keywordRef.current.value);
@@ -31,26 +40,33 @@ export default function MyCamapignApp({ isDeny = false, cmpnId = undefined }) {
     setPageNo(pageNo);
   };
 
+  const onSearchEnter = (event) => {
+    if (event.key === "Enter") {
+      setKeyword(keywordRef.current.value);
+      setPageNo(0);
+    }
+  };
+
   const { user } = useContext(UserContext);
 
   useEffect(() => {
-    if (isDeny) {
+    if (isDeny === true) {
       (async () => {
-        const campaign = await fetchGetCampaignDenyHistory(cmpnId);
-        setCampaign(campaign);
+        const fetchResult = await fetchGetCampaignDenyHistory(cmpnId);
+        setCampaign(fetchResult);
       })();
     } else {
       (async () => {
-        const campaign = await fetchGetMyCampaigns({
+        const fetchResult = await fetchGetMyCampaigns({
           usrId: user?.usrId,
           pageNo,
           searchKeyword: keyword,
           filter,
         });
-        setCampaign(campaign);
+        setCampaign(fetchResult);
       })();
     }
-  }, [pageNo, keyword, filter, user]);
+  }, [pageNo, keyword, filter, user, isDeny]);
 
   if (user !== undefined && !user?.roles.includes("ROLE_ADV")) {
     return <div>잘못된 접근입니다.</div>;
@@ -58,48 +74,60 @@ export default function MyCamapignApp({ isDeny = false, cmpnId = undefined }) {
 
   return (
     <div className="campaign-wrapper">
+      {cmpnInfo !== undefined && cmpnInfo.usrId === user?.usrId && (
+        <CampaignTab campaignInfo={cmpnInfo} />
+      )}
       <div className="campaign-content-wrapper">
-        <div className="campaign-title">내 캠페인</div>
-        <div className="search-container">
-          <div className="id-search">
-            <input
-              type="text"
-              placeholder="검색어를 입력하세요."
-              ref={keywordRef}
-            />
-            <img src="/img/Search.png" onClick={onClickSearchHandler} />
-          </div>
-          <div>
-            <select
-              name="filter"
-              id="campaign-filter"
-              className="button_50_30"
-              onChange={onClickFilterHandler}
-            >
-              <option value="">전체 보기</option>
-              <option value="2001">검토중</option>
-              <option value="2002">승인됨</option>
-              <option value="2003">반려</option>
-              <option value="2004">시작 대기</option>
-              <option value="2005">모집중</option>
-              <option value="2006">선정중</option>
-              <option value="2007">진행중</option>
-              <option value="2008">임시 저장</option>
-              <option value="2009">종료</option>
-            </select>
-          </div>
-        </div>
-        <CampaignList
-          campaign={campaign}
-          onMove={onClickMovePageHandler}
-          isDeny={isDeny}
-        />
+        {isDeny && <div className="campaign-title">반려 기록</div>}
+        {!isDeny && (
+          <>
+            <div className="campaign-title">내 캠페인</div>
+            <div className="search-container">
+              <div className="id-search">
+                <input
+                  type="text"
+                  placeholder="검색어를 입력하세요."
+                  ref={keywordRef}
+                  onKeyDown={onSearchEnter}
+                />
+                <img src="/img/Search.png" onClick={onClickSearchHandler} />
+              </div>
+              <div>
+                <select
+                  name="filter"
+                  id="campaign-filter"
+                  className="button_50_30"
+                  onChange={onClickFilterHandler}
+                >
+                  <option value="">전체 보기</option>
+                  <option value="2001">검토중</option>
+                  <option value="2002">승인됨</option>
+                  <option value="2003">반려</option>
+                  <option value="2004">시작 대기</option>
+                  <option value="2005">모집중</option>
+                  <option value="2006">선정중</option>
+                  <option value="2007">진행중</option>
+                  <option value="2008">임시 저장</option>
+                  <option value="2009">종료</option>
+                </select>
+              </div>
+            </div>
+          </>
+        )}
+
+        <CampaignList campaign={campaign} onMove={onClickMovePageHandler} />
+
+        {!isDeny && (
+          <Link id="create-campaign" to="/campaign/write">
+            <div>+</div>
+          </Link>
+        )}
       </div>
     </div>
   );
 }
 
-function CampaignList({ campaign, onMove, isDeny }) {
+function CampaignList({ campaign, onMove }) {
   return (
     <>
       <div className="campaign-list-content">
@@ -118,7 +146,7 @@ function CampaignList({ campaign, onMove, isDeny }) {
         ))}
       </div>
 
-      {!isDeny && (
+      {campaign?.paginator !== null && (
         <div className={paginatorStyle.paginatorWrapper}>
           <StyledPaginator
             havePrevPageGroup={campaign?.paginator.havePrevPageGroup}
@@ -133,10 +161,6 @@ function CampaignList({ campaign, onMove, isDeny }) {
           />
         </div>
       )}
-
-      <Link id="create-campaign" to="/campaign/write">
-        <div>+</div>
-      </Link>
     </>
   );
 }

@@ -40,7 +40,7 @@ export default function CampaignTab({ campaignInfo }) {
         <li>
           <NavLink
             to="/campaign/deny-history"
-            state={{ cmpnId: campaignInfo.cmpnId }}
+            state={{ cmpnInfo: campaignInfo }}
             className={({ isActive }) => (isActive ? "active" : "")}
           >
             반려 기록

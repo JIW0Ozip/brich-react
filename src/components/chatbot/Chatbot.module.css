@@ -1,0 +1,22 @@
+.chatbotWidget {
+  border: 1px solid #333;
+  border-radius: 10px;
+  width: 300px;
+
+  .chatbotContainer {
+    display: flex;
+    flex-direction: column;
+  }
+
+  & > div {
+    margin: 10px;
+    padding: 10px;
+    border-radius: 5px;
+  }
+
+  .query {
+    background-color: #5a67ba;
+    color: #fff;
+    width: fit-content;
+  }
+}

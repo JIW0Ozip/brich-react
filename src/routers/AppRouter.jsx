@@ -39,12 +39,17 @@ import CategoryManage from "../components/campaign/CategoryManage.jsx";
 import AdminInqrList from "../components/admin/inqr/AdminInqrList.jsx";
 import AdminInqrDetail from "../components/admin/inqr/AdminInqrDetail.jsx";
 import MyCamapignApp from "../components/campaign/MyCampaignApp.jsx";
+import ChatbotWidget from "../components/chatbot/Chatbot.jsx";
 
 const routes = createBrowserRouter([
   {
     path: "/",
     element: <MainLayout />,
     children: [
+      {
+        path: "chatbot",
+        element: <ChatbotWidget />,
+      },
       {
         path: "blog",
         children: [
