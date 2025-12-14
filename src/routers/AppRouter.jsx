@@ -205,6 +205,8 @@ const routes = createBrowserRouter([
           { path: "user-detail/:usrId", element: <UserDetail /> },
           { path: "inqr-list", element: <AdminInqrList /> },
           { path: "inqr-detail/:inqrId", element: <AdminInqrDetail /> },
+          { path: "report-list", element: <AdminReportList /> },
+          { path: "report-detail/:rptId", element: <AdminReportDetail /> },
           { path: "campaign-detail/:cmpnId", element: "<CampaignDetail />" },
           { path: "category-manage", element: <CategoryManage /> },
         ],

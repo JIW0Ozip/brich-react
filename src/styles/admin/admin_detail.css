@@ -354,6 +354,7 @@ pre {
   color: #ffffff;
   border: none;
   border-radius: 10px;
+  cursor: pointer;
 }
 
 .ansr-save-btn:hover {
