@@ -41,6 +41,10 @@ import AdminInqrList from "../components/admin/inqr/AdminInqrList.jsx";
 import AdminInqrDetail from "../components/admin/inqr/AdminInqrDetail.jsx";
 import OAuthCallback from "../components/user/OAuthCallback.jsx";
 import OAuthRoleSelect from "../components/user/OAuthRoleSelect.jsx";
+import AccountApp from "../components/user/AccountApp.jsx";
+import SubscriptionInfo from "../components/user/SubscriptionInfo.jsx";
+import AccountPasswordReset from "../components/user/AccountPasswordReset.jsx";
+import AccountInfo from "../components/user/AccountInfo.jsx";
 
 const routes = createBrowserRouter([
   {
@@ -154,6 +158,24 @@ const routes = createBrowserRouter([
         ],
       },
       {
+        path: "account",
+        element: <AccountApp />,
+        children: [
+          {
+            path: "subscription",
+            element: <SubscriptionInfo />,
+          },
+          {
+            path: "reset-password",
+            element: <AccountPasswordReset />,
+          },
+          {
+            path: "",
+            element: <AccountInfo />,
+          },
+        ],
+      },
+      {
         path: "help",
         element: <HelpApp />,
         children: [
@@ -228,7 +250,11 @@ const routes = createBrowserRouter([
       },
       {
         path: ":role",
-        element: <SignUp />,
+        element: (
+          <ReduxProvider>
+            <SignUp />
+          </ReduxProvider>
+        ),
       },
     ],
   },
