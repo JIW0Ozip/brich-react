@@ -234,6 +234,7 @@ export default function UserDetail() {
 
   // 징계 "처리" 버튼 클릭 핸들러
   const handlePenaltySubmit = async () => {
+    console.log(selectedPenalty);
     if (!selectedPenalty) {
       alert("징계 처리 유형을 선택해 주세요.");
       return;
@@ -452,7 +453,7 @@ export default function UserDetail() {
                     <button
                       className="penalty-btn control-btn"
                       onClick={handlePenaltySubmit}
-                      disabled={isProcessing || !selectedPenalty}
+                      disabled={isProcessing}
                     >
                       {isProcessing ? "징계 처리 중..." : "처리"}
                     </button>

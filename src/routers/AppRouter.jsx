@@ -39,6 +39,10 @@ import ManageApp from "../components/blog/ManageApp.jsx";
 import CategoryManage from "../components/campaign/CategoryManage.jsx";
 import AdminInqrList from "../components/admin/inqr/AdminInqrList.jsx";
 import AdminInqrDetail from "../components/admin/inqr/AdminInqrDetail.jsx";
+import AdminReportList from "../components/admin/report/AdminReportList.jsx";
+import AdminReportDetail from "../components/admin/report/AdminReportDetail.jsx";
+import AdminCampaignMain from "../components/admin/campaign/AdminCampaignMain.jsx";
+import AdminCampaignDetail from "../components/admin/campaign/AdminCampaignDetail.jsx";
 
 const routes = createBrowserRouter([
   {
@@ -207,7 +211,15 @@ const routes = createBrowserRouter([
           { path: "inqr-detail/:inqrId", element: <AdminInqrDetail /> },
           { path: "report-list", element: <AdminReportList /> },
           { path: "report-detail/:rptId", element: <AdminReportDetail /> },
-          { path: "campaign-detail/:cmpnId", element: "<CampaignDetail />" },
+          { path: "campaign-list", element: <AdminCampaignMain /> },
+          {
+            path: "campaign-detail/:cmpnId",
+            element: (
+              <CampaignContextProvider>
+                <AdminCampaignDetail />
+              </CampaignContextProvider>
+            ),
+          },
           { path: "category-manage", element: <CategoryManage /> },
         ],
       },

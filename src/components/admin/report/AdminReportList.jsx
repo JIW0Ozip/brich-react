@@ -4,6 +4,8 @@ import { fetchGetReportList } from "../../../http/admin/report/adminReportFetch.
 import { Link } from "react-router-dom";
 
 export default function AdminReportList() {
+  console.log("AdminReportList 렌더링 완료");
+
   // 리스트 상태
   const [reportList, setReportList] = useState([]);
 

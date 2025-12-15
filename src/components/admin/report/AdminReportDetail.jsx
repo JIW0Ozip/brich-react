@@ -9,6 +9,8 @@ import {
 import { handleFileDownload } from "../../../common/fileDownload.js";
 
 export default function AdminReportDetail() {
+  console.log("AdminReportDetail 렌더링 완료");
+
   const { login, user } = useContext(UserContext);
 
   const token = localStorage.getItem("_token_");
@@ -47,15 +49,15 @@ export default function AdminReportDetail() {
       setLoading(true);
       setError(null);
       try {
-        const result = await fetchGetReportDetail(rptId);
-        setReportInfo(result);
+        const fetchResult = await fetchGetReportDetail(rptId);
+        setReportInfo(fetchResult);
       } catch (err) {
         setError("신고 상세 정보를 불러오는 데 실패했습니다: " + err.message);
       } finally {
         setLoading(false);
       }
     })();
-  }, [rptId]);
+  }, [rptId, reportInfo.prcnYn]);
 
   // 라디오 버튼 선택 시 상태 업데이트
   const handleOptionChange = (event) => {
@@ -69,6 +71,9 @@ export default function AdminReportDetail() {
       return;
     }
 
+    // 신고 대상 회원의 징계 횟수를 가져와 사용
+    const currentPenaltyCount = reportInfo.pnltCnt;
+
     let penaltyKeyword = "";
     let needsConfirmation = true;
 
@@ -80,6 +85,25 @@ export default function AdminReportDetail() {
       case "warning":
         penaltyKeyword = "경고";
         needsConfirmation = false;
+        if (currentPenaltyCount >= 2) {
+          // 누적 2회 이상일 경우 (경고 시 영구 정지 처리)
+          if (
+            !confirm(
+              `해당 회원의 징계 누적 횟수는 ${currentPenaltyCount}회로, 경고 시 영구 정지 처리됩니다.\n계속 진행하시겠습니까?`
+            )
+          ) {
+            return; // 사용자가 취소
+          }
+        } else {
+          // 일반 경고 (1회 누적)
+          if (
+            !confirm(
+              "해당 사용자에게 경고를 1회 누적시킵니다.\n경고는 처리 일자 기준 1달간 유지됩니다.\n계속 진행하시겠습니까?"
+            )
+          ) {
+            return; // 사용자가 취소
+          }
+        }
         break;
       case "ban":
         penaltyKeyword = "영구 정지";
@@ -117,7 +141,6 @@ export default function AdminReportDetail() {
         alert(
           `해당 신고 건은 [${penaltyKeyword}] 처리되었습니다.\n처리한 관리자: ${CURRENT_ADMIN_ID}`
         );
-        // 처리 완료 후 페이지 새로고침
         location.reload();
       } else {
         // isSuccess가 false인 경우 (DB 처리 실패 등)
@@ -181,6 +204,12 @@ export default function AdminReportDetail() {
             <div className="detail-row">
               <div className="detail-key">신고 대상</div>
               <div className="detail-value">{reportInfo.rptedLogId}</div>
+            </div>
+
+            {/* 신고 대상의 징계 횟수 */}
+            <div className="detail-row">
+              <div className="detail-key">신고 대상 징계 횟수</div>
+              <div className="detail-value">{reportInfo.pnltCnt}</div>
             </div>
 
             {/* 신고 제목 */}
