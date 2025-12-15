@@ -14,6 +14,9 @@ export const fetchCreateUser = async (formData, roleType) => {
   }
 
   const json = await fetchResult.json();
+  if (json.error) {
+    throw new Error(JSON.stringify(json.error));
+  }
 
   return json.body;
 };
@@ -28,6 +31,9 @@ export const fetchCheckId = async (id) => {
   }
 
   const json = await fetchResult.json();
+  if (json.error) {
+    throw new Error(JSON.stringify(json.error));
+  }
 
   return json.body;
 };
@@ -69,6 +75,9 @@ export const fetchGetCategoriesAndAreas = async () => {
   }
 
   const json = await fetchResult.json();
+  if (json.error) {
+    throw new Error(JSON.stringify(json.error));
+  }
 
   return json.body;
 };
@@ -82,6 +91,9 @@ export const fetchGetUserId = async (name, email) => {
     throw new Error("서버와 통신에 실패했습니다.");
   }
   const json = await fetchResult.json();
+  if (json.error) {
+    throw new Error(JSON.stringify(json.error));
+  }
 
   return json.body;
 };
@@ -103,6 +115,9 @@ export const fetchUpdatePassword = async (logId, password) => {
     throw new Error("서버와 통신에 실패했습니다.");
   }
   const json = await fetchResult.json();
+  if (json.error) {
+    throw new Error(JSON.stringify(json.error));
+  }
 
   return json.body;
 };
@@ -120,6 +135,9 @@ export const fetchUpdateRole = async (role) => {
     throw new Error("서버와 통신에 실패했습니다.");
   }
   const json = await fetchResult.json();
+  if (json.error) {
+    throw new Error(JSON.stringify(json.error));
+  }
 
   return json.body;
 };
@@ -135,6 +153,9 @@ export const fetchGetAccountInfo = async () => {
     throw new Error("서버와 통신에 실패했습니다.");
   }
   const json = await fetchResult.json();
+  if (json.error) {
+    throw new Error(JSON.stringify(json.error));
+  }
 
   return json.body;
 };
@@ -152,6 +173,9 @@ export const fetchUpdateAccountInfo = async (formData) => {
     throw new Error("서버와 통신에 실패했습니다.");
   }
   const json = await fetchResult.json();
+  if (json.error) {
+    throw new Error(JSON.stringify(json.error));
+  }
 
   return json.body;
 };
@@ -169,6 +193,9 @@ export const fetchUpdateAccountPassword = async (formData) => {
     throw new Error("서버와 통신에 실패했습니다.");
   }
   const json = await fetchResult.json();
+  if (json.error) {
+    throw new Error(JSON.stringify(json.error));
+  }
 
   return json.body;
 };
@@ -184,6 +211,9 @@ export const fetchGetSubscriptionInfo = async () => {
     throw new Error("서버와 통신에 실패했습니다.");
   }
   const json = await fetchResult.json();
+  if (json.error) {
+    throw new Error(JSON.stringify(json.error));
+  }
 
   return json.body;
 };
@@ -203,8 +233,8 @@ export const fetchUpdateCompanyInfo = async (formData) => {
   }
 
   const json = await fetchResult.json();
-
-  console.log(json);
-
+  if (json.error) {
+    throw new Error(JSON.stringify(json.error));
+  }
   return json.body;
 };
