@@ -1,30 +1,52 @@
-export default function SubscriptionInfo() {
-  return (
-    <c:choose>
-      <c:when test="${sessionScope.__LOGIN_USER__.autr eq 1003 or exprsDt lt now}">
-        <div class="no-sub-wrapper">
-          <div class="sub-alert">현재 이용중인 이용권이 없습니다.</div>
-          <a href="/blgr/pay/subscribe">
-            <div class="go-sub-page">이용권 구매로 이동</div>
-          </a>
-        </div>
-      </c:when>
-      <c:otherwise>
-        <div class="sub-wrapper">
-          <div class="current-sub">현재 이용중인 이용권</div>
-          <div class="sub-info-box">
-            {/* <div class="">블로그 관리 ${subInfo.cdNm} 이용권</div> */}
+// SubscriptionInfo.jsx
+import { useEffect, useState } from "react";
+import { fetchGetSubscriptionInfo } from "../../http/user/userFetch";
+import { useNavigate } from "react-router-dom";
 
-            <div class="sub-info-bottom">
-              {/* <div class="expire-date">만료일 : ${subInfo.expireDate}</div> */}
-              <a href="/blgr/pay/subscribe">
-                {" "}
-                <div class="go-expand-page">연장하기</div>{" "}
-              </a>
-            </div>
+export default function SubscriptionInfo() {
+  const [subInfo, setSubInfo] = useState(null);
+  const [hasSubscription, setHasSubscription] = useState(false);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    (async () => {
+      const data = await fetchGetSubscriptionInfo();
+      setSubInfo(data);
+
+      // 구독 정보가 있고 만료일이 현재보다 이후인지 확인
+      const expireDate = new Date(data.expireDate);
+      const now = new Date();
+      setHasSubscription(expireDate > now);
+    })();
+  }, []);
+
+  if (!subInfo) return <div></div>;
+
+  return hasSubscription ? (
+    <div className="sub-wrapper">
+      <div className="current-sub">현재 이용중인 이용권</div>
+      <div className="sub-info-box">
+        <div>블로그 관리 {subInfo.cdNm} 이용권</div>
+        <div className="sub-info-bottom">
+          <div className="expire-date">만료일 : {subInfo.expireDate}</div>
+          <div
+            className="go-expand-page"
+            onClick={() => navigate("/blgr/pay/subscribe")}
+          >
+            연장하기
           </div>
         </div>
-      </c:otherwise>
-    </c:choose>
+      </div>
+    </div>
+  ) : (
+    <div className="no-sub-wrapper">
+      <div className="sub-alert">현재 이용중인 이용권이 없습니다.</div>
+      <div
+        className="go-sub-page"
+        onClick={() => navigate("/blgr/pay/subscribe")}
+      >
+        이용권 구매로 이동
+      </div>
+    </div>
   );
 }

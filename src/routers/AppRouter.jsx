@@ -171,7 +171,11 @@ const routes = createBrowserRouter([
           },
           {
             path: "",
-            element: <AccountInfo />,
+            element: (
+              <ReduxProvider>
+                <AccountInfo />
+              </ReduxProvider>
+            ),
           },
         ],
       },

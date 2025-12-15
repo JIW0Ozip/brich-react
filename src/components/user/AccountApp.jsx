@@ -1,25 +1,44 @@
+import "../../styles/user/account.css";
 import { useContext } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet, NavLink } from "react-router-dom";
 import { UserContext } from "../../contexts/UserContext";
 
 export default function AccountApp() {
   const { user } = useContext(UserContext);
   const auth = user?.autr;
+
+  const getClassName = (baseClass, isActive) => {
+    return `account-top-menu ${baseClass} ${isActive ? "point" : ""}`;
+  };
+
   return (
-    <div class="account-wrapper">
-      <div class="campaign-tab">
-        <div
-          class="account-menu-box"
-          data-auth="${sessionScope.__LOGIN_USER__.autr}"
-        >
-          <div class="account-top-menu account-info">계정 정보</div>
-          <div class="account-top-menu reset-password point">
-            비밀번호 재설정
-          </div>
-          {auth !== "ROLE-20251203-000004" ? (
-            <div class="account-top-menu sub-info">구독 정보</div>
-          ) : (
-            <></>
+    <div className="account-wrapper">
+      <div className="campaign-tab">
+        <div className="account-menu-box">
+          <NavLink to="/account" end>
+            {({ isActive }) => (
+              <div className={getClassName("account-info", isActive)}>
+                계정 정보
+              </div>
+            )}
+          </NavLink>
+
+          <NavLink to="/account/reset-password">
+            {({ isActive }) => (
+              <div className={getClassName("reset-password", isActive)}>
+                비밀번호 재설정
+              </div>
+            )}
+          </NavLink>
+
+          {auth !== "ROLE-20251203-000004" && (
+            <NavLink to="/account/subscription">
+              {({ isActive }) => (
+                <div className={getClassName("sub-info", isActive)}>
+                  구독 정보
+                </div>
+              )}
+            </NavLink>
           )}
         </div>
       </div>

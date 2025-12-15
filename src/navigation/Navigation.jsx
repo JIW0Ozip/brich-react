@@ -222,30 +222,23 @@ export function LeftNavigation({ children }) {
                 </ul>
               </li>
             )}
-            {/* </c:if> */}
-            {/* <c:if
-              test="${sessionScope.__LOGIN_USER__ ne null 
-                  and sessionScope.__LOGIN_USER__.autr != 1001}"
-            > */}
+
             <li className="others-menu">
               <span>OTHERS</span>
               <ul className="menu-content">
                 {roles.includes("ROLE_ADV") &&
                   !roles.includes("ROLE_ADMIN") && (
                     <li className="menu-account-selected other-item">
-                      <a href="/adv/account/info">계정 관리</a>
+                      <MenuItem to="/account">계정 관리</MenuItem>
                     </li>
                   )}
-                {/* </c:when>
-                  <c:otherwise> */}
                 {roles.includes("ROLE_BLG") &&
                   !roles.includes("ROLE_ADMIN") && (
                     <li className="menu-account-selected other-item">
-                      <a href="/blgr/account/info">계정 관리</a>
+                      <MenuItem to="/account">계정 관리</MenuItem>
                     </li>
                   )}
-                {/* </c:otherwise>
-                </c:choose> */}
+
                 <li className="menu-help-selected other-item">
                   <MenuItem to="/help">HELP</MenuItem>
                 </li>
@@ -254,7 +247,6 @@ export function LeftNavigation({ children }) {
                 </li>
               </ul>
             </li>
-            {/* </c:if> */}
           </ul>
         </nav>
       </div>
