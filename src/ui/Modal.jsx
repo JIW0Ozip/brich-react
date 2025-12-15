@@ -18,9 +18,10 @@ import { actionTypes } from "../store/redux/AreaReduxStore";
 import { handleFileDownload } from "../common/fileDownload";
 import { fetchGeneratedCode, fetchVerifyBlog } from "../http/blog/blogFetch";
 import { UserContext } from "../contexts/UserContext";
-
-import { fetchPutBlogAddressCertify } from "../http/admin/user/adminUserFetch";
+import { fetchPutBlogAddressCertify } from "../http/admin/user/adminUserFetch.js";
+import { fetchRejectCampaign } from "../http/admin/campaign/adminCampaignFetch.js";
 import "@/styles/admin/admin_blog_crtfctn_modal.css";
+import "@/styles/admin/admin_campaign_reject_modal.css";
 
 export function Area({ areaRef, cityList, onClose }) {
   const [show, setShow] = useState(false);
@@ -726,4 +727,161 @@ export function ChatRoomLeaveModal({ show, onCancel, onConfirm }) {
   );
 
   return <>{createPortal(leaveConfirm, document.querySelector("#modals"))}</>;
+}
+
+export function CampaignRejectModal({
+  rejectModalRef,
+  cmpnId,
+  adminId,
+  onRejectSuccess,
+}) {
+  const [show, setShow] = useState(false);
+  const [stage, setStage] = useState(1); // 1: 입력 단계, 2: 확인 단계
+  const [rtrnRsn, setRtrnRsn] = useState("");
+  const reasonInputRef = useRef(null);
+
+  useImperativeHandle(rejectModalRef, () => ({
+    open() {
+      setRtrnRsn(""); // 모달 열릴 때마다 사유 초기화
+      setStage(1); // 모달 열릴 때마다 1단계로 복귀
+      setShow(true);
+      setTimeout(() => reasonInputRef.current?.focus(), 0);
+    },
+    close() {
+      setShow(false);
+    },
+  }));
+
+  const handleClose = () => {
+    setShow(false);
+  };
+
+  // 1단계: "다음" 버튼 클릭 핸들러 (유효성 검사 및 2단계 진입)
+  const handleNext = () => {
+    if (rtrnRsn.trim() === "") {
+      alert("반려 사유는 빈 칸, 혹은 공백으로 제출할 수 없습니다.");
+      return;
+    }
+    setStage(2);
+  };
+
+  // 2단계: "다시 작성" 버튼 클릭 핸들러
+  const handleBack = () => {
+    setStage(1);
+    reasonInputRef.current?.focus();
+  };
+
+  // 2단계: "확인" 버튼 클릭 핸들러 (최종 fetch 실행)
+  const handleSave = async () => {
+    if (!confirm("아래와 같은 사유로 정말 반려하시겠습니까?")) {
+      return;
+    }
+
+    // 전송 데이터 준비
+    const requestData = {
+      cmpnId: cmpnId,
+      adminId: adminId,
+      rtrnRsn: rtrnRsn, // 입력된 반려 사유
+    };
+
+    try {
+      // 캠페인 반려 fetch 호출
+      await fetchRejectCampaign(requestData);
+
+      alert(
+        `캠페인 반려 처리가 성공적으로 완료되었습니다.\n처리한 관리자: ${adminId}`
+      );
+      handleClose();
+      onRejectSuccess(); // AdminCampaignDetail에서 페이지 새로고침(location.reload) 실행
+    } catch (error) {
+      alert("캠페인 반려 처리 실패: " + error.message);
+      console.error("Campaign Reject Error: ", error);
+    }
+  };
+
+  const modalStyle = {
+    display: show ? "flex" : "none",
+  };
+
+  const titleText =
+    stage === 1
+      ? "반려 사유를 작성해 주세요."
+      : "아래와 같은 사유로 정말 반려하시겠습니까?";
+  const isInputReadonly = stage === 2;
+  const isStageOneVisible = stage === 1;
+  const isStageTwoVisible = stage === 2;
+
+  const campaignReject = (
+    <div
+      id="rejectModal"
+      className="reject-modal-area"
+      style={modalStyle}
+      onClick={(event) => {
+        // 모달 바깥 배경 클릭 시 닫기
+        if (event.target.id === "rejectModal") {
+          handleClose();
+        }
+      }}
+    >
+      <div className="reject-modalcontent-area">
+        <div className="reject-modal-title-area">
+          <span className="reject-modal-title">{titleText}</span>
+        </div>
+
+        <div className="reject-modal-input-area">
+          <textarea
+            type="text"
+            className="reject-modal-input"
+            ref={reasonInputRef}
+            placeholder="반려 사유 입력"
+            value={rtrnRsn}
+            onChange={(e) => setRtrnRsn(e.target.value)}
+            readOnly={isInputReadonly} // 2단계에서 읽기 전용
+          ></textarea>
+        </div>
+
+        {/* 1단계 버튼 영역 */}
+        {isStageOneVisible && (
+          <div className="reject-modal modal-btn-area-one">
+            <button
+              type="button"
+              className="reject-modal-close-btn"
+              onClick={handleClose}
+            >
+              닫기
+            </button>
+            <button
+              type="button"
+              className="reject-modal-next-btn"
+              onClick={handleNext}
+            >
+              다음
+            </button>
+          </div>
+        )}
+
+        {/* 2단계 버튼 영역 */}
+        {isStageTwoVisible && (
+          <div className="reject-modal modal-btn-area-two">
+            <button
+              type="button"
+              className="reject-modal-back-btn"
+              onClick={handleBack}
+            >
+              다시 작성
+            </button>
+            <button
+              type="button"
+              className="reject-modal-save-btn"
+              onClick={handleSave}
+            >
+              확인
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+
+  return <>{createPortal(campaignReject, document.querySelector("#modals"))}</>;
 }

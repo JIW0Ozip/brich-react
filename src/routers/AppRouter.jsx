@@ -43,6 +43,8 @@ import AdminReportList from "../components/admin/report/AdminReportList.jsx";
 import AdminReportDetail from "../components/admin/report/AdminReportDetail.jsx";
 import AdminCampaignMain from "../components/admin/campaign/AdminCampaignMain.jsx";
 import AdminCampaignDetail from "../components/admin/campaign/AdminCampaignDetail.jsx";
+import AdminCampaignApplicant from "../components/admin/campaign/AdminCampaignApplicant.jsx";
+import AdminCampaignAdopters from "../components/admin/campaign/AdminCampaignAdopters.jsx";
 
 const routes = createBrowserRouter([
   {
@@ -217,6 +219,22 @@ const routes = createBrowserRouter([
             element: (
               <CampaignContextProvider>
                 <AdminCampaignDetail />
+              </CampaignContextProvider>
+            ),
+          },
+          {
+            path: "campaign-applicant/:cmpnId",
+            element: (
+              <CampaignContextProvider>
+                <AdminCampaignApplicant />
+              </CampaignContextProvider>
+            ),
+          },
+          {
+            path: "campaign-adopters/:cmpnId",
+            element: (
+              <CampaignContextProvider>
+                <AdminCampaignAdopters />
               </CampaignContextProvider>
             ),
           },

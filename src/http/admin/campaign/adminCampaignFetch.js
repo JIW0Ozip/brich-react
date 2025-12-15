@@ -69,11 +69,16 @@ export const fetchGetAdminCampaignDetail = async ({ cmpnId }) => {
  * 캠페인 승인
  */
 export const fetchApproveCampaign = async (cmpnId, adminId) => {
+  const requestBody = {
+    cmpnId: cmpnId,
+    adminId: adminId,
+  };
+
   const fetchResult = await fetch(
-    `${API_PORT}/api/admin/campaign-reject/${cmpnId}`,
+    `${API_PORT}/api/admin/campaign-approve/${cmpnId}`,
     {
       method: "PUT",
-      body: JSON.stringify({ adminId: adminId }),
+      body: JSON.stringify(requestBody),
       headers: {
         "Content-Type": "application/json",
         Authorization: localStorage.getItem("_token_"),
@@ -95,4 +100,63 @@ export const fetchApproveCampaign = async (cmpnId, adminId) => {
 
 /**
  * 캠페인 반려
+ */
+export const fetchRejectCampaign = async (requestData) => {
+  const response = await fetch(
+    `${API_PORT}/api/admin/campaign-reject/${requestData.cmpnId}`,
+    {
+      method: "PUT",
+      body: JSON.stringify(requestData),
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: localStorage.getItem("_token_"),
+      },
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error("서버 통신 실패");
+  }
+
+  const json = await response.json();
+  if (json.error) {
+    throw new Error(JSON.stringify(json.error));
+  }
+
+  return json.body;
+};
+
+/**
+ * 신청자 탭
+ */
+export const fetchGetApplicants = async ({
+  cmpnId,
+  sortCol = "",
+  order = "",
+  pageNo = 0,
+  keyword = "",
+}) => {
+  const fetchResult = await fetch(
+    `${API_PORT}/api/admin/campaign-applicant?cmpnId=${cmpnId}&pageNo=${pageNo}&sortCol=${sortCol}&order=${order}&searchKeyword=${keyword}`
+  );
+
+  const json = await fetchResult.json();
+
+  console.log("fetchGetApplicants", json);
+
+  return json;
+};
+
+/**
+ * 채택자 탭
+ */
+
+/**
+ * 채택자 탭
+ * 포스트 반려 사유
+ */
+
+/**
+ * 채택자 탭
+ * 재제출 수정 사항
  */
