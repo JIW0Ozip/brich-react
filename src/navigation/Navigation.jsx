@@ -3,9 +3,11 @@ import { Link, NavLink } from "react-router-dom";
 import MenuItem from "../navigation/MenuItem.jsx";
 
 import { UserContext } from "../contexts/UserContext";
+import ChatbotWidget from "../components/chatbot/Chatbot.jsx";
 
 export default function TopNavigation() {
   const { login, logout, user } = useContext(UserContext);
+  const [isBotOpen, setIsBotOpen] = useState(false);
 
   useEffect(() => {
     const token = localStorage.getItem("_token_");
@@ -43,6 +45,14 @@ export default function TopNavigation() {
             <div className="menu-profilename height-center">
               {user ? user.logId : "Guest"}
             </div>
+
+            <img
+              src="..\img\bot.png"
+              onClick={() => {
+                isBotOpen ? setIsBotOpen(false) : setIsBotOpen(true);
+              }}
+            />
+            <ChatbotWidget isOpen={isBotOpen} />
 
             {user && (
               <button className="logout" onClick={logout.bind(this)}>

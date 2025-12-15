@@ -47,10 +47,6 @@ const routes = createBrowserRouter([
     element: <MainLayout />,
     children: [
       {
-        path: "chatbot",
-        element: <ChatbotWidget />,
-      },
-      {
         path: "blog",
         children: [
           {

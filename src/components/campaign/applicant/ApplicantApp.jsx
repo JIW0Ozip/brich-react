@@ -42,7 +42,10 @@ export default function ApplicantApp() {
 
   const { user } = useContext(UserContext);
 
-  if (user !== undefined && !user?.roles.includes("ROLE_ADV")) {
+  if (
+    user === undefined ||
+    (user !== undefined && !user?.roles.includes("ROLE_ADV"))
+  ) {
     return <div>잘못된 접근입니다.</div>;
   }
 
