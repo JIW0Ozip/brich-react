@@ -187,3 +187,24 @@ export const fetchGetSubscriptionInfo = async () => {
 
   return json.body;
 };
+
+//OAuth 광고주 사업자 정보 등록
+export const fetchUpdateCompanyInfo = async (formData) => {
+  const fetchResult = await fetch(`${API_PORT}/api/v1/user/oauth`, {
+    headers: {
+      Authorization: localStorage.getItem("_token_"),
+    },
+    method: "PUT",
+    body: formData,
+  });
+
+  if (!fetchResult.ok) {
+    throw new Error("서버와 통신에 실패했습니다.");
+  }
+
+  const json = await fetchResult.json();
+
+  console.log(json);
+
+  return json.body;
+};

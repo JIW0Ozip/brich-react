@@ -1,6 +1,7 @@
 import { useContext, useRef } from "react";
 import { fetchJwt } from "../../http/user/userFetch.js";
 import "../../styles/user/regist.css";
+import Styles from "./LoginApp.module.css";
 import { UserContext } from "../../contexts/UserContext.jsx";
 import { Link, useNavigate } from "react-router-dom";
 import { API_PORT } from "../../common/commonVariables.js";
@@ -101,9 +102,16 @@ export default function LoginApp() {
             </button>
           </form>
           <div>
-            <button onClick={() => onClickOAuthLoginHandler("naver")}>
+            <img
+              src="img/naver_login.png"
+              alt="네이버 로그인"
+              className={Styles.logoImg}
+              onClick={() => onClickOAuthLoginHandler("naver")}
+            />
+
+            {/* <button onClick={() => onClickOAuthLoginHandler("naver")}>
               네이버로 로그인
-            </button>
+            </button> */}
           </div>
 
           <a href="/find/id" className="login-page-btn">

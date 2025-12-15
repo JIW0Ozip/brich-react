@@ -12,15 +12,16 @@ export default function SubscriptionInfo() {
     (async () => {
       const data = await fetchGetSubscriptionInfo();
       setSubInfo(data);
-
       // 구독 정보가 있고 만료일이 현재보다 이후인지 확인
-      const expireDate = new Date(data.expireDate);
-      const now = new Date();
-      setHasSubscription(expireDate > now);
+      if (data !== null && data !== undefined) {
+        const expireDate = new Date(data.expireDate);
+        const now = new Date();
+        if (expireDate) {
+          setHasSubscription(expireDate > now);
+        }
+      }
     })();
   }, []);
-
-  if (!subInfo) return <div></div>;
 
   return hasSubscription ? (
     <div className="sub-wrapper">

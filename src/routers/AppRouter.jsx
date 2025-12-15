@@ -45,6 +45,7 @@ import AccountApp from "../components/user/AccountApp.jsx";
 import SubscriptionInfo from "../components/user/SubscriptionInfo.jsx";
 import AccountPasswordReset from "../components/user/AccountPasswordReset.jsx";
 import AccountInfo from "../components/user/AccountInfo.jsx";
+import OAuthAdvertiserRegist from "../components/user/OAuthAdvertiserRegist.jsx";
 
 const routes = createBrowserRouter([
   {
@@ -297,6 +298,14 @@ const routes = createBrowserRouter([
     element: (
       <UserContextProvider>
         <OAuthRoleSelect />
+      </UserContextProvider>
+    ),
+  },
+  {
+    path: "/oauth/advertiser",
+    element: (
+      <UserContextProvider>
+        <OAuthAdvertiserRegist />
       </UserContextProvider>
     ),
   },

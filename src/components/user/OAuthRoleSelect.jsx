@@ -22,7 +22,7 @@ export default function OAuthRoleSelect() {
       if (roles.includes("ROLE_BLG")) {
         navigate("/blog/dashboard");
       } else if (roles.includes("ROLE_ADV")) {
-        navigate("/campaign/main");
+        navigate("/oauth/advertiser");
       }
     } catch (error) {
       alert("역할 선택에 실패했습니다.", error);
