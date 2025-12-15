@@ -1,4 +1,4 @@
-import { useContext, useRef } from "react";
+import { useContext, useEffect, useRef } from "react";
 import "./ManageApp.Module.css";
 import { UserContext } from "../../contexts/UserContext";
 import "../../styles/blog/manage.css";
@@ -7,9 +7,15 @@ import { AccessDenied } from "../error/ErrorPage";
 import { VerifyModal } from "../../ui/Modal";
 
 export default function ManageApp() {
-  const { user } = useContext(UserContext);
+  const { login, user } = useContext(UserContext);
   const verifyModalRef = useRef(null);
   console.log(user);
+  useEffect(() => {
+    const token = localStorage.getItem("_token_");
+    if (token && !user) {
+      login();
+    }
+  }, [user, login]);
   return (
     <>
       {user ? (

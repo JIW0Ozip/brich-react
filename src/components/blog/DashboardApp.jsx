@@ -1,8 +1,9 @@
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import "../../styles/blog/dashboard.css";
 import { fetchDashboardData } from "../../http/blog/blogFetch";
 import { UserContext } from "../../contexts/UserContext";
 import { Link } from "react-router-dom";
+
 import {
   AreaChart,
   CartesianGrid,
@@ -13,6 +14,7 @@ import {
   Area,
   ResponsiveContainer,
 } from "recharts";
+import { BlogDataDetailModal } from "../../ui/Modal";
 
 export default function DashboardApp() {
   const [dashboardData, setDashboardData] = useState(null);
@@ -69,6 +71,7 @@ export default function DashboardApp() {
       ? str.slice(0, max) + "..."
       : str;
 
+  const detailModalRef = useRef(null);
   return (
     <div className="dashboard-container">
       <div className="title">Dashboard</div>
@@ -165,8 +168,8 @@ export default function DashboardApp() {
 
             <button
               id="blog-index-detail"
-              data-user-id="${sessionScope.__LOGIN_USER__.usrId}"
               className="dashboard-detail-btn"
+              onClick={() => detailModalRef?.current?.open()}
             >
               자세히 보기
             </button>
@@ -174,20 +177,8 @@ export default function DashboardApp() {
           <div className="dashboard-detail">
             ※블로그 지수는 포스트 등록 후 5일 후 집계됩니다.
           </div>
+          <BlogDataDetailModal modalRef={detailModalRef} />
 
-          <div id="blog-index-modal" className="modal">
-            <div className="modal-content">
-              <span className="close">&times;</span>
-              <h3>블로그 상세 통계 </h3>
-
-              <div className="table-container">
-                <table id="blog-detail-table" border="1">
-                  <thead></thead>
-                  <tbody></tbody>
-                </table>
-              </div>
-            </div>
-          </div>
           <div>
             현재 블로그 지수: <span className="blog-index">{recentIndex}</span>
           </div>
@@ -334,7 +325,7 @@ function Pagination({ items = [], pageSize = 5, renderItem, colSpan = 3 }) {
       ) : (
         <tr>
           <td colSpan={colSpan} className="no-data">
-            표시할 데이터 없음
+            표시할 캠페인 없음
           </td>
         </tr>
       )}

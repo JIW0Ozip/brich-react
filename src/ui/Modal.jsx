@@ -1,5 +1,6 @@
 import { createPortal } from "react-dom";
 import CampaignBlock from "../components/campaign/CampaignBlock";
+import { FaRegCopy } from "react-icons/fa";
 import {
   useImperativeHandle,
   useState,
@@ -462,12 +463,15 @@ export function ViewPost({
 
 export function VerifyModal({ modalRef, onClose }) {
   const [show, setShow] = useState();
-  const { user } = useContext(UserContext);
+  const { login, user } = useContext(UserContext);
   const [generating, setGenerating] = useState(false);
 
   // new: verification code state + copy status
   const [verificationCode, setVerificationCode] = useState("");
   const [copied, setCopied] = useState(false);
+
+  // new: spinner state for verify process
+  const [verifying, setVerifying] = useState(false);
 
   useImperativeHandle(modalRef, () => ({
     open() {
@@ -484,7 +488,7 @@ export function VerifyModal({ modalRef, onClose }) {
     transition: "opacity 250ms ease, transform 250ms ease",
     justifyContent: "center",
     alignItems: "center",
-    pointerEvents: show ? "auto" : "none",
+    pointerEvents: show && !verifying ? "auto" : "none", // 인증 중일 때 클릭 막음
   };
 
   const generateBtnHandler = async () => {
@@ -528,17 +532,40 @@ export function VerifyModal({ modalRef, onClose }) {
       alert("클립보드 복사에 실패했습니다. 수동으로 복사해 주세요.");
     }
   };
-
   const verifyHandler = async () => {
     const usrId = user?.usrId;
-    const blogUrlInput = document.getElementById("blog-url");
-    const blogUrl = blogUrlInput ? blogUrlInput.value : "";
-    console.log(usrId, blogUrl);
-    const result = await fetchVerifyBlog(usrId, blogUrl);
-    console.log(result);
-    result.success
-      ? alert("블로그 인증에 성공했습니다!")
-      : alert("블로그 인증에 실패했습니다.");
+    const blogUrl = document.getElementById("blog-url")?.value || "";
+
+    if (!blogUrl) {
+      alert("블로그 주소를 입력해 주세요.");
+      return;
+    }
+
+    // 시작 — spinner 보이기
+    setVerifying(true);
+    try {
+      const result = await fetchVerifyBlog(usrId, blogUrl);
+      console.log(result);
+
+      if (result?.success) {
+        alert("블로그 인증에 성공했습니다!");
+        // 닫기 콜백 호출
+        setShow(false);
+        if (typeof onClose === "function") onClose();
+
+        // 갱신 시도: login 완료 후 새로고침
+        await login(); // login이 완료될 때까지 기다림
+        window.location.reload(); // 페이지 새로고침으로 ManageApp 재렌더링
+      } else {
+        alert("블로그 인증에 실패했습니다.");
+      }
+    } catch (err) {
+      console.error(err);
+      alert("블로그 인증 중 오류가 발생했습니다.");
+    } finally {
+      // 완료 — spinner 숨기기
+      setVerifying(false);
+    }
   };
 
   const modal = (
@@ -548,6 +575,7 @@ export function VerifyModal({ modalRef, onClose }) {
         style={{
           transform: show ? "translateY(0)" : "translateY(8px)",
           transition: "transform 250ms ease",
+          position: "relative", // spinner 절대배치 기준
         }}
       >
         <button
@@ -580,20 +608,23 @@ export function VerifyModal({ modalRef, onClose }) {
             display: "flex",
             gap: 8,
             alignItems: "center",
+            justifyContent: "center",
           }}
         >
           <div id="verification-code" style={{ minWidth: 220 }}>
             {verificationCode ? `인증 코드: ${verificationCode}` : ""}
           </div>
           {verificationCode && (
-            <button
-              id="copy-code"
-              className="verify-btn"
-              type="button"
-              onClick={copyCodeHandler}
-            >
-              {copied ? "복사됨" : "복사"}
-            </button>
+            <>
+              <button
+                id="copy-code"
+                className="verify-btn"
+                type="button"
+                onClick={copyCodeHandler}
+              >
+                {copied ? "복사됨!" : <FaRegCopy size={16} />}
+              </button>
+            </>
           )}
         </div>
 
@@ -610,11 +641,138 @@ export function VerifyModal({ modalRef, onClose }) {
         </button>
 
         <div id="verify-result" className="result"></div>
+
+        {/* verification spinner: 모달 하단 중앙에 표시 */}
+        {verifying && (
+          <div
+            style={{
+              position: "absolute",
+              bottom: 12,
+              left: "50%",
+              transform: "translateX(-50%)",
+              background: "rgba(255,255,255,0.95)",
+              padding: "8px 12px",
+              borderRadius: 6,
+              boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
+              display: "flex",
+              alignItems: "center",
+              gap: 8,
+              zIndex: 40,
+            }}
+          >
+            인증 진행중입니다.
+            <img
+              src="../img/verification-spinner.gif"
+              alt="Loading..."
+              style={{ width: 20, height: 20 }}
+            />
+          </div>
+        )}
       </div>
     </div>
   );
   return <>{createPortal(modal, document.querySelector("#modals"))}</>;
 }
+
+export function BlogDataDetailModal({ modalRef, onClose }) {
+  const closeModal = () => {
+    modalRef.current?.close();
+    onClose();
+  };
+  const [show, setShow] = useState(false); // 초기값 false로 변경
+  useImperativeHandle(modalRef, () => ({
+    open() {
+      setShow(true);
+    },
+    close() {
+      setShow(false);
+    },
+  }));
+
+  const modal = (
+    <div
+      style={{
+        position: "fixed",
+        top: 0,
+        left: 0,
+        width: "100%",
+        transform: show ? "translateY(0)" : "translateY(10px)",
+        transition: "opacity 250ms ease, transform 250ms ease",
+        height: "100%",
+        backgroundColor: "rgba(0, 0, 0, 0.5)", // 백드롭 추가
+        display: show ? "flex" : "none",
+        justifyContent: "center",
+        alignItems: "center",
+        zIndex: 1000,
+      }}
+      onClick={closeModal} // 백드롭 클릭 시 닫기
+    >
+      <div
+        className="modal-content"
+        style={{
+          backgroundColor: "white",
+          padding: "20px",
+          borderRadius: "8px",
+          maxWidth: "500px",
+          width: "90%",
+          position: "relative",
+          zIndex: 1001,
+          transform: show ? "translateY(0)" : "translateY(10px)",
+          transition: "transform 250ms ease",
+        }}
+        onClick={(e) => e.stopPropagation()} // 모달 내부 클릭 시 닫기 방지
+      >
+        <span
+          className="close"
+          style={{
+            position: "absolute",
+            top: "10px",
+            right: "15px",
+            cursor: "pointer",
+            fontSize: "20px",
+          }}
+          onClick={closeModal}
+        >
+          &times;
+        </span>
+        <h3>블로그 상세 통계</h3>
+        <div id="blog-detail-content">
+          {/* 모달 내용 추가 */}
+          <p>블로그 지수 상세 정보가 여기에 표시됩니다.</p>
+          <table>
+            <thead>
+              <tr>
+                <th>지표</th>
+                <th>설명</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>방문자 수</td>
+                <td>블로그를 방문한 고유 사용자 수</td>
+              </tr>
+              <tr>
+                <td>페이지 뷰</td>
+                <td>블로그 내에서 조회된 총 페이지 수</td>
+              </tr>
+              <tr>
+                <td>평균 체류 시간</td>
+                <td>사용자가 블로그에 머문 평균 시간</td>
+              </tr>
+              <tr>
+                <td>이탈률</td>
+                <td>한 페이지만 보고 블로그를 떠난 방문자의 비율</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+
+  return <>{createPortal(modal, document.querySelector("#modals"))}</>;
+}
+
 export function BlogAddressCrtfctn({
   crtfctnModalRef,
   userInfo,
