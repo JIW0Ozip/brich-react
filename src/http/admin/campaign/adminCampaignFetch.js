@@ -102,7 +102,7 @@ export const fetchApproveCampaign = async (cmpnId, adminId) => {
  * 캠페인 반려
  */
 export const fetchRejectCampaign = async (requestData) => {
-  const response = await fetch(
+  const fetchResult = await fetch(
     `${API_PORT}/api/admin/campaign-reject/${requestData.cmpnId}`,
     {
       method: "PUT",
@@ -114,11 +114,11 @@ export const fetchRejectCampaign = async (requestData) => {
     }
   );
 
-  if (!response.ok) {
-    throw new Error("서버 통신 실패");
+  if (!fetchResult.ok) {
+    throw new Error("서버와 통신에 실패했습니다.");
   }
 
-  const json = await response.json();
+  const json = await fetchResult.json();
   if (json.error) {
     throw new Error(JSON.stringify(json.error));
   }
@@ -146,12 +146,16 @@ export const fetchGetApplicants = async ({
     }
   );
 
+  if (!fetchResult.ok) {
+    throw new Error("서버와 통신에 실패했습니다.");
+  }
+
   const json = await fetchResult.json();
   if (json.error) {
     throw new Error(JSON.stringify(json.error));
   }
 
-  console.log("fetchGetApplicants", json);
+  console.log("fetchGetApplicants: ", json);
 
   return json;
 };
@@ -159,13 +163,87 @@ export const fetchGetApplicants = async ({
 /**
  * 채택자 탭
  */
+export const fetchGetAdopters = async ({
+  cmpnId,
+  sortCol = "",
+  order = "",
+  pageNo = 0,
+  searchKeyword = "",
+}) => {
+  const fetchResult = await fetch(
+    API_PORT +
+      `/api/admin/campaign-adopters?cmpnId=${cmpnId}&pageNo=${pageNo}&sortCol=${sortCol}&order=${order}&searchKeyword=${searchKeyword}`,
+    {
+      headers: {
+        Authorization: localStorage.getItem("_token_"),
+      },
+    }
+  );
+
+  if (!fetchResult.ok) {
+    throw new Error("서버와 통신에 실패했습니다.");
+  }
+
+  const json = await fetchResult.json();
+  if (json.error) {
+    throw new Error(JSON.stringify(json.error));
+  }
+
+  console.log("fetchGetAdopters: ", json);
+  return json;
+};
 
 /**
  * 채택자 탭
  * 포스트 반려 사유
  */
+export async function fetchGetReturnReasonList(postId) {
+  const fetchResult = await fetch(
+    API_PORT + `/api/admin/campaign-adopters/returnReason?postId=${postId}`,
+    {
+      headers: {
+        Authorization: localStorage.getItem("_token_"),
+      },
+    }
+  );
+
+  if (!fetchResult.ok) {
+    throw new Error("서버와 통신에 실패했습니다.");
+  }
+
+  const json = await fetchResult.json();
+  if (json.error) {
+    throw new Error(JSON.stringify(json.error));
+  }
+
+  console.log("fetchGetReturnReasonList: ", json);
+  return json.body;
+}
 
 /**
  * 채택자 탭
  * 재제출 수정 사항
  */
+export async function fetchGetReSubmitContentList(postId) {
+  const fetchResult = await fetch(
+    API_PORT +
+      `/api/admin/campaign-adopters/postReSubmitContent?postId=${postId}`,
+    {
+      headers: {
+        Authorization: localStorage.getItem("_token_"),
+      },
+    }
+  );
+
+  if (!fetchResult.ok) {
+    throw new Error("서버와 통신에 실패했습니다.");
+  }
+
+  const json = await fetchResult.json();
+  if (json.error) {
+    throw new Error(JSON.stringify(json.error));
+  }
+
+  console.log("fetchGetReSubmitContentList: ", json);
+  return json.body;
+}

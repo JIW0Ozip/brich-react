@@ -187,7 +187,7 @@ export default function AdminInqrDetail() {
     <>
       <div className="wrapper">
         <div className="admin-title">문의 상세</div>
-        <div className="container">
+        <div className="detail-container">
           <div className="detail-grid-table">
             <div className="detail-row">
               <div className="detail-header">문의 회원</div>

@@ -192,7 +192,7 @@ export default function AdminReportDetail() {
     <>
       <div className="wrapper">
         <div className="admin-title">신고 상세</div>
-        <div className="container">
+        <div className="detail-container">
           <div className="detail-info">
             {/* 신고한 회원 */}
             <div className="detail-row">

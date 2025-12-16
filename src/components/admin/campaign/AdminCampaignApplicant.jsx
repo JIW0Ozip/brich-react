@@ -15,8 +15,8 @@ function AdminApplicantHeader({
   rcrtEndDt,
   onSort,
   onSearch,
-  adptCnt,
-  rcrtPrsnn,
+  // adptCnt,
+  // rcrtPrsnn,
 }) {
   const keywordRef = useRef();
 
@@ -149,9 +149,13 @@ function AdminApplicantItem({
   adptYn,
   pnltCnt,
 }) {
+  // 신청자 블로그 지수 모달 핸들러 (TODO: merge 하고 테스트 필요할 듯)
   const handleBlogDetailClick = () => {
-    // TODO Modal.jsx ==> BlogDataDetailModal
-    window.open(`/admin/blog-info/${usrId}`, "_blank");
+    const url = `/blog-info?usrId=${usrId}&logId=${logId}`;
+    const name = `유저 정보`;
+    const option = `width=900, height=400, left=300, top=300, resizable=no`;
+
+    window.open(url, name, option);
   };
 
   return (

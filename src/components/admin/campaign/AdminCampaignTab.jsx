@@ -19,9 +19,11 @@ export default function AdminCampaignTab() {
     sttsCd === "2006" ||
     sttsCd === "2007" ||
     sttsCd === "2009";
+  // const isApplicantTabVisible = !!cmpnId; // cmpnId가 있다면 true
 
   // 채택자 탭 표시 조건
   const isAdoptersTabVisible = sttsCd === "2007" || sttsCd === "2009";
+  // const isAdoptersTabVisible = !!cmpnId; // cmpnId가 있다면 true
 
   // 절대 경로 세팅
   const URL_DETAIL = `/admin/campaign-detail/${cmpnId}`;

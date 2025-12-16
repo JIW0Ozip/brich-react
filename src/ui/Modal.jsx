@@ -27,9 +27,15 @@ import {
 } from "../http/blog/blogFetch";
 import { UserContext } from "../contexts/UserContext";
 import { fetchPutBlogAddressCertify } from "../http/admin/user/adminUserFetch.js";
-import { fetchRejectCampaign } from "../http/admin/campaign/adminCampaignFetch.js";
+import {
+  fetchGetReSubmitContentList,
+  fetchGetReturnReasonList,
+  fetchRejectCampaign,
+} from "../http/admin/campaign/adminCampaignFetch.js";
 import "@/styles/admin/admin_blog_crtfctn_modal.css";
 import "@/styles/admin/admin_campaign_reject_modal.css";
+import "@/styles/admin/admin_return_reason_modal.css";
+import adminAdopters from "../styles/admin/AdoptersPostDataModal.module.css";
 
 export function Area({ areaRef, cityList, onClose }) {
   const [show, setShow] = useState(false);
@@ -1485,4 +1491,167 @@ export function ReSubmitCampaignPost({ show, onCancel, cmpnId, onSuccess }) {
     </div>
   );
   return <>{createPortal(reSubmitPost, document.querySelector("#modals"))}</>;
+}
+
+/**
+ * 캠페인 채택자 탭 - 반려 사유, 재제출 이력 모달
+ */
+export function AdoptersPostDataModal({ modalRef }) {
+  const [show, setShow] = useState(false);
+  const [modalTitle, setModalTitle] = useState(""); // 모달 제목 상태
+  const [contentList, setContentList] = useState(null); // 내용 리스트 상태
+  const [loading, setLoading] = useState(false); // 로딩 상태
+  const [type, setType] = useState(null); // 모달 타입 (RETURN / RESUBMIT)
+  const [logId, setLogId] = useState(""); // 사용자 ID (모달 제목에 사용)
+
+  useImperativeHandle(modalRef, () => ({
+    open({ type, postId, blgUsrId, currentLogId }) {
+      // 상태 설정
+      setShow(true);
+      setLoading(true);
+      setType(type);
+      setLogId(currentLogId);
+
+      // 제목 설정
+      const titleText =
+        type === "RETURN"
+          ? `${currentLogId}의 반려 사유`
+          : `${currentLogId}의 재제출 내용`;
+      setModalTitle(titleText);
+
+      // 데이터 Fetch
+      fetchData(type, postId);
+    },
+
+    close() {
+      setShow(false);
+      setModalTitle("");
+      setContentList(null);
+      setType(null);
+      setLogId("");
+    },
+  }));
+
+  const handleClose = () => {
+    modalRef.current?.close();
+  };
+
+  // 반려 사유 / 재제출 이력 fetch
+  const fetchData = async (type, postId) => {
+    let fetchPromise; // 호출할 비동기 함수를 담을 변수
+
+    try {
+      if (type === "RETURN") {
+        // RETURN ==> 반려 사유
+        fetchPromise = fetchGetReturnReasonList(postId);
+      } else if (type === "RESUBMIT") {
+        // RESUBMIT ==> 재제출 이력
+        fetchPromise = fetchGetReSubmitContentList(postId);
+      } else {
+        throw new Error("모달 타입을 식별할 수 없습니다.");
+      }
+
+      // 선택된 fetch 함수 실행
+      const fetchResult = await fetchPromise;
+
+      setContentList(fetchResult);
+    } catch (e) {
+      console.error("모달 데이터 로드 오류:", e);
+      setContentList([]); // 오류 발생 시 빈 배열로 설정
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const modalStyle = {
+    display: show ? "flex" : "none",
+  };
+
+  const adopters = (
+    <div
+      id="adopters-modal"
+      style={modalStyle}
+      // 배경 눌러 모달 닫기
+      onClick={(event) => {
+        if (event.target.id === "adopters-modal") {
+          handleClose();
+        }
+      }}
+    >
+      <div
+        id="modal-container"
+        // 모달 내용 클릭 시 닫히지 않도록
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div id="modal-title-area">
+          <span id="modal-title">{modalTitle}</span>
+        </div>
+
+        <div id="modal-content-area-adopter">
+          {loading ? (
+            <div className={adminAdopters["modal-content-box"]}>
+              데이터 불러오는 중...
+            </div>
+          ) : (
+            <>
+              {contentList && contentList.length > 0 ? (
+                contentList.map((content, index) => {
+                  const contentText =
+                    type === "RETURN"
+                      ? content.postRtrnRsn
+                      : content.postSubmitChgCn;
+
+                  return (
+                    <div
+                      key={index}
+                      className={adminAdopters["modal-content-block"]}
+                    >
+                      <div className={adminAdopters["modal-content-box"]}>
+                        {contentText || "내용 없음"}
+                      </div>
+                      <div className={adminAdopters["crt-dt"]}>
+                        {content.crtDt}
+                      </div>
+
+                      {/* 첨부 파일 영역 */}
+                      {content.fileList && content.fileList.length > 0 && (
+                        <div className={adminAdopters["file-area"]}>
+                          <div className={adminAdopters["file-text"]}>
+                            첨부 파일
+                          </div>
+                          {content.fileList.map((file) => (
+                            <a
+                              key={file.flId}
+                              className={adminAdopters["file-link"]}
+                              onClick={() =>
+                                handleFileDownload(content.postRtrnHistId, file)
+                              }
+                            >
+                              &#128196; {file.flNm}
+                            </a>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })
+              ) : (
+                <div className={adminAdopters["modal-content-box"]}>
+                  이력이 존재하지 않습니다.
+                </div>
+              )}
+            </>
+          )}
+        </div>
+
+        <div id="modal-button-area">
+          <button type="button" id="modal-close-btn" onClick={handleClose}>
+            닫기
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+
+  return <>{createPortal(adopters, document.querySelector("#modals"))}</>;
 }

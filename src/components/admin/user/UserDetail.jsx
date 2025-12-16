@@ -327,7 +327,7 @@ export default function UserDetail() {
     <>
       <div className="wrapper">
         <div className="admin-title">회원 상세</div>
-        <div className="container">
+        <div className="detail-container">
           <div className="detail-info">
             <div className="detail-row">
               <div className="detail-key">아이디</div>
