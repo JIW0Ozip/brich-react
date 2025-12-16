@@ -1,11 +1,11 @@
-// SubscriptionInfo.jsx
 import { useEffect, useState } from "react";
 import { fetchGetSubscriptionInfo } from "../../http/user/userFetch";
 import { useNavigate } from "react-router-dom";
 
 export default function SubscriptionInfo() {
   const [subInfo, setSubInfo] = useState(null);
-  const [hasSubscription, setHasSubscription] = useState(false);
+  const [hasSubscription, setHasSubscription] = useState(null);
+  const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -19,9 +19,12 @@ export default function SubscriptionInfo() {
         if (expireDate) {
           setHasSubscription(expireDate > now);
         }
+        setLoading(false);
       }
     })();
   }, []);
+
+  if (loading) return null;
 
   return hasSubscription ? (
     <div className="sub-wrapper">
