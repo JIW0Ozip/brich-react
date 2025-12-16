@@ -2,9 +2,14 @@ import { useContext, useState } from "react";
 import { UserContext } from "../../../contexts/UserContext";
 import { fetchApplyCampaign } from "../../../http/campaign/campaignFetch";
 
-export default function CampaignRightBar({ detail }) {
+export default function CampaignRightBar({
+  detail,
+  setShowModal,
+  setReShowModal,
+}) {
   const { user } = useContext(UserContext);
   const roles = user?.roles || [];
+
   function isApplied(adptYn) {
     if (adptYn === "N") {
       return true;
@@ -188,6 +193,7 @@ export default function CampaignRightBar({ detail }) {
               <div
                 className="right-bar-bottom middle-center cursor-pointer status--draft status--"
                 data-campaign-id={`${detail.cmpnId}`}
+                onClick={() => setShowModal(true)}
               >
                 포스팅 제출하기
               </div>
@@ -215,6 +221,7 @@ export default function CampaignRightBar({ detail }) {
                 <div
                   className="right-bar-bottom middle-center status--rejected cursor-pointer status--"
                   data-campaign-id={detail.cmpnId}
+                  onClick={() => setReShowModal(true)}
                 >
                   다시 제출하기
                 </div>

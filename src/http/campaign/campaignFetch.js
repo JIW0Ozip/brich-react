@@ -193,6 +193,14 @@ function createAuthHeaders() {
   return headers;
 }
 
+function createAuthHeadersForMultipart() {
+  const token = localStorage.getItem("_token_");
+  return {
+    Authorization: `Bearer ${token}`,
+    // Content-Type 넣지 않기
+  };
+}
+
 // 캠페인 메인 목록 가져오기
 export const fetchGetCampaignMain = async ({
   category,
@@ -426,3 +434,21 @@ export const fetchRePostSubmit = async ({
 
   return json.body;
 };
+
+// export const fetchRePostSubmit = async ({ postSubmitChgCn, postUrl, postTitle, cmpnId, files }) => {
+//   const form = new FormData();
+//   form.append("postSubmitChgCn", postSubmitChgCn ?? "");
+//   form.append("postUrl", postUrl ?? "");
+//   form.append("postTitle", postTitle ?? "");
+//   form.append("cmpnId", cmpnId ?? "");
+//   (files || []).forEach((f) => form.append("file", f));
+
+//   const res = await fetch(`${API_PORT}/api/v1/campaign/blgr/repstsubmit`, {
+//     method: "POST",
+//     headers: createAuthHeadersForMultipart(),
+//     body: form,
+//   });
+
+//   if (!res.ok) throw new Error("서버와 통신에 실패했습니다.");
+//   return await res.json();
+// };

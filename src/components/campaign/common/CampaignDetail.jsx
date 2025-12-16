@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from "react";
+import { useCallback, useContext, useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { fetchGetCampaignDetail } from "../../../http/campaign/campaignFetch.js";
 import CampaignRightBar from "./CampaignRightBar";
@@ -8,8 +8,14 @@ import { CampaignContext } from "../../../contexts/CampaignContext.jsx";
 import { UserContext } from "../../../contexts/UserContext.jsx";
 import FavByUser from "./FavByUser.jsx";
 import KakaoMap from "../../common/KakaoMap.jsx";
+import {
+  ReSubmitCampaignPost,
+  SubmitCampaignPost,
+} from "../../../ui/Modal.jsx";
 
 export default function CampaignDetail() {
+  const [showSubmitPostModal, setShowSubmitPostModal] = useState(false);
+  const [showReSubmitPostModal, setShowReSubmitPostModal] = useState(false);
   const { user } = useContext(UserContext);
   const roles = user?.roles || [];
 
@@ -17,15 +23,23 @@ export default function CampaignDetail() {
   const location = useLocation();
   const cmpnId = location.state?.cmpnId ?? null;
   // const campaignInfo = useContext(CampaignContext);
+  const refreshDetail = useCallback(async () => {
+    if (!cmpnId) return;
+    const newDetail = await fetchGetCampaignDetail({ cmpnId });
+    setDetail(newDetail);
+  }, [cmpnId]);
 
   useEffect(() => {
-    (async () => {
-      const detail = await fetchGetCampaignDetail({ cmpnId });
-      console.log(detail.crtDt + "============");
-      // campaignInfo.init(detail);
-      setDetail(detail);
-    })();
-  }, [cmpnId]);
+    refreshDetail();
+  }, [refreshDetail]);
+
+  // useEffect(() => {
+  //   (async () => {
+  //     const detail = await fetchGetCampaignDetail({ cmpnId });
+  //     // campaignInfo.init(detail);
+  //     setDetail(detail);
+  //   })();
+  // }, [cmpnId]);
 
   if (!detail) {
     return <div> 로딩중 ... </div>;
@@ -143,125 +157,30 @@ export default function CampaignDetail() {
             </div>
             <div className="cmpn-rightbar-area">
               <div className="right-bar">
-                <CampaignRightBar detail={detail} />
+                <CampaignRightBar
+                  detail={detail}
+                  setShowModal={setShowSubmitPostModal}
+                  setReShowModal={setShowReSubmitPostModal}
+                />
               </div>
             </div>
           </div>
         </div>
       </div>
-      <form className="submit-modal-form display-none">
-        <div className="submit-modal-area" data-cmpn-id={`${detail.cmpnId}`}>
-          <div className="submit-modal">
-            <div className="submit-modal-title height-center">포스팅 입력</div>
-            <div className="submit-modal-field middle-center">
-              <label className="submit-modal-label" htmlFor="post-title">
-                포스팅 제목
-              </label>
-              <input
-                className="submit-modal-input"
-                id="post-title"
-                type="text"
-                name="postTitle"
-              />
-            </div>
-            <div className="submit-modal-field middle-center">
-              <label className="submit-modal-label" htmlFor="post-url">
-                포스팅 주소
-              </label>
-              <input
-                className="submit-modal-input"
-                id="post-url"
-                type="url"
-                placeholder="https://"
-                name="postUrl"
-              />
-            </div>
-            <div className="submit-modal-actions flex-row">
-              <div className="submit-modal-btn submit-modal-btn-close middle-center">
-                닫기
-              </div>
-              <div className="submit-modal-btn submit-modal-btn-ok middle-center">
-                제출
-              </div>
-            </div>
-          </div>
-        </div>
-      </form>
-
-      <form
-        className="re-submit-modal-form display-none"
-        enctype="multipart/form-data"
-      >
-        <div className="submit-modal-area" data-cmpn-id={`${detail.cmpnId}`}>
-          <div className="submit-modal">
-            <div className="submit-modal-title height-center">
-              포스팅 재 제출
-            </div>
-            <div className="submit-modal-field middle-center re-submit-area">
-              <label className="submit-modal-label" htmlFor="re-post-cn">
-                수정된 내용
-              </label>
-              <textarea
-                className="submit-modal-input re-submit-cn"
-                id="re-post-cn"
-                name="postSubmitChgCn"
-              ></textarea>
-            </div>
-            <div className="submit-modal-field middle-center">
-              <label className="submit-modal-label" htmlFor="re-post-title">
-                포스팅 제목
-              </label>
-              <input
-                className="submit-modal-input"
-                id="re-post-title"
-                type="text"
-                name="postTitle"
-              />
-            </div>
-            <div className="submit-modal-field middle-center">
-              <label className="submit-modal-label" htmlFor="re-post-url">
-                포스팅 주소
-              </label>
-              <input
-                className="submit-modal-input"
-                id="re-post-url"
-                type="url"
-                placeholder="https://"
-                name="postUrl"
-              />
-            </div>
-            <div className="submit-modal-field middle-center">
-              <label className="submit-modal-label" htmlFor="re-post-file">
-                파일추가
-              </label>
-              <div className="submit-modal-file">
-                <input
-                  type="file"
-                  id="file-input"
-                  name="file"
-                  multiple
-                  style={{ display: "none" }}
-                />
-                <img
-                  className="file-insert"
-                  id="re-post-file"
-                  src="/img/file.png"
-                  alt="파일 추가"
-                />
-              </div>
-            </div>
-            <div className="submit-modal-actions flex-row">
-              <div className="re-submit-modal-btn submit-modal-btn-close middle-center">
-                닫기
-              </div>
-              <div className="submit-modal-btn re-submit-modal-btn-ok middle-center">
-                제출
-              </div>
-            </div>
-          </div>
-        </div>
-      </form>
-
+      {/* 포스팅 제출 모달 */}
+      <SubmitCampaignPost
+        show={showSubmitPostModal}
+        onCancel={() => setShowSubmitPostModal(false)}
+        cmpnId={detail?.cmpnId}
+        onSuccess={refreshDetail}
+      />
+      {/* 포스팅 재제출 모달 */}
+      {/* <ReSubmitCampaignPost
+        show={showReSubmitPostModal}
+        onCancel={() => setShowReSubmitPostModal(false)}
+        cmpnId={detail?.cmpnId}
+        onSuccess={refreshDetail}
+      /> */}
       {/* <jsp:include page="/WEB-INF/views/layout/footer.jsp"/> */}
     </>
   );

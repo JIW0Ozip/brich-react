@@ -11,7 +11,9 @@ import {
 import {
   fetchGetDistrict,
   fetchPostPostDeny,
+  fetchPostSubmit,
   fetchPutPostApprove,
+  fetchRePostSubmit,
 } from "../http/campaign/campaignFetch";
 import { useDispatch, useSelector } from "react-redux";
 import { actionTypes } from "../store/redux/AreaReduxStore";
@@ -724,4 +726,198 @@ export function ChatRoomLeaveModal({ show, onCancel, onConfirm }) {
   );
 
   return <>{createPortal(leaveConfirm, document.querySelector("#modals"))}</>;
+}
+
+export function SubmitCampaignPost({ show, onCancel, cmpnId, onSuccess }) {
+  const [postTitle, setPostTitle] = useState("");
+  const [postUrl, setPostUrl] = useState("");
+  if (!show) return null;
+
+  const handleSave = async () => {
+    // 유효성 검사 시작
+    if (postTitle === "") {
+      if (!confirm("포스팅 제목이 비어있습니다.\n이대로 진행하시겠습니까?")) {
+        return;
+      }
+    }
+    if (postUrl === "") {
+      if (!confirm("포스팅 주소가 비어있습니다.\n이대로 진행하시겠습니까?")) {
+        return;
+      }
+    }
+
+    // fetch 호출
+    try {
+      await fetchPostSubmit({ postUrl, postTitle, cmpnId });
+      onSuccess?.();
+    } catch (error) {
+      alert("포스팅 제출 실패: " + error);
+    } finally {
+      onCancel();
+    }
+  };
+
+  const SubmitPost = (
+    <div className="submit-modal-form">
+      <div className="submit-modal-area">
+        <div className="submit-modal">
+          <div className="submit-modal-title height-center">포스팅 입력</div>
+          <div className="submit-modal-field middle-center">
+            <label className="submit-modal-label" htmlFor="post-title">
+              포스팅 제목
+            </label>
+            <input
+              className="submit-modal-input"
+              id="post-title"
+              type="text"
+              name="postTitle"
+              onChange={(e) => setPostTitle(e.target.value)}
+            />
+          </div>
+          <div className="submit-modal-field middle-center">
+            <label className="submit-modal-label" htmlFor="post-url">
+              포스팅 주소
+            </label>
+            <input
+              className="submit-modal-input"
+              id="post-url"
+              type="url"
+              placeholder="https://"
+              name="postUrl"
+              onChange={(e) => setPostUrl(e.target.value)}
+            />
+          </div>
+          <div className="submit-modal-actions flex-row">
+            <div
+              className="submit-modal-btn submit-modal-btn-close middle-center"
+              onClick={onCancel}
+            >
+              닫기
+            </div>
+            <div
+              className="submit-modal-btn submit-modal-btn-ok middle-center"
+              onClick={handleSave}
+            >
+              제출
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+  return <>{createPortal(SubmitPost, document.querySelector("#modals"))}</>;
+}
+export function ReSubmitCampaignPost({ show, onCancel, cmpnId, onSuccess }) {
+  const [postTitle, setPostTitle] = useState("");
+  const [postUrl, setPostUrl] = useState("");
+  const [postSubmitChgCn, setPostSubmitChgCn] = useState("");
+
+  if (!show) return null;
+
+  const handleSave = async () => {
+    // 유효성 검사 시작
+    if (postTitle === "") {
+      if (!confirm("포스팅 제목이 비어있습니다.\n이대로 진행하시겠습니까?")) {
+        return;
+      }
+    }
+    if (postUrl === "") {
+      if (!confirm("포스팅 주소가 비어있습니다.\n이대로 진행하시겠습니까?")) {
+        return;
+      }
+    }
+    if (postSubmitChgCn === "") {
+      if (!confirm("포스팅 주소가 비어있습니다.\n이대로 진행하시겠습니까?")) {
+        return;
+      }
+    }
+
+    // fetch 호출
+    try {
+      await fetchRePostSubmit({ postSubmitChgCn, postUrl, postTitle, cmpnId });
+      onSuccess?.();
+    } catch (error) {
+      alert("포스팅 제출 실패: " + error);
+    } finally {
+      onCancel();
+    }
+  };
+  const reSubmitPost = (
+    <div className="re-submit-modal-form" enctype="multipart/form-data">
+      <div className="submit-modal-area">
+        <div className="submit-modal">
+          <div className="submit-modal-title height-center">포스팅 재 제출</div>
+          <div className="submit-modal-field middle-center re-submit-area">
+            <label className="submit-modal-label" htmlFor="re-post-cn">
+              수정된 내용
+            </label>
+            <textarea
+              className="submit-modal-input re-submit-cn"
+              id="re-post-cn"
+              name="postSubmitChgCn"
+              onChange={(e) => setPostSubmitChgCn(e.target.value)}
+            ></textarea>
+          </div>
+          <div className="submit-modal-field middle-center">
+            <label className="submit-modal-label" htmlFor="re-post-title">
+              포스팅 제목
+            </label>
+            <input
+              className="submit-modal-input"
+              id="re-post-title"
+              type="text"
+              name="postTitle"
+              onChange={(e) => setPostTitle(e.target.value)}
+            />
+          </div>
+          <div className="submit-modal-field middle-center">
+            <label className="submit-modal-label" htmlFor="re-post-url">
+              포스팅 주소
+            </label>
+            <input
+              className="submit-modal-input"
+              id="re-post-url"
+              type="url"
+              placeholder="https://"
+              name="postUrl"
+              onChange={(e) => setPostUrl(e.target.value)}
+            />
+          </div>
+          <div className="submit-modal-field middle-center">
+            <label className="submit-modal-label" htmlFor="re-post-file">
+              파일추가
+            </label>
+            <div className="submit-modal-file">
+              <input
+                type="file"
+                multiple
+                // onChange={(e) => setFiles(Array.from(e.target.files || []))}
+              />
+              <img
+                className="file-insert"
+                id="re-post-file"
+                src="/img/file.png"
+                alt="파일 추가"
+              />
+            </div>
+          </div>
+          <div className="submit-modal-actions flex-row">
+            <div
+              className="re-submit-modal-btn submit-modal-btn-close middle-center"
+              onClick={onCancel}
+            >
+              닫기
+            </div>
+            <div
+              className="submit-modal-btn re-submit-modal-btn-ok middle-center"
+              onClick={handleSave}
+            >
+              제출
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+  return <>{createPortal(reSubmitPost, document.querySelector("#modals"))}</>;
 }
