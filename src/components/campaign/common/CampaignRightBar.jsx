@@ -1,10 +1,10 @@
-import { useContext } from "react";
+import { useContext, useState } from "react";
 import { UserContext } from "../../../contexts/UserContext";
+import { fetchApplyCampaign } from "../../../http/campaign/campaignFetch";
 
 export default function CampaignRightBar({ detail }) {
   const { user } = useContext(UserContext);
   const roles = user?.roles || [];
-
   function isApplied(adptYn) {
     if (adptYn === "N") {
       return true;
@@ -12,6 +12,13 @@ export default function CampaignRightBar({ detail }) {
       return false;
     }
   }
+
+  const [checkYn, setCheckYn] = useState(isApplied(detail.adptYn));
+  function changeAdpt() {
+    setCheckYn(!checkYn);
+    fetchApplyCampaign({ cmpnId: detail?.cmpnId });
+  }
+
   function addDaysToMmDd(mmdd, days) {
     if (!mmdd) return "";
 
@@ -28,6 +35,7 @@ export default function CampaignRightBar({ detail }) {
 
     return `${m}-${d}`;
   }
+  // if (!detail?.cmpnId) return null;
   return (
     <>
       <div className="right-bar-top">
@@ -70,6 +78,7 @@ export default function CampaignRightBar({ detail }) {
       {/* <!-- 신청 버튼 영역 --> */}
       {(roles.includes("ROLE_BLG") || roles.includes("ROLE_BLG_SUB")) &&
         !roles.includes("ROLE_ADMIN") &&
+        detail?.sttsCd !== "2006" &&
         !detail?.pstSttsCd && (
           <>
             {/* <div className="right-bar-bottom"> 							<h3>📊 참여자 블로그 지수 비교</h3>
@@ -128,24 +137,37 @@ export default function CampaignRightBar({ detail }) {
 							    }
 							  });
 							</script></div> */}
-            <c:set var="isApplied" value="${detail.adptYn eq 'N'}" />
             <div
               className={`right-bar-bottom apply-cancel-blg middle-center ${
-                isApplied(detail.adptYn) ? "display-none" : ""
+                checkYn ? "display-none" : ""
               }`}
               data-campaign-id={`${detail.cmpnId}`}
+              onClick={() => changeAdpt()}
             >
               신청취소
             </div>
             <div
               className={`right-bar-bottom apply-blg middle-center ${
-                isApplied(detail.adptYn) ? "" : "display-none"
+                checkYn ? "" : "display-none"
               }`}
               data-campaign-id={`${detail.cmpnId}`}
+              onClick={() => changeAdpt()}
             >
               신청하기
             </div>
           </>
+        )}
+
+      {(roles.includes("ROLE_BLG") || roles.includes("ROLE_BLG_SUB")) &&
+        !roles.includes("ROLE_ADMIN") &&
+        detail?.sttsCd === "2006" &&
+        !detail?.pstSttsCd && (
+          <div
+            className="right-bar-bottom middle-center status--review status--"
+            data-campaign-id={`${detail.cmpnId}`}
+          >
+            선정중
+          </div>
         )}
 
       {!user && (

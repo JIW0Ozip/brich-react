@@ -598,3 +598,6 @@
 .caret-down.caret-open {
   transform: rotate(-180deg);
 }
+.right-bar-bottom {
+  cursor: pointer;
+}
