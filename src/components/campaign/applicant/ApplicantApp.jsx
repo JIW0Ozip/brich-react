@@ -64,9 +64,18 @@ export default function ApplicantApp() {
 
   const onClickAdoptHandler = async (params) => {
     params["usrId"] = user.usrId;
-    const fetchResult = await fetchPutAdopt(params);
-    if (fetchResult) {
-      setIsChangeAdopt(true);
+    try {
+      const fetchResult = await fetchPutAdopt(params);
+      if (fetchResult) {
+        setIsChangeAdopt(true);
+      }
+    } catch (e) {
+      if (e.message.startsWith("{")) {
+        const errors = JSON.parse(e.message).error;
+        console.log(errors.message);
+      } else {
+        console.log(e);
+      }
     }
   };
 

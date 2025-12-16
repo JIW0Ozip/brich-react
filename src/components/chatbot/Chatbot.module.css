@@ -57,14 +57,16 @@
 
     & > textarea {
       flex-grow: 1;
-      border-radius: 5px;
+      border-top-left-radius: 5px;
+      border-bottom-left-radius: 5px;
       resize: none;
     }
 
     & > button {
       width: 50px;
       height: 100%;
-      border-radius: 5px;
+      border-top-right-radius: 5px;
+      border-bottom-right-radius: 5px;
       background-color: #5a67ba;
       color: #fff;
     }

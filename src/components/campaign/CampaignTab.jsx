@@ -8,9 +8,11 @@ export default function CampaignTab({ campaignInfo }) {
       <ul>
         <li>
           <NavLink
-            to={`/campaign/main/detail`}
+            to="/campaign/main/detail"
             state={{ cmpnInfo: campaignInfo, cmpnId: campaignInfo.cmpnId }}
-            className={({ isActive }) => (isActive ? "active" : "")}
+            className={({ isActive }) =>
+              isActive ? campaignTabStyle.active : ""
+            }
           >
             {campaignInfo.cmpnTitle}
           </NavLink>
@@ -20,7 +22,9 @@ export default function CampaignTab({ campaignInfo }) {
             <NavLink
               to="/campaign/adopt"
               state={{ cmpnInfo: campaignInfo }}
-              className={({ isActive }) => (isActive ? "active" : "")}
+              className={({ isActive }) =>
+                isActive ? campaignTabStyle.active : ""
+              }
             >
               채택
             </NavLink>
@@ -30,7 +34,9 @@ export default function CampaignTab({ campaignInfo }) {
             <NavLink
               to="/campaign/applicant"
               state={{ cmpnInfo: campaignInfo }}
-              className={({ isActive }) => (isActive ? "active" : "")}
+              className={({ isActive }) =>
+                isActive ? campaignTabStyle.active : ""
+              }
             >
               신청자 목록
             </NavLink>
@@ -41,7 +47,9 @@ export default function CampaignTab({ campaignInfo }) {
           <NavLink
             to="/campaign/deny-history"
             state={{ cmpnInfo: campaignInfo }}
-            className={({ isActive }) => (isActive ? "active" : "")}
+            className={({ isActive }) =>
+              isActive ? campaignTabStyle.active : ""
+            }
           >
             반려 기록
           </NavLink>

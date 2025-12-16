@@ -49,8 +49,18 @@ export default function CampaignWrite({ isModify = false }) {
     if (isModify) {
       (async () => {
         const cmpnId = location.state?.cmpnId;
-        const fetchResult = await fetchGetModify(cmpnId);
-        setCommon(fetchResult.common);
+        let fetchResult = null;
+        try {
+          fetchResult = await fetchGetModify(cmpnId);
+          setCommon(fetchResult.common);
+        } catch (e) {
+          if (e.message.startsWith("{")) {
+            const errors = JSON.parse(e.message).error;
+            console.log(errors.message);
+          } else {
+            console.log(e);
+          }
+        }
         inputRef.current.cmpnTitle.value = fetchResult.campaign.cmpnTitle;
         // inputRef.current.category = fetchResult.campaign.ctgCd;
         inputRef.current.rdAdrs.value = fetchResult.campaign.rdAdrs;
@@ -69,8 +79,17 @@ export default function CampaignWrite({ isModify = false }) {
       })();
     } else {
       (async () => {
-        const com = await fetchGetCreatePage();
-        setCommon(com);
+        try {
+          const com = await fetchGetCreatePage();
+          setCommon(com);
+        } catch (e) {
+          if (e.message.startsWith("{")) {
+            const errors = JSON.parse(e.message).error;
+            console.log(errors.message);
+          } else {
+            console.log(e);
+          }
+        }
       })();
     }
   }, []);
@@ -149,9 +168,27 @@ export default function CampaignWrite({ isModify = false }) {
         const state = location.state;
         formData.append("prevCmpnId", state.cmpnId);
         formData.append("sttsCd", state.cmpnCdId);
-        fetchResult = await fetChPostCampaignModify(formData);
+        try {
+          fetchResult = await fetChPostCampaignModify(formData);
+        } catch (e) {
+          if (e.message.startsWith("{")) {
+            const errors = JSON.parse(e.message).error;
+            console.log(errors.message);
+          } else {
+            console.log(e);
+          }
+        }
       } else {
-        fetchResult = await fetchPostCampaignWrite(formData);
+        try {
+          fetchResult = await fetchPostCampaignWrite(formData);
+        } catch (e) {
+          if (e.message.startsWith("{")) {
+            const errors = JSON.parse(e.message).error;
+            console.log(errors.message);
+          } else {
+            console.log(e);
+          }
+        }
       }
 
       if (fetchResult) {
@@ -177,14 +214,23 @@ export default function CampaignWrite({ isModify = false }) {
       formData.append("sttsCd", state.cmpnCdId);
     }
 
-    const fetchResult = await fetchPostCampaignTemporary(formData);
+    try {
+      const fetchResult = await fetchPostCampaignTemporary(formData);
 
-    if (fetchResult) {
-      navi("/campaign/list");
-    } else {
-      alert("생성에 실패했습니다. 다시 시도해주세요.");
-      for (let key of formData.keys()) {
-        formData.delete(key);
+      if (fetchResult) {
+        navi("/campaign/list");
+      } else {
+        alert("생성에 실패했습니다. 다시 시도해주세요.");
+        for (let key of formData.keys()) {
+          formData.delete(key);
+        }
+      }
+    } catch (e) {
+      if (e.message.startsWith("{")) {
+        const errors = JSON.parse(e.message).error;
+        console.log(errors.message);
+      } else {
+        console.log(e);
       }
     }
   };

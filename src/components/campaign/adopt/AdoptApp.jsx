@@ -50,8 +50,17 @@ export default function AdoptApp() {
       denyCount,
       pstSttsCd,
     });
-    const fetchResult = await fetchGetPostDenyHistories({ cmpnPstAdptId });
-    setDenyHist(fetchResult);
+    try {
+      const fetchResult = await fetchGetPostDenyHistories({ cmpnPstAdptId });
+      setDenyHist(fetchResult);
+    } catch (e) {
+      if (e.message.startsWith("{")) {
+        const errors = JSON.parse(e.message).error;
+        console.log(errors.message);
+      } else {
+        console.log(e);
+      }
+    }
   };
 
   const onCloseModalHandler = () => {
@@ -66,13 +75,22 @@ export default function AdoptApp() {
 
   useEffect(() => {
     (async () => {
-      const fetchResult = await fetchGetAdopts({
-        cmpnId: cmpnInfo.cmpnId,
-        sortCol,
-        order,
-        pageNo,
-      });
-      setAdoptList(fetchResult);
+      try {
+        const fetchResult = await fetchGetAdopts({
+          cmpnId: cmpnInfo.cmpnId,
+          sortCol,
+          order,
+          pageNo,
+        });
+        setAdoptList(fetchResult);
+      } catch (e) {
+        if (e.message.startsWith("{")) {
+          const errors = JSON.parse(e.message).error;
+          console.log(errors.message);
+        } else {
+          console.log(e);
+        }
+      }
     })();
   }, [sortCol, order, pageNo, isPostResponse]);
 

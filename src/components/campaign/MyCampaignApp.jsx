@@ -52,18 +52,36 @@ export default function MyCamapignApp({ isDeny = false }) {
   useEffect(() => {
     if (isDeny === true) {
       (async () => {
-        const fetchResult = await fetchGetCampaignDenyHistory(cmpnId);
-        setCampaign(fetchResult);
+        try {
+          const fetchResult = await fetchGetCampaignDenyHistory(cmpnId);
+          setCampaign(fetchResult);
+        } catch (e) {
+          if (e.message.startsWith("{")) {
+            const errors = JSON.parse(e.message).error;
+            console.log(errors);
+          } else {
+            console.log(e);
+          }
+        }
       })();
     } else {
       (async () => {
-        const fetchResult = await fetchGetMyCampaigns({
-          usrId: user?.usrId,
-          pageNo,
-          searchKeyword: keyword,
-          filter,
-        });
-        setCampaign(fetchResult);
+        try {
+          const fetchResult = await fetchGetMyCampaigns({
+            usrId: user?.usrId,
+            pageNo,
+            searchKeyword: keyword,
+            filter,
+          });
+          setCampaign(fetchResult);
+        } catch (e) {
+          if (e.message.startsWith("{")) {
+            const errors = JSON.parse(e.message).error;
+            console.log(errors.message);
+          } else {
+            console.log(e);
+          }
+        }
       })();
     }
   }, [pageNo, keyword, filter, user, isDeny]);

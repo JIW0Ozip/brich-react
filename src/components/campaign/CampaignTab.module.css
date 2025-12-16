@@ -15,12 +15,12 @@
       & > a {
         height: 100%;
         color: #333;
+        height: 100%;
       }
-
-      & > a.active {
-        border-bottom: 3px solid #333;
-        color: #333;
-      }
+    }
+    li:has(.active) {
+      border-bottom: 5px solid #5a6acf;
+      color: #333;
     }
   }
 }
