@@ -46,6 +46,12 @@ import SubscriptionInfo from "../components/user/SubscriptionInfo.jsx";
 import AccountPasswordReset from "../components/user/AccountPasswordReset.jsx";
 import AccountInfo from "../components/user/AccountInfo.jsx";
 import OAuthAdvertiserRegist from "../components/user/OAuthAdvertiserRegist.jsx";
+import AdminReportList from "../components/admin/report/AdminReportList.jsx";
+import AdminReportDetail from "../components/admin/report/AdminReportDetail.jsx";
+import AdminCampaignMain from "../components/admin/campaign/AdminCampaignMain.jsx";
+import AdminCampaignDetail from "../components/admin/campaign/AdminCampaignDetail.jsx";
+import AdminCampaignApplicant from "../components/admin/campaign/AdminCampaignApplicant.jsx";
+import AdminCampaignAdopters from "../components/admin/campaign/AdminCampaignAdopters.jsx";
 
 const routes = createBrowserRouter([
   {
@@ -234,7 +240,33 @@ const routes = createBrowserRouter([
           { path: "user-detail/:usrId", element: <UserDetail /> },
           { path: "inqr-list", element: <AdminInqrList /> },
           { path: "inqr-detail/:inqrId", element: <AdminInqrDetail /> },
-          { path: "campaign-detail/:cmpnId", element: "<CampaignDetail />" },
+          { path: "report-list", element: <AdminReportList /> },
+          { path: "report-detail/:rptId", element: <AdminReportDetail /> },
+          { path: "campaign-list", element: <AdminCampaignMain /> },
+          {
+            path: "campaign-detail/:cmpnId",
+            element: (
+              <CampaignContextProvider>
+                <AdminCampaignDetail />
+              </CampaignContextProvider>
+            ),
+          },
+          {
+            path: "campaign-applicant/:cmpnId",
+            element: (
+              <CampaignContextProvider>
+                <AdminCampaignApplicant />
+              </CampaignContextProvider>
+            ),
+          },
+          {
+            path: "campaign-adopters/:cmpnId",
+            element: (
+              <CampaignContextProvider>
+                <AdminCampaignAdopters />
+              </CampaignContextProvider>
+            ),
+          },
           { path: "category-manage", element: <CategoryManage /> },
         ],
       },
