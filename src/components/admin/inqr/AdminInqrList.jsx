@@ -1,18 +1,10 @@
-import { useContext, useEffect, useState } from "react";
-import { UserContext } from "../../../contexts/UserContext";
+import { useEffect, useState } from "react";
 import "@/styles/admin/admin_list.css";
 import { fetchGetInqrList } from "../../../http/admin/inqr/adminInqrFetch";
 import { Link } from "react-router-dom";
 
 export default function AdminInqrList() {
   console.log("AdminInqrList 렌더링 완료");
-
-  const { login, user } = useContext(UserContext);
-
-  const token = localStorage.getItem("_token_");
-  if (token && !user) {
-    login();
-  }
 
   // 리스트 상태
   const [inqrList, setInqrList] = useState([]);

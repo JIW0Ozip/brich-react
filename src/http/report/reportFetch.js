@@ -78,6 +78,9 @@ export const fetchCreateReport = async (formData) => {
   }
 
   const json = await fetchResult.json();
+  if (json.error) {
+    throw new Error(JSON.stringify(json.error));
+  }
 
   return json.body;
 };

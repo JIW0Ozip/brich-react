@@ -28,6 +28,7 @@
   text-decoration: none;
   cursor: pointer;
   transition: all 0.2s;
+  font-weight: 600;
 }
 
 .paginator li a:hover,
@@ -41,11 +42,12 @@
   background-color: #7b61ff;
   color: #fff;
   border-color: #7b61ff;
+  font-weight: 600;
 }
 
-.paginator li:first-child a,
+/* .paginator li:first-child a,
 .paginator li:first-child div,
 .paginator li:last-child a,
 .paginator li:last-child div {
   font-weight: 600;
-}
+} */
