@@ -74,7 +74,7 @@ table.dataTable thead th.sorting_desc:after {
   background-color: #f1f1f1;
 }
 
-.table-container {
+.manage-table-container {
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
   padding: 45px 0 20px;
   border-radius: 10px;

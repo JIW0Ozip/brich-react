@@ -1,10 +1,12 @@
-import { useContext, useEffect, useRef } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import "./ManageApp.Module.css";
 import { UserContext } from "../../contexts/UserContext";
 import "../../styles/blog/manage.css";
 import LoginApp from "../user/LoginApp";
 import { AccessDenied } from "../error/ErrorPage";
-import { VerifyModal } from "../../ui/Modal";
+import { PostRejectReasonModal, VerifyModal } from "../../ui/Modal";
+import { fetchBlogManagePosts } from "../../http/blog/blogFetch";
+import { Link } from "react-router-dom";
 
 export default function ManageApp() {
   const { login, user } = useContext(UserContext);
@@ -33,11 +35,23 @@ export default function ManageApp() {
 }
 
 export function Manage() {
+  const { user } = useContext(UserContext);
+  const [postList, setPostList] = useState([]);
+  const modalRef = useRef(null);
+  useEffect(() => {
+    const campaignPost = async () => {
+      const postList = await fetchBlogManagePosts(user.usrId);
+      console.log("postList:", postList);
+      setPostList(postList);
+    };
+    campaignPost();
+  }, []);
+
   return (
     <>
       <div className="manage-container">
         <div className="header-title">포스팅 관리</div>
-        <div className="table-container">
+        <div className="manage-table-container">
           <table className="table table-bordered table-hover dt-responsive">
             <thead>
               <tr>
@@ -49,41 +63,58 @@ export function Manage() {
               </tr>
             </thead>
             <tbody>
-              <tr>
-                {/* <td class="center">${post.pstSbmtDt}</td> */}
-                <td>
-                  <a href="${post.pstUrl}" target="_blank">
-                    {/* ${post.pstTitle} */}
-                  </a>
-                </td>
-                {/* <td>${post.cmpnTitle}</td> */}
-                <td className="center">
-                  <span className="status status-pending">제출 전</span>
+              {postList?.length > 0 ? (
+                postList.map((post) => (
+                  <tr key={post.cmpnPstAdptId}>
+                    <td>{post.pstSbmtDt}</td>
+                    <td>
+                      <Link to={post.pstUrl} target="_blank">
+                        {post.pstTitle}
+                      </Link>
+                    </td>
+                    <td>{post.cmpnTitle}</td>
+                    <td className="center">
+                      {post.pstSttsCd === "6001" && (
+                        <span className="status status-pending">제출 전</span>
+                      )}
+                      {post.pstSttsCd === "6002" && (
+                        <span className="status status-review">검토중</span>
+                      )}
+                      {post.pstSttsCd === "6003" && (
+                        <span className="status status-rejected">반려</span>
+                      )}
+                      {post.pstSttsCd === "6004" && (
+                        <span className="status status-approved">승인</span>
+                      )}
+                      {post.pstSttsCd === null && (
+                        <span className="status status-unknown">-</span>
+                      )}
+                    </td>
 
-                  <span className="status status-review">검토중</span>
+                    <td className="center">
+                      {post.hasReturn && (
+                        <button
+                          className="btn-reason"
+                          onClick={() => modalRef.current.open(post.postId)}
+                        >
+                          반려 내용 보기
+                        </button>
+                      )}
+                    </td>
 
-                  <span className="status status-rejected">반려</span>
-
-                  <span className="status status-approved">승인</span>
-
-                  <span className="status status-unknown">-</span>
-                </td>
-
-                <td className="center">
-                  <button
-                    className="btn-reason"
-                    data-id="${post.cmpnPstAdptId}"
-                  >
-                    반려 내용 보기
-                  </button>
-                </td>
-              </tr>
-
-              <tr>
-                <td colSpan="5" className="no-data">
-                  표시할 캠페인 없음
-                </td>
-              </tr>
+                    <PostRejectReasonModal
+                      modalRef={modalRef}
+                      postId={post.cmpnPstAdptId}
+                    />
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan="5" className="no-data">
+                    표시할 캠페인 없음
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>

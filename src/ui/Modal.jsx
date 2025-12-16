@@ -17,7 +17,12 @@ import {
 import { useDispatch, useSelector } from "react-redux";
 import { actionTypes } from "../store/redux/AreaReduxStore";
 import { handleFileDownload } from "../common/fileDownload";
-import { fetchGeneratedCode, fetchVerifyBlog } from "../http/blog/blogFetch";
+import {
+  fetchBlogDetails,
+  fetchGeneratedCode,
+  fetchReturnReason,
+  fetchVerifyBlog,
+} from "../http/blog/blogFetch";
 import { UserContext } from "../contexts/UserContext";
 
 import { fetchPutBlogAddressCertify } from "../http/admin/user/adminUserFetch";
@@ -497,7 +502,7 @@ export function VerifyModal({ modalRef, onClose }) {
 
     try {
       const response = await fetchGeneratedCode();
-      console.log(response);
+
       const code = response?.code ?? "";
       setVerificationCode(code);
 
@@ -545,7 +550,6 @@ export function VerifyModal({ modalRef, onClose }) {
     setVerifying(true);
     try {
       const result = await fetchVerifyBlog(usrId, blogUrl);
-      console.log(result);
 
       if (result?.success) {
         alert("블로그 인증에 성공했습니다!");
@@ -675,6 +679,7 @@ export function VerifyModal({ modalRef, onClose }) {
 }
 
 export function BlogDataDetailModal({ modalRef, onClose }) {
+  const { user } = useContext(UserContext);
   const closeModal = () => {
     modalRef.current?.close();
     onClose();
@@ -689,6 +694,31 @@ export function BlogDataDetailModal({ modalRef, onClose }) {
     },
   }));
 
+  const [blogDetails, setBlogDetails] = useState(null);
+
+  useEffect(() => {
+    if (!show) return; // 모달이 열렸을 때만 실행
+
+    let mounted = true;
+    (async () => {
+      try {
+        const details = await fetchBlogDetails(user.usrId); // 블로그 상세 통계 데이터 가져오기
+        if (!mounted) return;
+
+        setBlogDetails(details);
+      } catch (error) {
+        console.error(
+          "블로그 상세 통계 데이터를 가져오는 중 오류 발생:",
+          error
+        );
+      }
+    })();
+
+    return () => {
+      mounted = false;
+    };
+  }, [show]);
+
   const modal = (
     <div
       style={{
@@ -699,13 +729,13 @@ export function BlogDataDetailModal({ modalRef, onClose }) {
         transform: show ? "translateY(0)" : "translateY(10px)",
         transition: "opacity 250ms ease, transform 250ms ease",
         height: "100%",
-        backgroundColor: "rgba(0, 0, 0, 0.5)", // 백드롭 추가
+        backgroundColor: "rgba(0, 0, 0, 0.5)",
         display: show ? "flex" : "none",
         justifyContent: "center",
         alignItems: "center",
         zIndex: 1000,
       }}
-      onClick={closeModal} // 백드롭 클릭 시 닫기
+      onClick={closeModal}
     >
       <div
         className="modal-content"
@@ -713,14 +743,14 @@ export function BlogDataDetailModal({ modalRef, onClose }) {
           backgroundColor: "white",
           padding: "20px",
           borderRadius: "8px",
-          maxWidth: "500px",
+          maxWidth: "600px",
           width: "90%",
           position: "relative",
           zIndex: 1001,
           transform: show ? "translateY(0)" : "translateY(10px)",
           transition: "transform 250ms ease",
         }}
-        onClick={(e) => e.stopPropagation()} // 모달 내부 클릭 시 닫기 방지
+        onClick={(e) => e.stopPropagation()}
       >
         <span
           className="close"
@@ -737,32 +767,102 @@ export function BlogDataDetailModal({ modalRef, onClose }) {
         </span>
         <h3>블로그 상세 통계</h3>
         <div id="blog-detail-content">
-          {/* 모달 내용 추가 */}
-          <p>블로그 지수 상세 정보가 여기에 표시됩니다.</p>
-          <table>
+          <p>아래는 블로그 주요 지표의 요약입니다.</p>
+
+          <table style={{ width: "100%", borderCollapse: "collapse" }}>
             <thead>
               <tr>
-                <th>지표</th>
-                <th>설명</th>
+                <th
+                  style={{
+                    textAlign: "left",
+                    padding: "8px",
+                    borderBottom: "1px solid #ddd",
+                  }}
+                >
+                  방문일
+                </th>
+                <th
+                  style={{
+                    textAlign: "left",
+                    padding: "8px",
+                    borderBottom: "1px solid #ddd",
+                  }}
+                >
+                  공감 수 (avgLk)
+                </th>
+                <th
+                  style={{
+                    textAlign: "left",
+                    padding: "8px",
+                    borderBottom: "1px solid #ddd",
+                  }}
+                >
+                  댓글 수 (avgCmmt)
+                </th>
+                <th
+                  style={{
+                    textAlign: "left",
+                    padding: "8px",
+                    borderBottom: "1px solid #ddd",
+                  }}
+                >
+                  방문자 수 (vstCnt)
+                </th>
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td>방문자 수</td>
-                <td>블로그를 방문한 고유 사용자 수</td>
-              </tr>
-              <tr>
-                <td>페이지 뷰</td>
-                <td>블로그 내에서 조회된 총 페이지 수</td>
-              </tr>
-              <tr>
-                <td>평균 체류 시간</td>
-                <td>사용자가 블로그에 머문 평균 시간</td>
-              </tr>
-              <tr>
-                <td>이탈률</td>
-                <td>한 페이지만 보고 블로그를 떠난 방문자의 비율</td>
-              </tr>
+              {blogDetails?.length > 0 ? (
+                blogDetails.map((detail, index) => (
+                  <tr key={index}>
+                    <td
+                      style={{
+                        padding: "8px",
+                        borderBottom: "1px solid #f3f3f3",
+                      }}
+                    >
+                      {typeof detail.dt === "number"
+                        ? detail.dt.toLocaleString()
+                        : detail.dt ?? "-"}
+                    </td>
+                    <td
+                      style={{
+                        padding: "8px",
+                        borderBottom: "1px solid #f3f3f3",
+                      }}
+                    >
+                      {typeof detail.avgLk === "number"
+                        ? detail.avgLk.toLocaleString()
+                        : detail.avgLk ?? "-"}
+                    </td>
+                    <td
+                      style={{
+                        padding: "8px",
+                        borderBottom: "1px solid #f3f3f3",
+                      }}
+                    >
+                      {typeof detail.avgCmmt === "number"
+                        ? detail.avgCmmt.toLocaleString()
+                        : detail.avgCmmt ?? "-"}
+                    </td>
+                    <td
+                      style={{
+                        padding: "8px",
+                        borderBottom: "1px solid #f3f3f3",
+                      }}
+                    >
+                      {typeof detail.vstCnt === "number"
+                        ? detail.vstCnt.toLocaleString()
+                        : detail.vstCnt ?? "-"}
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan="3" style={{ padding: "8px" }}>
+                    표시할 데이터 없음
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>
@@ -773,14 +873,100 @@ export function BlogDataDetailModal({ modalRef, onClose }) {
   return <>{createPortal(modal, document.querySelector("#modals"))}</>;
 }
 
+export function PostRejectReasonModal({ modalRef, postId }) {
+  const [show, setShow] = useState();
+  const [postReturn, setPostReturn] = useState();
+  const closeModal = () => {
+    modalRef.current?.close();
+    // onClose();
+  };
+  useEffect(() => {
+    if (!show) return;
+    let mounted = true;
+    (async () => {
+      try {
+        const fetchResult = await fetchReturnReason(postId);
+        if (!mounted) return;
+        setPostReturn(fetchResult);
+      } catch (error) {
+        console.error("반려 사유 조회 중 오류 발생:", error);
+      }
+    })();
+    return () => {
+      mounted = false;
+    };
+  }, [show, postId]);
+  useImperativeHandle(modalRef, () => ({
+    open() {
+      setShow(true);
+    },
+    close() {
+      setShow(false);
+    },
+  }));
+  console.log("postReturn:", postReturn);
+  const rejectReason = (
+    <div
+      style={{
+        position: "fixed",
+        top: 0,
+        left: 0,
+        width: "100%",
+        transform: show ? "translateY(0)" : "translateY(10px)",
+        transition: "opacity 250ms ease, transform 250ms ease",
+        height: "100%",
+        backgroundColor: "rgba(0, 0, 0, 0.5)",
+        display: show ? "flex" : "none",
+        justifyContent: "center",
+        alignItems: "center",
+        zIndex: 1000,
+      }}
+      onClick={closeModal}
+    >
+      <div
+        className="modal-content"
+        style={{
+          backgroundColor: "white",
+          padding: "20px",
+          borderRadius: "8px",
+          maxWidth: "600px",
+          width: "90%",
+          position: "relative",
+          zIndex: 1001,
+          transform: show ? "translateY(0)" : "translateY(10px)",
+          transition: "transform 250ms ease",
+        }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <span
+          className="close"
+          style={{
+            position: "absolute",
+            top: "10px",
+            right: "15px",
+            cursor: "pointer",
+            fontSize: "20px",
+          }}
+          onClick={closeModal}
+        >
+          &times;
+        </span>
+        <h3>반려 사유</h3>
+        <div id="blog-detail-content">
+          <p>반려사유 {postReturn}</p>
+        </div>
+      </div>
+    </div>
+  );
+  return <>{createPortal(rejectReason, document.querySelector("#modals"))}</>;
+}
+
 export function BlogAddressCrtfctn({
   crtfctnModalRef,
   userInfo,
   adminId,
   onCrtfctnSuccess,
 }) {
-  console.log("-- BlogAddressCrtfctn 렌더링 완료");
-
   // 모달 상태 관리
   const [show, setShow] = useState();
 

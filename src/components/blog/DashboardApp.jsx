@@ -1,6 +1,10 @@
-import { useContext, useEffect, useRef, useState } from "react";
+import { use, useContext, useEffect, useRef, useState } from "react";
 import "../../styles/blog/dashboard.css";
-import { fetchDashboardData } from "../../http/blog/blogFetch";
+import {
+  fetchBlogDetails,
+  fetchDashboardData,
+  fetchReturnReason,
+} from "../../http/blog/blogFetch";
 import { UserContext } from "../../contexts/UserContext";
 import { Link } from "react-router-dom";
 
@@ -26,7 +30,6 @@ export default function DashboardApp() {
     if (!user?.usrId) return;
     const fetchData = async () => {
       try {
-        console.log("Fetching dashboard data for user:", user?.usrId);
         const data = await fetchDashboardData(user?.usrId);
         setDashboardData(data);
       } catch (error) {
@@ -36,7 +39,6 @@ export default function DashboardApp() {
     fetchData();
   }, [user?.usrId]);
 
-  console.log(dashboardData);
   const recentIndex = dashboardData?.currentIndex;
   // Normalize server response shapes: some endpoints return { list: [...] } and some return an array directly
   const getArray = (v) => {
@@ -50,22 +52,13 @@ export default function DashboardApp() {
   const recommendArray = getArray(dashboardData?.recommendedCampaignList);
   const appliedArray =
     dashboardData?.responseCampaignListVO.responseCampaignList || [];
-  console.log(
-    "expireArray:",
-    expireArray,
-    "recommendArray:",
-    recommendArray,
-    "appliedArray:",
-    appliedArray
-  );
 
   const expireTotalPages = Math.ceil(expireArray.length / expirePageSize);
   const expirePagedItems = expireArray.slice(
     expirePage * expirePageSize,
     expirePage * expirePageSize + expirePageSize
   );
-  console.log("blogIndexList:", dashboardData?.blogIndexList);
-  console.log("appliedArray:", appliedArray);
+
   const truncate = (str, max = 28) =>
     typeof str === "string" && str.length > max
       ? str.slice(0, max) + "..."
@@ -182,7 +175,11 @@ export default function DashboardApp() {
           <div>
             현재 블로그 지수: <span className="blog-index">{recentIndex}</span>
           </div>
-          <BlogIndexChart dashboardData={dashboardData} />
+          {dashboardData?.blogIndexList ? (
+            <BlogIndexChart dashboardData={dashboardData} />
+          ) : (
+            <div>데이터가 존재하지 않습니다.</div>
+          )}
         </div>
         <div className="dashboard-title">
           <div className="section-header">신청한 캠페인</div>

@@ -61,3 +61,48 @@ export const fetchVerifyBlog = async (usrId, blogUrl) => {
     return { success: false, message: "서버 통신 실패" };
   }
 };
+
+export const fetchBlogManagePosts = async (usrId) => {
+  const token = localStorage.getItem("_token_");
+  const fetchResult = await fetch(`${API_PORT}/api/v1/blog/manage/${usrId}`, {
+    headers: {
+      Authorization: token,
+    },
+  });
+  if (!fetchResult.ok) {
+    throw new Error("서버와 통신에 실패했습니다.");
+  }
+  const json = await fetchResult.json();
+  return json.body;
+};
+
+export const fetchBlogDetails = async (usrId) => {
+  const token = localStorage.getItem("_token_");
+  const fetchResult = await fetch(`${API_PORT}/api/v1/blog/details/${usrId}`, {
+    headers: {
+      Authorization: token,
+    },
+  });
+  if (!fetchResult.ok) {
+    throw new Error("서버와 통신에 실패했습니다.");
+  }
+  const json = await fetchResult.json();
+  return json.body;
+};
+
+export const fetchReturnReason = async (pstId) => {
+  const token = localStorage.getItem("_token_");
+  const fetchResult = await fetch(
+    `${API_PORT}/api/v1/blog/return-reason/${pstId}`,
+    {
+      headers: {
+        Authorization: token,
+      },
+    }
+  );
+  if (!fetchResult.ok) {
+    throw new Error("서버와 통신에 실패했습니다.");
+  }
+  const json = await fetchResult.json();
+  return json.body;
+};
