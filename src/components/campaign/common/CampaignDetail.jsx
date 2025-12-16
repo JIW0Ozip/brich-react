@@ -1,13 +1,10 @@
 import { useCallback, useContext, useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { fetchGetCampaignDetail } from "../../../http/campaign/campaignFetch.js";
-import { useContext, useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
-import { fetchGetCampaignDetail } from "../../http/campaign/campaignFetch";
+
 import CampaignRightBar from "./CampaignRightBar";
 import CampaignTab from "../CampaignTab.jsx";
 import { CampaignContext } from "../../../contexts/CampaignContext.jsx";
-import CampaignTab from "./CampaignTab";
 
 import { UserContext } from "../../../contexts/UserContext.jsx";
 import FavByUser from "./FavByUser.jsx";
@@ -153,14 +150,14 @@ export default function CampaignDetail() {
                 </li>
                 {detail?.addrs && (
                   <>
-                    {/* <li>
+                    <li>
                       <label htmlFor="">위치</label>
                       <div>{detail.addrs}</div>
                     </li>
                     <li>
                       <label>지도</label>
                       <KakaoMap address={detail.addrs} />
-                    </li> */}
+                    </li>
                   </>
                 )}
               </ul>

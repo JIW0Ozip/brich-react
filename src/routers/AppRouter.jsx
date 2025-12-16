@@ -56,6 +56,7 @@ import AdminCampaignMain from "../components/admin/campaign/AdminCampaignMain.js
 import AdminCampaignDetail from "../components/admin/campaign/AdminCampaignDetail.jsx";
 import AdminCampaignApplicant from "../components/admin/campaign/AdminCampaignApplicant.jsx";
 import AdminCampaignAdopters from "../components/admin/campaign/AdminCampaignAdopters.jsx";
+import CampaignContextProvider from "../contexts/CampaignContextProvider.jsx";
 
 const routes = createBrowserRouter([
   {

@@ -22,6 +22,7 @@ import {
 } from "recharts";
 import { Chart } from "chart.js/auto";
 import ChartDataLabels from "chartjs-plugin-datalabels";
+import { BlogDataDetailModal } from "../../ui/Modal";
 
 export default function DashboardApp() {
   const [dashboardData, setDashboardData] = useState(null);

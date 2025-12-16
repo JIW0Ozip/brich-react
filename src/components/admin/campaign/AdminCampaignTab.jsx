@@ -1,6 +1,6 @@
 import { NavLink } from "react-router-dom";
 import { useContext } from "react";
-import { CampaignContext } from "../../../contexts/CampaignContext";
+import { CampaignContext } from "../../../contexts/CampaignContext.jsx";
 import CampaignTabStyle from "@/components/campaign/CampaignTab.module.css";
 
 export default function AdminCampaignTab() {
