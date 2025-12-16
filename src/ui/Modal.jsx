@@ -1,5 +1,6 @@
 import { createPortal } from "react-dom";
 import CampaignBlock from "../components/campaign/CampaignBlock";
+import { FaRegCopy } from "react-icons/fa";
 import {
   useImperativeHandle,
   useState,
@@ -16,7 +17,12 @@ import {
 import { useDispatch, useSelector } from "react-redux";
 import { actionTypes } from "../store/redux/AreaReduxStore";
 import { handleFileDownload } from "../common/fileDownload";
-import { fetchGeneratedCode, fetchVerifyBlog } from "../http/blog/blogFetch";
+import {
+  fetchBlogDetails,
+  fetchGeneratedCode,
+  fetchReturnReason,
+  fetchVerifyBlog,
+} from "../http/blog/blogFetch";
 import { UserContext } from "../contexts/UserContext";
 import { fetchPutBlogAddressCertify } from "../http/admin/user/adminUserFetch.js";
 import { fetchRejectCampaign } from "../http/admin/campaign/adminCampaignFetch.js";
@@ -463,7 +469,16 @@ export function ViewPost({
 
 export function VerifyModal({ modalRef, onClose }) {
   const [show, setShow] = useState();
-  const { user } = useContext(UserContext);
+  const { login, user } = useContext(UserContext);
+  const [generating, setGenerating] = useState(false);
+
+  // new: verification code state + copy status
+  const [verificationCode, setVerificationCode] = useState("");
+  const [copied, setCopied] = useState(false);
+
+  // new: spinner state for verify process
+  const [verifying, setVerifying] = useState(false);
+
   useImperativeHandle(modalRef, () => ({
     open() {
       setShow(true);
@@ -479,10 +494,8 @@ export function VerifyModal({ modalRef, onClose }) {
     transition: "opacity 250ms ease, transform 250ms ease",
     justifyContent: "center",
     alignItems: "center",
-    pointerEvents: show ? "auto" : "none",
+    pointerEvents: show && !verifying ? "auto" : "none", // 인증 중일 때 클릭 막음
   };
-
-  const [generating, setGenerating] = useState(false);
 
   const generateBtnHandler = async () => {
     if (generating) return;
@@ -490,14 +503,24 @@ export function VerifyModal({ modalRef, onClose }) {
 
     try {
       const response = await fetchGeneratedCode();
-      console.log(response);
-      const code = response?.code;
-      const codeContainer = document.getElementById("verification-code");
-      if (codeContainer) codeContainer.textContent = `인증 코드: ${code}`;
 
-      // 버튼을 비활성화 (JSX에 disabled 바인딩이 없으면 직접 DOM 조작)
-      const btn = document.getElementById("generate-code");
-      if (btn) btn.disabled = true;
+      const code = response?.code ?? "";
+      setVerificationCode(code);
+
+      // 자동으로 클립보드에 복사 (브라우저에서 허용하면)
+      try {
+        if (code && navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(code);
+          setCopied(true);
+          setTimeout(() => setCopied(false), 1500);
+        }
+      } catch (err) {
+        // 복사 실패해도 에러는 무시하고 버튼으로 복사 가능
+        console.warn("clipboard write failed", err);
+      }
+
+      // disable generate button by state
+      // (we keep generating state for that purpose)
     } catch (err) {
       console.error(err);
       // 실패 시 재활성화
@@ -505,13 +528,49 @@ export function VerifyModal({ modalRef, onClose }) {
     }
   };
 
+  const copyCodeHandler = async () => {
+    if (!verificationCode) return;
+    try {
+      await navigator.clipboard.writeText(verificationCode);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch (err) {
+      alert("클립보드 복사에 실패했습니다. 수동으로 복사해 주세요.");
+    }
+  };
   const verifyHandler = async () => {
     const usrId = user?.usrId;
-    const blogUrlInput = document.getElementById("blog-url");
-    const blogUrl = blogUrlInput ? blogUrlInput.value : "";
-    console.log(usrId, blogUrl);
-    const result = await fetchVerifyBlog(usrId, blogUrl);
-    console.log(result);
+    const blogUrl = document.getElementById("blog-url")?.value || "";
+
+    if (!blogUrl) {
+      alert("블로그 주소를 입력해 주세요.");
+      return;
+    }
+
+    // 시작 — spinner 보이기
+    setVerifying(true);
+    try {
+      const result = await fetchVerifyBlog(usrId, blogUrl);
+
+      if (result?.success) {
+        alert("블로그 인증에 성공했습니다!");
+        // 닫기 콜백 호출
+        setShow(false);
+        if (typeof onClose === "function") onClose();
+
+        // 갱신 시도: login 완료 후 새로고침
+        await login(); // login이 완료될 때까지 기다림
+        window.location.reload(); // 페이지 새로고침으로 ManageApp 재렌더링
+      } else {
+        alert("블로그 인증에 실패했습니다.");
+      }
+    } catch (err) {
+      console.error(err);
+      alert("블로그 인증 중 오류가 발생했습니다.");
+    } finally {
+      // 완료 — spinner 숨기기
+      setVerifying(false);
+    }
   };
 
   const modal = (
@@ -521,6 +580,7 @@ export function VerifyModal({ modalRef, onClose }) {
         style={{
           transform: show ? "translateY(0)" : "translateY(8px)",
           transition: "transform 250ms ease",
+          position: "relative", // spinner 절대배치 기준
         }}
       >
         <button
@@ -540,13 +600,39 @@ export function VerifyModal({ modalRef, onClose }) {
           className="verify-btn"
           id="generate-code"
           onClick={generateBtnHandler}
+          disabled={generating}
         >
           인증 코드 생성
         </button>
+
+        {/* show generated code and copy button */}
         <div
-          id="verification-code"
-          style={{ margin: "10px 0", fontSize: "1.3em" }}
-        ></div>
+          style={{
+            margin: "10px 0",
+            fontSize: "1.1em",
+            display: "flex",
+            gap: 8,
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <div id="verification-code" style={{ minWidth: 220 }}>
+            {verificationCode ? `인증 코드: ${verificationCode}` : ""}
+          </div>
+          {verificationCode && (
+            <>
+              <button
+                id="copy-code"
+                className="verify-btn"
+                type="button"
+                onClick={copyCodeHandler}
+              >
+                {copied ? "복사됨!" : <FaRegCopy size={16} />}
+              </button>
+            </>
+          )}
+        </div>
+
         <span>
           블로그 주소: <input id="blog-url" type="text" />
         </span>
@@ -560,21 +646,328 @@ export function VerifyModal({ modalRef, onClose }) {
         </button>
 
         <div id="verify-result" className="result"></div>
+
+        {/* verification spinner: 모달 하단 중앙에 표시 */}
+        {verifying && (
+          <div
+            style={{
+              position: "absolute",
+              bottom: 12,
+              left: "50%",
+              transform: "translateX(-50%)",
+              background: "rgba(255,255,255,0.95)",
+              padding: "8px 12px",
+              borderRadius: 6,
+              boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
+              display: "flex",
+              alignItems: "center",
+              gap: 8,
+              zIndex: 40,
+            }}
+          >
+            인증 진행중입니다.
+            <img
+              src="../img/verification-spinner.gif"
+              alt="Loading..."
+              style={{ width: 20, height: 20 }}
+            />
+          </div>
+        )}
       </div>
     </div>
   );
   return <>{createPortal(modal, document.querySelector("#modals"))}</>;
 }
 
-// 블로그 수동 인증 모달
+export function BlogDataDetailModal({ modalRef, onClose }) {
+  const { user } = useContext(UserContext);
+  const closeModal = () => {
+    modalRef.current?.close();
+    onClose();
+  };
+  const [show, setShow] = useState(false); // 초기값 false로 변경
+  useImperativeHandle(modalRef, () => ({
+    open() {
+      setShow(true);
+    },
+    close() {
+      setShow(false);
+    },
+  }));
+
+  const [blogDetails, setBlogDetails] = useState(null);
+
+  useEffect(() => {
+    if (!show) return; // 모달이 열렸을 때만 실행
+
+    let mounted = true;
+    (async () => {
+      try {
+        const details = await fetchBlogDetails(user.usrId); // 블로그 상세 통계 데이터 가져오기
+        if (!mounted) return;
+
+        setBlogDetails(details);
+      } catch (error) {
+        console.error(
+          "블로그 상세 통계 데이터를 가져오는 중 오류 발생:",
+          error
+        );
+      }
+    })();
+
+    return () => {
+      mounted = false;
+    };
+  }, [show]);
+
+  const modal = (
+    <div
+      style={{
+        position: "fixed",
+        top: 0,
+        left: 0,
+        width: "100%",
+        transform: show ? "translateY(0)" : "translateY(10px)",
+        transition: "opacity 250ms ease, transform 250ms ease",
+        height: "100%",
+        backgroundColor: "rgba(0, 0, 0, 0.5)",
+        display: show ? "flex" : "none",
+        justifyContent: "center",
+        alignItems: "center",
+        zIndex: 1000,
+      }}
+      onClick={closeModal}
+    >
+      <div
+        className="modal-content"
+        style={{
+          backgroundColor: "white",
+          padding: "20px",
+          borderRadius: "8px",
+          maxWidth: "600px",
+          width: "90%",
+          position: "relative",
+          zIndex: 1001,
+          transform: show ? "translateY(0)" : "translateY(10px)",
+          transition: "transform 250ms ease",
+        }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <span
+          className="close"
+          style={{
+            position: "absolute",
+            top: "10px",
+            right: "15px",
+            cursor: "pointer",
+            fontSize: "20px",
+          }}
+          onClick={closeModal}
+        >
+          &times;
+        </span>
+        <h3>블로그 상세 통계</h3>
+        <div id="blog-detail-content">
+          <p>아래는 블로그 주요 지표의 요약입니다.</p>
+
+          <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <thead>
+              <tr>
+                <th
+                  style={{
+                    textAlign: "left",
+                    padding: "8px",
+                    borderBottom: "1px solid #ddd",
+                  }}
+                >
+                  방문일
+                </th>
+                <th
+                  style={{
+                    textAlign: "left",
+                    padding: "8px",
+                    borderBottom: "1px solid #ddd",
+                  }}
+                >
+                  공감 수 (avgLk)
+                </th>
+                <th
+                  style={{
+                    textAlign: "left",
+                    padding: "8px",
+                    borderBottom: "1px solid #ddd",
+                  }}
+                >
+                  댓글 수 (avgCmmt)
+                </th>
+                <th
+                  style={{
+                    textAlign: "left",
+                    padding: "8px",
+                    borderBottom: "1px solid #ddd",
+                  }}
+                >
+                  방문자 수 (vstCnt)
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {blogDetails?.length > 0 ? (
+                blogDetails.map((detail, index) => (
+                  <tr key={index}>
+                    <td
+                      style={{
+                        padding: "8px",
+                        borderBottom: "1px solid #f3f3f3",
+                      }}
+                    >
+                      {typeof detail.dt === "number"
+                        ? detail.dt.toLocaleString()
+                        : detail.dt ?? "-"}
+                    </td>
+                    <td
+                      style={{
+                        padding: "8px",
+                        borderBottom: "1px solid #f3f3f3",
+                      }}
+                    >
+                      {typeof detail.avgLk === "number"
+                        ? detail.avgLk.toLocaleString()
+                        : detail.avgLk ?? "-"}
+                    </td>
+                    <td
+                      style={{
+                        padding: "8px",
+                        borderBottom: "1px solid #f3f3f3",
+                      }}
+                    >
+                      {typeof detail.avgCmmt === "number"
+                        ? detail.avgCmmt.toLocaleString()
+                        : detail.avgCmmt ?? "-"}
+                    </td>
+                    <td
+                      style={{
+                        padding: "8px",
+                        borderBottom: "1px solid #f3f3f3",
+                      }}
+                    >
+                      {typeof detail.vstCnt === "number"
+                        ? detail.vstCnt.toLocaleString()
+                        : detail.vstCnt ?? "-"}
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan="3" style={{ padding: "8px" }}>
+                    표시할 데이터 없음
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+
+  return <>{createPortal(modal, document.querySelector("#modals"))}</>;
+}
+
+export function PostRejectReasonModal({ modalRef, postId }) {
+  const [show, setShow] = useState();
+  const [postReturn, setPostReturn] = useState();
+  const closeModal = () => {
+    modalRef.current?.close();
+    // onClose();
+  };
+  useEffect(() => {
+    if (!show) return;
+    let mounted = true;
+    (async () => {
+      try {
+        const fetchResult = await fetchReturnReason(postId);
+        if (!mounted) return;
+        setPostReturn(fetchResult);
+      } catch (error) {
+        console.error("반려 사유 조회 중 오류 발생:", error);
+      }
+    })();
+    return () => {
+      mounted = false;
+    };
+  }, [show, postId]);
+  useImperativeHandle(modalRef, () => ({
+    open() {
+      setShow(true);
+    },
+    close() {
+      setShow(false);
+    },
+  }));
+  console.log("postReturn:", postReturn);
+  const rejectReason = (
+    <div
+      style={{
+        position: "fixed",
+        top: 0,
+        left: 0,
+        width: "100%",
+        transform: show ? "translateY(0)" : "translateY(10px)",
+        transition: "opacity 250ms ease, transform 250ms ease",
+        height: "100%",
+        backgroundColor: "rgba(0, 0, 0, 0.5)",
+        display: show ? "flex" : "none",
+        justifyContent: "center",
+        alignItems: "center",
+        zIndex: 1000,
+      }}
+      onClick={closeModal}
+    >
+      <div
+        className="modal-content"
+        style={{
+          backgroundColor: "white",
+          padding: "20px",
+          borderRadius: "8px",
+          maxWidth: "600px",
+          width: "90%",
+          position: "relative",
+          zIndex: 1001,
+          transform: show ? "translateY(0)" : "translateY(10px)",
+          transition: "transform 250ms ease",
+        }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <span
+          className="close"
+          style={{
+            position: "absolute",
+            top: "10px",
+            right: "15px",
+            cursor: "pointer",
+            fontSize: "20px",
+          }}
+          onClick={closeModal}
+        >
+          &times;
+        </span>
+        <h3>반려 사유</h3>
+        <div id="blog-detail-content">
+          <p>반려사유 {postReturn}</p>
+        </div>
+      </div>
+    </div>
+  );
+  return <>{createPortal(rejectReason, document.querySelector("#modals"))}</>;
+}
+
 export function BlogAddressCrtfctn({
   crtfctnModalRef,
   userInfo,
   adminId,
   onCrtfctnSuccess,
 }) {
-  console.log("-- BlogAddressCrtfctn 렌더링 완료");
-
   // 모달 상태 관리
   const [show, setShow] = useState();
 
