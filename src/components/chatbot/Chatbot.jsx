@@ -6,7 +6,9 @@ export default function ChatbotWidget({ isOpen }) {
   const queryRef = useRef();
 
   const data = sessionStorage.getItem("chatbot");
-  const chatList = data ? JSON.parse(data) : [];
+  const chatList = data
+    ? JSON.parse(data)
+    : [{ answer: "Brich 챗봇입니다. 궁금한 점을 물어보세요!" }];
 
   useEffect(() => {
     const container = document.getElementById("chatbot-container");
@@ -84,9 +86,11 @@ export default function ChatbotWidget({ isOpen }) {
       <div id="chatbot-container" className={ChatbotStyle.chattingContainer}>
         {chatList?.map((c, index) => (
           <Fragment key={`chat-${index}`}>
-            <div className={`${ChatbotStyle.chatting} ${ChatbotStyle.query}`}>
-              <div className={ChatbotStyle.queryText}>{c.query}</div>
-            </div>
+            {c.query && (
+              <div className={`${ChatbotStyle.chatting} ${ChatbotStyle.query}`}>
+                <div className={ChatbotStyle.queryText}>{c.query}</div>
+              </div>
+            )}
             <div className={ChatbotStyle.chatting}>
               <div className={ChatbotStyle.answerText}>{c.answer}</div>
             </div>

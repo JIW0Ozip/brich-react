@@ -60,6 +60,7 @@ export default function ApplicantApp() {
 
   const onClickSearchHandler = (keyword) => {
     setKeyword(keyword.current.value);
+    setPageNo(0);
   };
 
   const onClickAdoptHandler = async (params) => {

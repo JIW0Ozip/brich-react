@@ -1,12 +1,15 @@
 import { useContext, useState } from "react";
 import { UserContext } from "../../../contexts/UserContext";
 import { fetchApplyCampaign } from "../../../http/campaign/campaignFetch";
+import { useNavigate } from "react-router-dom";
+import { API_PORT } from "../../../common/commonVariables";
 
 export default function CampaignRightBar({
   detail,
   setShowModal,
   setReShowModal,
 }) {
+  console.log(detail);
   const { user } = useContext(UserContext);
   const roles = user?.roles || [];
 
@@ -22,6 +25,14 @@ export default function CampaignRightBar({
   function changeAdpt() {
     setCheckYn(!checkYn);
     fetchApplyCampaign({ cmpnId: detail?.cmpnId });
+  }
+
+  const navi = useNavigate();
+
+  function moveModify() {
+    navi(API_PORT + "/campaign/modify", {
+      state: { cmpnId: detail.cmpnId, isModify: true },
+    });
   }
 
   function addDaysToMmDd(mmdd, days) {
@@ -209,7 +220,7 @@ export default function CampaignRightBar({
               </div>
             )}
 
-            {/* 반려됨 */}
+            {/* 포스팅 반려됨 */}
             {detail?.pstSttsCd === "6003" && (
               <>
                 {detail?.returnReason && (
@@ -249,6 +260,17 @@ export default function CampaignRightBar({
             )}
           </>
         )}
+
+      {/* 반려됨 - 수정하기 */}
+      {roles.includes("ROLE_ADV") && detail?.sttsCd === "2003" && (
+        <div
+          className="right-bar-bottom middle-center status--rejected cursor-pointer status--"
+          data-campaign-id={detail.cmpnId}
+          onClick={moveModify}
+        >
+          수정하기
+        </div>
+      )}
 
       {/* <c:if
         test="${sessionScope.__LOGIN_USER__.autr eq 1004
