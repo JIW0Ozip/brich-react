@@ -8,7 +8,8 @@ import paginatorStyle from "../../common/Paginator.module.css";
 import { ViewPost } from "../../../ui/Modal.jsx";
 import AdoptList from "./AdoptList.jsx";
 import CampaignTab from "../CampaignTab.jsx";
-import { CampaignContext } from "../../../contexts/CampaignContext.jsx";
+import { useLocation } from "react-router-dom";
+import { UserContext } from "../../../contexts/UserContext.jsx";
 
 export default function AdoptApp() {
   const [adoptList, setAdoptList] = useState();
@@ -17,7 +18,8 @@ export default function AdoptApp() {
   const [pageNo, setPageNo] = useState();
   const [isPostResponse, setIsPostResponse] = useState(false);
 
-  const campaignInfo = useContext(CampaignContext);
+  const location = useLocation();
+  const cmpnInfo = location.state.cmpnInfo;
 
   const onClickSortHandler = ({ col, ord }) => {
     setSortCol(col);
@@ -48,8 +50,17 @@ export default function AdoptApp() {
       denyCount,
       pstSttsCd,
     });
-    const fetchResult = await fetchGetPostDenyHistories({ cmpnPstAdptId });
-    setDenyHist(fetchResult);
+    try {
+      const fetchResult = await fetchGetPostDenyHistories({ cmpnPstAdptId });
+      setDenyHist(fetchResult);
+    } catch (e) {
+      if (e.message.startsWith("{")) {
+        const errors = JSON.parse(e.message).error;
+        console.log(errors.message);
+      } else {
+        console.log(e);
+      }
+    }
   };
 
   const onCloseModalHandler = () => {
@@ -64,20 +75,41 @@ export default function AdoptApp() {
 
   useEffect(() => {
     (async () => {
-      const fetchResult = await fetchGetAdopts({
-        cmpnId: campaignInfo.campaign.cmpnId,
-        sortCol,
-        order,
-        pageNo,
-      });
-      setAdoptList(fetchResult);
+      try {
+        const fetchResult = await fetchGetAdopts({
+          cmpnId: cmpnInfo.cmpnId,
+          sortCol,
+          order,
+          pageNo,
+        });
+        setAdoptList(fetchResult);
+      } catch (e) {
+        if (e.message.startsWith("{")) {
+          const errors = JSON.parse(e.message).error;
+          console.log(errors.message);
+        } else {
+          console.log(e);
+        }
+      }
     })();
   }, [sortCol, order, pageNo, isPostResponse]);
+
+  const { user } = useContext(UserContext);
+
+  if (
+    user === undefined ||
+    (user !== undefined && !user?.roles.includes("ROLE_ADV"))
+  ) {
+    return <div>잘못된 접근입니다.</div>;
+  }
 
   return (
     <>
       <div className="campaign-wrapper">
-        <CampaignTab />
+        {cmpnInfo.usrId === user.usrId && (
+          <CampaignTab campaignInfo={cmpnInfo} />
+        )}
+
         <div className="campaign-list-wrapper">
           <AdoptList>
             <AdoptList.header

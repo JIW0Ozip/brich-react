@@ -1,9 +1,8 @@
 import { useContext, useEffect, useState } from "react";
-import { useParams, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { fetchGetCampaignDetail } from "../../http/campaign/campaignFetch";
 import CampaignRightBar from "./CampaignRightBar";
 import CampaignTab from "./CampaignTab";
-import { CampaignContext } from "../../contexts/CampaignContext";
 
 import { UserContext } from "../../contexts/UserContext";
 import FavByUser from "./FavByUser.jsx";
@@ -16,13 +15,11 @@ export default function CampaignDetail() {
   const [detail, setDetail] = useState();
   const location = useLocation();
   const cmpnId = location.state?.cmpnId ?? null;
-  const campaignInfo = useContext(CampaignContext);
 
   useEffect(() => {
     (async () => {
       const detail = await fetchGetCampaignDetail({ cmpnId });
       console.log(detail.crtDt + "============");
-      campaignInfo.init(detail);
       setDetail(detail);
     })();
   }, [cmpnId]);
@@ -34,7 +31,7 @@ export default function CampaignDetail() {
   return (
     <>
       <div className="main">
-        <CampaignTab />
+        {detail?.usrId === user?.usrId && <CampaignTab campaignInfo={detail} />}
         <div className="campaign-detail-wrapper">
           <div className="cmpn-top-area">
             <div className="cmpn-title flex-space-between">

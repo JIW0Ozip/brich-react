@@ -232,13 +232,22 @@ export function ViewPost({
   };
 
   const postApproveHandler = async () => {
-    const update = await fetchPutPostApprove({
-      cmpnPstAdptId: require.cmpnPstAdptId,
-    });
+    try {
+      const update = await fetchPutPostApprove({
+        cmpnPstAdptId: require.cmpnPstAdptId,
+      });
 
-    if (update) {
-      onClose();
-      onResponse();
+      if (update) {
+        onClose();
+        onResponse();
+      }
+    } catch (e) {
+      if (e.message.startsWith("{")) {
+        const errors = JSON.parse(e.message).error;
+        console.log(errors.message);
+      } else {
+        console.log(e);
+      }
     }
   };
 
@@ -279,20 +288,29 @@ export function ViewPost({
 
   const onPostDenyHandler = async () => {
     if (autoActive) {
-      const update = await fetchPostPostDeny({
-        cmpnPstAdptId: require.cmpnPstAdptId,
-        cmpnId,
-        reason: denyRef.current.reason.value,
-        pstDdln: denyRef.current.pstDdln.value,
-        files: denyRef.current.file.files,
-      });
+      try {
+        const update = await fetchPostPostDeny({
+          cmpnPstAdptId: require.cmpnPstAdptId,
+          cmpnId,
+          reason: denyRef.current.reason.value,
+          pstDdln: denyRef.current.pstDdln.value,
+          files: denyRef.current.file.files,
+        });
 
-      if (update) {
-        onClose();
-        onResponse();
-        denyRef.current.reason.value = "";
-        denyRef.current.file.value = null;
-        ddlnInit();
+        if (update) {
+          onClose();
+          onResponse();
+          denyRef.current.reason.value = "";
+          denyRef.current.file.value = null;
+          ddlnInit();
+        }
+      } catch (e) {
+        if (e.message.startsWith("{")) {
+          const errors = JSON.parse(e.message).error;
+          console.log(errors.message);
+        } else {
+          console.log(e);
+        }
       }
     } else {
       alert("반려 사유와 포스팅 제출일을 작성해주세요.");
@@ -300,13 +318,7 @@ export function ViewPost({
   };
 
   const modalStyle = {
-    display: "flex",
-    opacity: show ? 1 : 0,
-    transform: show ? "translateY(0)" : "translateY(10px)",
-    transition: "opacity 250ms ease, transform 250ms ease",
-    justifyContent: "center",
-    alignItems: "center",
-    pointerEvents: show ? "auto" : "none",
+    display: show ? "flex" : "none",
   };
 
   const denyHistStyle = {
@@ -334,7 +346,7 @@ export function ViewPost({
           </a>
         </div>
         <div className="button-list"></div>
-        {require.denyCount < 3 && require.pstSttsCd !== "6004" && (
+        {require.denyCount < 3 && require.pstSttsCd === "6002" && (
           <div className="button-list">
             <button
               type="button"
@@ -353,8 +365,8 @@ export function ViewPost({
           </div>
         )}
         <div className="deny-history-show" onClick={showDenyHistoryHandler}>
-          <span>반려기록 보기</span>
-          <img src="/img/arrow-bottom.png" />
+          <span>반려기록 </span>
+          {showDeny ? <span>숨기기</span> : <span>보기</span>}
         </div>
         <div className="deny-history" style={denyHistStyle}>
           <div>{`반려: ${require.denyCount} 회`}</div>
