@@ -124,7 +124,6 @@ AdoptList.item = function AdoptItem({
           className="button_50_30 abled button_a_50_30 go-chat"
           to="/chat/room"
           state={{ chtRmId: chtRmId }}
-          target="_blank"
         >
           채팅
         </Link>

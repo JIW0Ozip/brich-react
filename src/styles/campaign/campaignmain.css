@@ -154,7 +154,7 @@
       & > .cmpn-profile-area {
         display: flex;
         align-items: center;
-        border: 1px solid black;
+        border: 1px solid #c6c2de;
         border-radius: 5px;
         flex-grow: 1;
         & > div {
@@ -168,9 +168,11 @@
         }
         & > .profile-middle::after {
           content: "|";
+          color: #c6c2de;
         }
         & > .profile-middle::before {
           content: "|";
+          color: #c6c2de;
         }
       }
 
