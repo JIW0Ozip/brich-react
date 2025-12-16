@@ -1,7 +1,12 @@
-import { useContext } from "react";
-import { UserContext } from "../../contexts/UserContext";
+import { useContext, useState } from "react";
+import { UserContext } from "../../../contexts/UserContext";
+import { fetchApplyCampaign } from "../../../http/campaign/campaignFetch";
 
-export default function CampaignRightBar({ detail }) {
+export default function CampaignRightBar({
+  detail,
+  setShowModal,
+  setReShowModal,
+}) {
   const { user } = useContext(UserContext);
   const roles = user?.roles || [];
 
@@ -12,6 +17,13 @@ export default function CampaignRightBar({ detail }) {
       return false;
     }
   }
+
+  const [checkYn, setCheckYn] = useState(isApplied(detail.adptYn));
+  function changeAdpt() {
+    setCheckYn(!checkYn);
+    fetchApplyCampaign({ cmpnId: detail?.cmpnId });
+  }
+
   function addDaysToMmDd(mmdd, days) {
     if (!mmdd) return "";
 
@@ -28,6 +40,7 @@ export default function CampaignRightBar({ detail }) {
 
     return `${m}-${d}`;
   }
+  // if (!detail?.cmpnId) return null;
   return (
     <>
       <div className="right-bar-top">
@@ -70,6 +83,7 @@ export default function CampaignRightBar({ detail }) {
       {/* <!-- 신청 버튼 영역 --> */}
       {(roles.includes("ROLE_BLG") || roles.includes("ROLE_BLG_SUB")) &&
         !roles.includes("ROLE_ADMIN") &&
+        detail?.sttsCd !== "2006" &&
         !detail?.pstSttsCd && (
           <>
             {/* <div className="right-bar-bottom"> 							<h3>📊 참여자 블로그 지수 비교</h3>
@@ -128,24 +142,37 @@ export default function CampaignRightBar({ detail }) {
 							    }
 							  });
 							</script></div> */}
-            <c:set var="isApplied" value="${detail.adptYn eq 'N'}" />
             <div
               className={`right-bar-bottom apply-cancel-blg middle-center ${
-                isApplied(detail.adptYn) ? "display-none" : ""
+                checkYn ? "display-none" : ""
               }`}
               data-campaign-id={`${detail.cmpnId}`}
+              onClick={() => changeAdpt()}
             >
               신청취소
             </div>
             <div
               className={`right-bar-bottom apply-blg middle-center ${
-                isApplied(detail.adptYn) ? "" : "display-none"
+                checkYn ? "" : "display-none"
               }`}
               data-campaign-id={`${detail.cmpnId}`}
+              onClick={() => changeAdpt()}
             >
               신청하기
             </div>
           </>
+        )}
+
+      {(roles.includes("ROLE_BLG") || roles.includes("ROLE_BLG_SUB")) &&
+        !roles.includes("ROLE_ADMIN") &&
+        detail?.sttsCd === "2006" &&
+        !detail?.pstSttsCd && (
+          <div
+            className="right-bar-bottom middle-center status--review status--"
+            data-campaign-id={`${detail.cmpnId}`}
+          >
+            선정중
+          </div>
         )}
 
       {!user && (
@@ -166,6 +193,7 @@ export default function CampaignRightBar({ detail }) {
               <div
                 className="right-bar-bottom middle-center cursor-pointer status--draft status--"
                 data-campaign-id={`${detail.cmpnId}`}
+                onClick={() => setShowModal(true)}
               >
                 포스팅 제출하기
               </div>
@@ -193,6 +221,7 @@ export default function CampaignRightBar({ detail }) {
                 <div
                   className="right-bar-bottom middle-center status--rejected cursor-pointer status--"
                   data-campaign-id={detail.cmpnId}
+                  onClick={() => setReShowModal(true)}
                 >
                   다시 제출하기
                 </div>

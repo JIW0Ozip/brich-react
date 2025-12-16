@@ -1,11 +1,18 @@
 import { NavLink } from "react-router-dom";
-import "../../styles/campaign/campaignmain.css";
+import "../../../styles/campaign/campaignmain.css";
 import FavByUser from "./FavByUser";
 
-export default function CampaignList({ campaignList }) {
+export default function CampaignList({
+  campaignList,
+  sttsYn,
+  isgoing,
+  initURL = "/campaign/main/detail",
+}) {
   // 포스팅 상태
-  function cmpnstate(sttsCd, pstSttsCd) {
-    if (sttsCd === "2005") {
+  function cmpnstate(sttsCd, pstSttsCd, sttsYn) {
+    if (sttsYn === true) {
+      return "";
+    } else if (sttsCd === "2005") {
       return "모집중";
     } else if (sttsCd === "2006") {
       return "선정중";
@@ -62,10 +69,7 @@ export default function CampaignList({ campaignList }) {
             data-cmpn-id={campaignList.cmpnId}
           >
             {/* 경로추적해야함! */}
-            <NavLink
-              to={`/campaign/main/detail`}
-              state={{ cmpnId: campaignList.cmpnId }}
-            >
+            <NavLink to={initURL} state={{ cmpnId: campaignList.cmpnId }}>
               <div className="campaign-thumbnail">
                 {cmpnImage(campaignList.fileVoList, campaignList.flGrpId)}
                 {/* 하트하트하트 */}
@@ -77,10 +81,23 @@ export default function CampaignList({ campaignList }) {
               {campaignList.cmpnTitle}
             </div>
 
-            <div className="campaign-one-offrcn padding-10px">
+            {/* 제공내역 */}
+            <div className="campaign-one-offrcn padding-10px flex-space-between align-items-center">
               {campaignList.offrCn}
+              {isgoing === true && (
+                <div
+                  className={`campaign-now-status-${campaignList.sttsCd} campaign-status campaign-pst-status-${campaignList.pstSttsCd}`}
+                >
+                  {cmpnstate(
+                    campaignList.sttsCd,
+                    campaignList.pstSttsCd,
+                    sttsYn
+                  )}
+                </div>
+              )}
             </div>
 
+            {/* 신청인원 */}
             <div className="campaign-one-adptcnt padding-10px flex-row flex-space-between">
               {adptPerson(
                 campaignList.sttsCd,
@@ -88,9 +105,18 @@ export default function CampaignList({ campaignList }) {
                 campaignList.rcrtPrsnn
               )}
 
-              <div className="campaign-now-status-${campaignList.sttsCd} campaign-status campaign-pst-status-${campaignList.pstSttsCd}">
-                {cmpnstate(campaignList.sttsCd, campaignList.pstSttsCd)}
-              </div>
+              {/* 캠페인 상태 */}
+              {isgoing === false && (
+                <div
+                  className={`campaign-now-status-${campaignList.sttsCd} campaign-status campaign-pst-status-${campaignList.pstSttsCd}`}
+                >
+                  {cmpnstate(
+                    campaignList.sttsCd,
+                    campaignList.pstSttsCd,
+                    sttsYn
+                  )}
+                </div>
+              )}
             </div>
           </div>
         ))}

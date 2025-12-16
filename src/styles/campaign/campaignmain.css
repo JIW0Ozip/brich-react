@@ -138,8 +138,8 @@
 
     & > .cmpn-top-area {
       font-size: 24px;
-      border-bottom: 1px solid black;
-      margin-bottom: 10px;
+      border-bottom: 1px solid #c6c2de;
+      margin-bottom: 30px;
       padding: 0 0 10px 10px;
 
       & > .cmpn-title {
@@ -212,7 +212,7 @@
         width: 423px;
 
         & > .right-bar {
-          border: 1px solid black;
+          border: 1px solid #c6c2de;
           margin: 0 0 0 90px;
           width: 330px;
           border-radius: 10px;
@@ -264,6 +264,7 @@
   }
   .red-24px {
     color: #ff676a;
+    font-weight: bold;
   }
   .campaign-now-status-2005,
   .campaign-now-status-2006 {
@@ -427,6 +428,7 @@
       font-weight: bold;
       padding-left: 15px;
       margin-bottom: 30px;
+      align-items: center;
     }
     & > .submit-modal-field {
       height: 70px;
@@ -466,6 +468,7 @@
       bottom: 15px;
       right: 15px;
       gap: 20px;
+      display: flex;
       & > .submit-modal-btn {
         width: 100px;
         height: 35px;
@@ -474,9 +477,19 @@
       & > .submit-modal-btn-ok {
         background-color: #1a62f8;
         color: white;
+        text-align: center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
       }
       & > .submit-modal-btn-close {
         color: #333;
+        text-align: center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
       }
     }
   }
@@ -596,4 +609,16 @@
 
 .caret-down.caret-open {
   transform: rotate(-180deg);
+}
+.right-bar-bottom {
+  cursor: pointer;
+}
+.height-center {
+  display: flex;
+  align-items: center;
+}
+.middle-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }

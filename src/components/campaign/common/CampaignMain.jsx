@@ -1,15 +1,15 @@
 import { useContext, useEffect, useRef, useState } from "react";
-import { fetchGetCampaignMain } from "../../http/campaign/campaignFetch";
-import "../../styles/campaign/campaignmain.css";
+import { fetchGetCampaignMain } from "../../../http/campaign/campaignFetch.js";
+import "../../../styles/campaign/campaignmain.css";
 import CampaignList from "./CampaignList.jsx";
-import { UserContext } from "../../contexts/UserContext.jsx";
+import { UserContext } from "../../../contexts/UserContext.jsx";
 
 export default function CampaignMain() {
   //로그인 토큰
   const { user } = useContext(UserContext);
+  const roles = user?.roles || [];
 
   console.log("TopNavigation user:", user);
-  const roles = user?.roles || [];
   console.log("User roles:", roles);
 
   // 카테고리, 캠페인 List
