@@ -30,7 +30,6 @@ import Faq from "../components/help/Faq.jsx";
 import ReduxProvider from "../store/redux/AreaReduxStore.jsx";
 import AdoptApp from "../components/campaign/adopt/AdoptApp.jsx";
 import ApplicantApp from "../components/campaign/applicant/ApplicantApp.jsx";
-import CampaignContextProvider from "../contexts/CampaignContextProvider.jsx";
 import ChatApp from "../components/chat/ChatApp.jsx";
 import ChatRoomList from "../components/chat/ChatRoomList.jsx";
 import ChatRoom from "../components/chat/ChatRoom.jsx";
@@ -42,6 +41,21 @@ import AdminInqrDetail from "../components/admin/inqr/AdminInqrDetail.jsx";
 import BlogOnGoingMyCampaign from "../components/campaign/blog/BlogOnGoingMyCampaign.jsx";
 import BlogClosedMyCampaign from "../components/campaign/blog/BlogClosedMyCampaign.jsx";
 import BlogFavMyCampaign from "../components/campaign/blog/BlogFavMyCampaign.jsx";
+import MyCamapignApp from "../components/campaign/MyCampaignApp.jsx";
+import ChatbotWidget from "../components/chatbot/Chatbot.jsx";
+import OAuthCallback from "../components/user/OAuthCallback.jsx";
+import OAuthRoleSelect from "../components/user/OAuthRoleSelect.jsx";
+import AccountApp from "../components/user/AccountApp.jsx";
+import SubscriptionInfo from "../components/user/SubscriptionInfo.jsx";
+import AccountPasswordReset from "../components/user/AccountPasswordReset.jsx";
+import AccountInfo from "../components/user/AccountInfo.jsx";
+import OAuthAdvertiserRegist from "../components/user/OAuthAdvertiserRegist.jsx";
+import AdminReportList from "../components/admin/report/AdminReportList.jsx";
+import AdminReportDetail from "../components/admin/report/AdminReportDetail.jsx";
+import AdminCampaignMain from "../components/admin/campaign/AdminCampaignMain.jsx";
+import AdminCampaignDetail from "../components/admin/campaign/AdminCampaignDetail.jsx";
+import AdminCampaignApplicant from "../components/admin/campaign/AdminCampaignApplicant.jsx";
+import AdminCampaignAdopters from "../components/admin/campaign/AdminCampaignAdopters.jsx";
 
 const routes = createBrowserRouter([
   {
@@ -95,19 +109,15 @@ const routes = createBrowserRouter([
           },
           {
             path: "applicant",
-            element: (
-              <CampaignContextProvider>
-                <ApplicantApp />
-              </CampaignContextProvider>
-            ),
+            element: <ApplicantApp />,
           },
           {
             path: "adopt",
-            element: (
-              <CampaignContextProvider>
-                <AdoptApp />
-              </CampaignContextProvider>
-            ),
+            element: <AdoptApp />,
+          },
+          {
+            path: "deny-history",
+            element: <MyCamapignApp isDeny={true} />,
           },
           {
             path: "write",
@@ -131,11 +141,7 @@ const routes = createBrowserRouter([
           },
           {
             path: "main/detail",
-            element: (
-              <CampaignContextProvider>
-                <CampaignDetail />
-              </CampaignContextProvider>
-            ),
+            element: <CampaignDetail />,
           },
         ],
       },
@@ -144,16 +150,38 @@ const routes = createBrowserRouter([
         element: <ChatApp />,
         children: [
           {
-            path: "",
+            path: "rooms",
             element: <ChatRoomList />,
           },
           {
-            path: "campaigns",
+            path: "",
             element: <CampaignList />,
           },
           {
             path: "room",
             element: <ChatRoom />,
+          },
+        ],
+      },
+      {
+        path: "account",
+        element: <AccountApp />,
+        children: [
+          {
+            path: "subscription",
+            element: <SubscriptionInfo />,
+          },
+          {
+            path: "reset-password",
+            element: <AccountPasswordReset />,
+          },
+          {
+            path: "",
+            element: (
+              <ReduxProvider>
+                <AccountInfo />
+              </ReduxProvider>
+            ),
           },
         ],
       },
@@ -211,7 +239,33 @@ const routes = createBrowserRouter([
           { path: "user-detail/:usrId", element: <UserDetail /> },
           { path: "inqr-list", element: <AdminInqrList /> },
           { path: "inqr-detail/:inqrId", element: <AdminInqrDetail /> },
-          { path: "campaign-detail/:cmpnId", element: "<CampaignDetail />" },
+          { path: "report-list", element: <AdminReportList /> },
+          { path: "report-detail/:rptId", element: <AdminReportDetail /> },
+          { path: "campaign-list", element: <AdminCampaignMain /> },
+          {
+            path: "campaign-detail/:cmpnId",
+            element: (
+              <CampaignContextProvider>
+                <AdminCampaignDetail />
+              </CampaignContextProvider>
+            ),
+          },
+          {
+            path: "campaign-applicant/:cmpnId",
+            element: (
+              <CampaignContextProvider>
+                <AdminCampaignApplicant />
+              </CampaignContextProvider>
+            ),
+          },
+          {
+            path: "campaign-adopters/:cmpnId",
+            element: (
+              <CampaignContextProvider>
+                <AdminCampaignAdopters />
+              </CampaignContextProvider>
+            ),
+          },
           { path: "category-manage", element: <CategoryManage /> },
         ],
       },
@@ -232,7 +286,11 @@ const routes = createBrowserRouter([
       },
       {
         path: ":role",
-        element: <SignUp />,
+        element: (
+          <ReduxProvider>
+            <SignUp />
+          </ReduxProvider>
+        ),
       },
     ],
   },
@@ -257,6 +315,30 @@ const routes = createBrowserRouter([
         element: <FindResult />,
       },
     ],
+  },
+  {
+    path: "/oauth/callback",
+    element: (
+      <UserContextProvider>
+        <OAuthCallback />
+      </UserContextProvider>
+    ),
+  },
+  {
+    path: "/oauth/select-role",
+    element: (
+      <UserContextProvider>
+        <OAuthRoleSelect />
+      </UserContextProvider>
+    ),
+  },
+  {
+    path: "/oauth/advertiser",
+    element: (
+      <UserContextProvider>
+        <OAuthAdvertiserRegist />
+      </UserContextProvider>
+    ),
   },
 ]);
 

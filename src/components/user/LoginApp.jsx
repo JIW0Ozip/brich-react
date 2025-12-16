@@ -1,8 +1,10 @@
 import { useContext, useRef } from "react";
 import { fetchJwt } from "../../http/user/userFetch.js";
 import "../../styles/user/regist.css";
+import Styles from "./LoginApp.module.css";
 import { UserContext } from "../../contexts/UserContext.jsx";
 import { Link, useNavigate } from "react-router-dom";
+import { API_PORT } from "../../common/commonVariables.js";
 
 export default function LoginApp() {
   const { login, user } = useContext(UserContext);
@@ -11,6 +13,10 @@ export default function LoginApp() {
     logId: undefined,
     pswrd: undefined,
   });
+
+  const onClickOAuthLoginHandler = (provider) => {
+    window.location.href = `${API_PORT}/oauth2/authorization/${provider}`;
+  };
 
   const onClickLoginHandler = async (loginRef, onPostLogin) => {
     const logId = loginRef.logId.value;
@@ -62,7 +68,7 @@ export default function LoginApp() {
             }}
           >
             <div className="login-input-box">
-              <img src="/img/user.png" alt="user-icon" />
+              <img src="img/user.png" alt="user-icon" />
               <label htmlFor="logId" className="require-login"></label>
               <input
                 type="text"
@@ -75,7 +81,7 @@ export default function LoginApp() {
             </div>
 
             <div className="login-input-box">
-              <img src="/img/lock.png" alt="lock-icon" />
+              <img src="img/lock.png" alt="lock-icon" />
               <label htmlFor="password" className="require-login"></label>
               <input
                 type="password"
@@ -95,6 +101,18 @@ export default function LoginApp() {
               SIGN IN
             </button>
           </form>
+          <div>
+            <img
+              src="img/naver_login.png"
+              alt="네이버 로그인"
+              className={Styles.logoImg}
+              onClick={() => onClickOAuthLoginHandler("naver")}
+            />
+
+            {/* <button onClick={() => onClickOAuthLoginHandler("naver")}>
+              네이버로 로그인
+            </button> */}
+          </div>
 
           <a href="/find/id" className="login-page-btn">
             로그인 정보를 잊으셨나요?
@@ -102,7 +120,7 @@ export default function LoginApp() {
 
           {/* JSP와 동일한 구조 유지 */}
           <button className="signup-btn">
-            <Link to="/choose-role" className="login-button">
+            <Link to="/regist" className="login-button">
               SIGN UP
             </Link>
           </button>

@@ -9,7 +9,12 @@ export const fetchGetMyCampaigns = async ({
 }) => {
   const fetchResult = await fetch(
     API_PORT +
-      `/api/v1/campaign/list?loginId=${usrId}&pageNo=${pageNo}&searchKeyword=${searchKeyword}&sortBy=${filter}`
+      `/api/v1/campaign/list?loginId=${usrId}&pageNo=${pageNo}&searchKeyword=${searchKeyword}&sortBy=${filter}`,
+    {
+      headers: {
+        Authorization: localStorage.getItem("_token_"),
+      },
+    }
   );
 
   const json = await fetchResult.json();
@@ -26,7 +31,12 @@ export const fetchGetApplicants = async ({
 }) => {
   const fetchResult = await fetch(
     API_PORT +
-      `/api/v1/campaign/applicant?cmpnId=${cmpnId}&pageNo=${pageNo}&sortCol=${sortCol}&order=${order}&searchKeyword=${keyword}`
+      `/api/v1/campaign/applicant?cmpnId=${cmpnId}&pageNo=${pageNo}&sortCol=${sortCol}&order=${order}&searchKeyword=${keyword}`,
+    {
+      headers: {
+        Authorization: localStorage.getItem("_token_"),
+      },
+    }
   );
 
   const json = await fetchResult.json();
@@ -40,6 +50,7 @@ export const fetchPutAdopt = async (ids) => {
     body: JSON.stringify(ids),
     headers: {
       "Content-Type": "application/json",
+      Authorization: localStorage.getItem("_token_"),
     },
   });
 
@@ -63,7 +74,12 @@ export const fetchGetAdopts = async ({
 }) => {
   const fetchResult = await fetch(
     API_PORT +
-      `/api/v1/campaign/adopt?cmpnId=${cmpnId}&pageNo=${pageNo}&sortCol=${sortCol}&order=${order}`
+      `/api/v1/campaign/adopt?cmpnId=${cmpnId}&pageNo=${pageNo}&sortCol=${sortCol}&order=${order}`,
+    {
+      headers: {
+        Authorization: localStorage.getItem("_token_"),
+      },
+    }
   );
 
   const json = await fetchResult.json();
@@ -73,7 +89,12 @@ export const fetchGetAdopts = async ({
 
 export const fetchGetPostDenyHistories = async ({ cmpnPstAdptId }) => {
   const fetchResult = await fetch(
-    API_PORT + `/api/v1/campaign/post-deny-history/${cmpnPstAdptId}`
+    API_PORT + `/api/v1/campaign/post-deny-history/${cmpnPstAdptId}`,
+    {
+      headers: {
+        Authorization: localStorage.getItem("_token_"),
+      },
+    }
   );
 
   const json = await fetchResult.json();
@@ -84,7 +105,12 @@ export const fetchGetPostDenyHistories = async ({ cmpnPstAdptId }) => {
 export const fetchPutPostApprove = async ({ cmpnPstAdptId }) => {
   const fetchResult = await fetch(
     API_PORT + `/api/v1/campaign/post-approve/${cmpnPstAdptId}`,
-    { method: "PUT" }
+    {
+      method: "PUT",
+      headers: {
+        Authorization: localStorage.getItem("_token_"),
+      },
+    }
   );
 
   const json = await fetchResult.json();
@@ -113,6 +139,9 @@ export const fetchPostPostDeny = async ({
   const fetchResult = await fetch(API_PORT + "/api/v1/campaign/post-deny", {
     method: "POST",
     body: formData,
+    headers: {
+      Authorization: localStorage.getItem("_token_"),
+    },
   });
 
   const json = fetchResult.json();
@@ -120,7 +149,11 @@ export const fetchPostPostDeny = async ({
 };
 
 export const fetchGetCreatePage = async () => {
-  const fetchResult = await fetch(API_PORT + "/api/v1/campaign/write");
+  const fetchResult = await fetch(API_PORT + "/api/v1/campaign/write", {
+    headers: {
+      Authorization: localStorage.getItem("_token_"),
+    },
+  });
 
   const json = await fetchResult.json();
   console.log(json.body);
@@ -139,6 +172,9 @@ export const fetchPostCampaignWrite = async (formData) => {
   const fetchResult = await fetch(API_PORT + "/api/v1/campaign/write", {
     method: "POST",
     body: formData,
+    headers: {
+      Authorization: localStorage.getItem("_token_"),
+    },
   });
   const json = await fetchResult.json();
   return json;
@@ -146,7 +182,12 @@ export const fetchPostCampaignWrite = async (formData) => {
 
 export const fetchGetModify = async (cmpnId) => {
   const fetchResult = await fetch(
-    API_PORT + `/api/v1/campaign/modify?cmpnId=${cmpnId}`
+    API_PORT + `/api/v1/campaign/modify?cmpnId=${cmpnId}`,
+    {
+      headers: {
+        Authorization: localStorage.getItem("_token_"),
+      },
+    }
   );
 
   const json = await fetchResult.json();
@@ -158,9 +199,12 @@ export const fetChPostCampaignModify = async (formData) => {
   const fetchResult = await fetch(API_PORT + "/api/v1/campaign/modify", {
     method: "POST",
     body: formData,
+    headers: {
+      Authorization: localStorage.getItem("_token_"),
+    },
   });
 
-  const json = fetchResult.json();
+  const json = await fetchResult.json();
   return json;
 };
 
@@ -168,9 +212,27 @@ export const fetchPostCampaignTemporary = async (formData) => {
   const fetchResult = await fetch(API_PORT + "/api/v1/campaign/temporary", {
     method: "POST",
     body: formData,
+    headers: {
+      Authorization: localStorage.getItem("_token_"),
+    },
   });
 
-  const json = fetchResult.json();
+  const json = await fetchResult.json();
+  return json;
+};
+
+export const fetchGetCampaignDenyHistory = async (cmpnId) => {
+  const fetchResult = await fetch(
+    API_PORT + `/api/v1/campaign/deny-history/${cmpnId}`,
+    {
+      headers: {
+        Authorization: localStorage.getItem("_token_"),
+      },
+    }
+  );
+
+  const json = await fetchResult.json();
+  console.log(json);
   return json;
 };
 

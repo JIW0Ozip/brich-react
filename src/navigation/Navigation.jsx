@@ -3,9 +3,11 @@ import { Link, NavLink } from "react-router-dom";
 import MenuItem from "../navigation/MenuItem.jsx";
 
 import { UserContext } from "../contexts/UserContext";
+import ChatbotWidget from "../components/chatbot/Chatbot.jsx";
 
 export default function TopNavigation() {
   const { login, logout, user } = useContext(UserContext);
+  const [isBotOpen, setIsBotOpen] = useState(false);
 
   useEffect(() => {
     const token = localStorage.getItem("_token_");
@@ -41,8 +43,17 @@ export default function TopNavigation() {
           </div>
           <div className="top-menu-profile-area flex-row">
             <div className="menu-profilename height-center">
-              {user ? user.logId : "Guest"}
+              {user ? (user.logId === "-" ? user.eml : user.logId) : "Guest"}
+              {/* {user ? user.logId : "Guest"} */}
             </div>
+
+            <img
+              src="..\img\bot.png"
+              onClick={() => {
+                isBotOpen ? setIsBotOpen(false) : setIsBotOpen(true);
+              }}
+            />
+            <ChatbotWidget isOpen={isBotOpen} />
 
             {user && (
               <button className="logout" onClick={logout.bind(this)}>
@@ -158,7 +169,7 @@ export function LeftNavigation({ children }) {
                     <MenuItem to={`/blog/manage`}>포스팅 관리</MenuItem>
                   </li>
                   <li className="menu-message-selected">
-                    <a href="/blgr/chat/rooms">메세지</a>
+                    <MenuItem to="/chat/rooms">메세지</MenuItem>
                   </li>
                 </ul>
               </li>
@@ -178,7 +189,7 @@ export function LeftNavigation({ children }) {
                     <MenuItem to="/campaign/write">캠페인 만들기</MenuItem>
                   </li>
                   <li className="menu-message-selected">
-                    <a href="/adv/chat/campaigns">메세지</a>
+                    <MenuItem to="/chat">메세지</MenuItem>
                   </li>
                 </ul>
               </li>
@@ -215,39 +226,31 @@ export function LeftNavigation({ children }) {
                 </ul>
               </li>
             )}
-            {/* </c:if> */}
-            {/* <c:if
-              test="${sessionScope.__LOGIN_USER__ ne null 
-                  and sessionScope.__LOGIN_USER__.autr != 1001}"
-            > */}
+
             <li className="others-menu">
               <span>OTHERS</span>
               <ul className="menu-content">
                 {roles.includes("ROLE_ADV") &&
                   !roles.includes("ROLE_ADMIN") && (
                     <li className="menu-account-selected other-item">
-                      <a href="/adv/account/info">계정 관리</a>
+                      <MenuItem to="/account">계정 관리</MenuItem>
                     </li>
                   )}
-                {/* </c:when>
-                  <c:otherwise> */}
                 {roles.includes("ROLE_BLG") &&
                   !roles.includes("ROLE_ADMIN") && (
                     <li className="menu-account-selected other-item">
-                      <a href="/blgr/account/info">계정 관리</a>
+                      <MenuItem to="/account">계정 관리</MenuItem>
                     </li>
                   )}
-                {/* </c:otherwise>
-                </c:choose> */}
+
                 <li className="menu-help-selected other-item">
-                  <a href="/help/inqr/list">Help</a>
+                  <MenuItem to="/help">HELP</MenuItem>
                 </li>
                 <li className="menu-report-selected other-item">
-                  <a href="/report/list">신고</a>
+                  <MenuItem to="/report">신고</MenuItem>
                 </li>
               </ul>
             </li>
-            {/* </c:if> */}
           </ul>
         </nav>
       </div>

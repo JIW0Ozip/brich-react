@@ -1,5 +1,4 @@
-import { useParams } from "react-router-dom";
-// import "../../styles/user/regist.css";
+import { useNavigate, useParams } from "react-router-dom";
 import { useRef, useState, useEffect } from "react";
 import { fetchCheckId, fetchCreateUser } from "../../http/user/userFetch";
 import {
@@ -7,8 +6,13 @@ import {
   fetchVerifytEmailCode,
 } from "../../http/email/emailFetch";
 import CategoryCheckbox from "./CategoryCheckbox";
+import { Area } from "../../ui/Modal.jsx";
+import { useDispatch, useSelector } from "react-redux";
+import { actionTypes } from "../../store/redux/AreaReduxStore";
+import { fetchGetCreatePage } from "../../http/campaign/campaignFetch";
 
 export default function SignUp() {
+  const navigate = useNavigate();
   const { role } = useParams("role");
   const createRef = useRef({
     logId: undefined,
@@ -22,6 +26,15 @@ export default function SignUp() {
     autr: undefined,
     cdList: undefined,
   });
+
+  const areaRef = useRef();
+
+  // Redux로 선택된 지역 관리
+  const checkedCity = useSelector((store) => store.area);
+  const dispatcher = useDispatch();
+
+  // 공통 데이터 (시/도 목록 포함)
+  const [common, setCommon] = useState();
 
   // 각 필드에 한번이라도 입력했는지
   const [touched, setTouched] = useState({
@@ -59,18 +72,21 @@ export default function SignUp() {
   // 파일 목록 상태 추가
   const [fileList, setFileList] = useState([]);
 
-  //카테고리, 지역 상태
-  const [metaList, setMetaList] = useState({
-    cdIdList: [],
-    areaList: [],
-  });
+  //카테고리 상태
+  const [selectedCategories, setSelectedCategories] = useState([]);
 
-  const handleCategoryChange = (selectedCategories) => {
-    setMetaList((prev) => ({
-      ...prev,
-      cdIdList: selectedCategories,
-    }));
+  const handleCategoryChange = (categories) => {
+    setSelectedCategories(categories);
   };
+
+  // 컴포넌트 마운트 시 공통 데이터(시/도 목록) 불러오기
+  useEffect(() => {
+    (async () => {
+      const com = await fetchGetCreatePage();
+      setCommon(com);
+    })();
+  }, []);
+
   // 타이머 useEffect
   useEffect(() => {
     let interval = null;
@@ -369,11 +385,21 @@ export default function SignUp() {
       formData.append("pswrd", createRef.current.pswrd?.value);
       formData.append("pswrdConfirm", createRef.current.pswrdConfirm?.value);
       formData.append("autr", createRef.current.autr?.value);
-      if (role === "blogger" && metaList.cdIdList.length > 0) {
-        metaList.cdIdList.forEach((categoryId) => {
-          formData.append("cdIdList", categoryId);
+
+      if (role === "blogger") {
+        // 카테고리 추가
+        if (selectedCategories.length > 0) {
+          selectedCategories.forEach((categoryId) => {
+            formData.append("cdIdList", categoryId);
+          });
+        }
+
+        // 지역 추가
+        checkedCity.forEach((city) => {
+          formData.append("areaList", city.id);
         });
       }
+
       if (role === "advertiser") {
         formData.append("cmpny", createRef.current.cmpny?.value);
 
@@ -383,9 +409,20 @@ export default function SignUp() {
           });
         }
       }
+
       const res = await fetchCreateUser(formData, role);
 
-      console.log("회원가입 성공:", res);
+      if (role === "blogger") {
+        alert("회원가입이 완료되었습니다.");
+      } else {
+        alert("회원가입 신청이 완료되었습니다.");
+      }
+      // 성공 시 Redux 지역 정보 초기화
+      if (res) {
+        dispatcher({ type: actionTypes.AREA_CLEAN });
+      }
+
+      navigate("/login");
     } catch (err) {
       console.error("회원가입 오류:", err);
     }
@@ -767,15 +804,40 @@ export default function SignUp() {
                 <span className="error-message">{errors.pswrdConfirm}</span>
               )}
             </div>
+
             <CategoryCheckbox onCategoryChange={handleCategoryChange} />
+
             <div className="input-flex">
               <label className="optional-label">지역</label>
               <div className="area-flex">
-                <div className="selected-area-list"></div>
-                <div className="add-area-btn">지역 추가</div>
+                <div className="selected-area-list">
+                  {checkedCity?.map((city) => (
+                    <div className="check-city" key={`checked-${city.id}`}>
+                      <div>{city.name}</div>
+                      <div
+                        onClick={() => {
+                          dispatcher({
+                            type: actionTypes.AREA_DELETE,
+                            payload: city,
+                          });
+                        }}
+                      >
+                        x
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div
+                  className="add-area-btn"
+                  onClick={() => {
+                    areaRef.current.open();
+                  }}
+                >
+                  지역 추가
+                </div>
               </div>
-              <div className="hidden-area-list"></div>
             </div>
+
             <input
               type="hidden"
               name="autr"
@@ -793,6 +855,17 @@ export default function SignUp() {
           </form>
         )}
       </div>
+
+      {/* blogger인 경우에만 Area 모달 렌더링 */}
+      {role === "blogger" && (
+        <Area
+          areaRef={areaRef}
+          cityList={common?.doAndCityList}
+          onClose={() => {
+            areaRef.current.close();
+          }}
+        />
+      )}
     </div>
   );
 }

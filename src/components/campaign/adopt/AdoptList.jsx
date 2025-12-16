@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { Link } from "react-router-dom";
 
 export default function AdoptList({ children }) {
   return <div>{children}</div>;
@@ -9,11 +10,8 @@ AdoptList.header = function AdoptHeader({ cmpnEndDt, onSort }) {
 
   const onClickSttsOrderHandler = () => {
     setOrder(order === "desc" ? "asc" : "desc");
-  };
-
-  useEffect(() => {
     onSort({ col: "PST_STTS_CD", ord: order });
-  }, [order]);
+  };
 
   return (
     <>
@@ -122,22 +120,23 @@ AdoptList.item = function AdoptItem({
       )}
       <div>{pstDdln}</div>
       <div>
-        <a
+        <Link
           className="button_50_30 abled button_a_50_30 go-chat"
-          href={`adv/chat/room/${chtRmId}`}
+          to="/chat/room"
+          state={{ chtRmId: chtRmId }}
           target="_blank"
         >
           채팅
-        </a>
+        </Link>
       </div>
       <div>
-        <a
+        <Link
           className="button_50_30 button-report button_a_50_30"
-          href={`/report/write?targetUsrId=${usrId}`}
-          target="_blank"
+          to="/report/write"
+          state={{ targetUsrId: usrId }}
         >
           신고
-        </a>
+        </Link>
       </div>
     </div>
   );

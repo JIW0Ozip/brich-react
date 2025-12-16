@@ -1,9 +1,13 @@
 import { useCallback, useContext, useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { fetchGetCampaignDetail } from "../../../http/campaign/campaignFetch.js";
+import { useContext, useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
+import { fetchGetCampaignDetail } from "../../http/campaign/campaignFetch";
 import CampaignRightBar from "./CampaignRightBar";
 import CampaignTab from "../CampaignTab.jsx";
 import { CampaignContext } from "../../../contexts/CampaignContext.jsx";
+import CampaignTab from "./CampaignTab";
 
 import { UserContext } from "../../../contexts/UserContext.jsx";
 import FavByUser from "./FavByUser.jsx";
@@ -40,6 +44,12 @@ export default function CampaignDetail() {
   //     setDetail(detail);
   //   })();
   // }, [cmpnId]);
+  //   (async () => {
+  //     const detail = await fetchGetCampaignDetail({ cmpnId });
+  //     console.log(detail.crtDt + "============");
+  //     setDetail(detail);
+  //   })();
+  // }, [cmpnId]);
 
   if (!detail) {
     return <div> 로딩중 ... </div>;
@@ -48,7 +58,7 @@ export default function CampaignDetail() {
   return (
     <>
       <div className="main">
-        <CampaignTab />
+        {detail?.usrId === user?.usrId && <CampaignTab campaignInfo={detail} />}
         <div className="campaign-detail-wrapper">
           <div className="cmpn-top-area">
             <div className="cmpn-title flex-space-between">
