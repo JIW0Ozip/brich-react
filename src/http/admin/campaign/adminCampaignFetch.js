@@ -137,10 +137,19 @@ export const fetchGetApplicants = async ({
   keyword = "",
 }) => {
   const fetchResult = await fetch(
-    `${API_PORT}/api/admin/campaign-applicant?cmpnId=${cmpnId}&pageNo=${pageNo}&sortCol=${sortCol}&order=${order}&searchKeyword=${keyword}`
+    `${API_PORT}/api/admin/campaign-applicant?cmpnId=${cmpnId}&pageNo=${pageNo}&sortCol=${sortCol}&order=${order}&searchKeyword=${keyword}`,
+    {
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: localStorage.getItem("_token_"),
+      },
+    }
   );
 
   const json = await fetchResult.json();
+  if (json.error) {
+    throw new Error(JSON.stringify(json.error));
+  }
 
   console.log("fetchGetApplicants", json);
 

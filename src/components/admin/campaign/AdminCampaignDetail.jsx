@@ -1,5 +1,5 @@
 import { useContext, useEffect, useRef, useState } from "react";
-import { useLocation, useParams } from "react-router-dom"; // 👈 useParams 추가
+import { useLocation, useParams } from "react-router-dom";
 import AdminCampaignRightBar from "./AdminCampaignRightBar.jsx";
 import AdminCampaignTab from "./AdminCampaignTab.jsx";
 import { CampaignContext } from "../../../contexts/CampaignContext.jsx";
@@ -13,11 +13,7 @@ import "@/styles/admin/admin_campaign_detail.css";
 import { CampaignRejectModal } from "../../../ui/Modal.jsx";
 
 // 캠페인 상세 내용 컴포넌트
-function AdminCampaignDetailContent({
-  detail,
-  handleRejectClick,
-  handleApproveClick,
-}) {
+function AdminCampaignDetailContent({ detail }) {
   return (
     <>
       <div className="cmpn-content-area">
@@ -105,30 +101,6 @@ function AdminCampaignDetailContent({
           <AdminCampaignRightBar detail={detail} />
         </div>
       </div>
-
-      {/* 버튼 영역 */}
-      {detail?.sttsCd === "2001" && (
-        <>
-          <div className="btn-area">
-            <button
-              type="button"
-              className="campaign-yn-btn-group reject-btn"
-              data-action="reject"
-              onClick={handleRejectClick}
-            >
-              반려
-            </button>
-            <button
-              type="button"
-              className="campaign-yn-btn-group approve-btn"
-              data-action="approve"
-              onClick={handleApproveClick}
-            >
-              승인
-            </button>
-          </div>
-        </>
-      )}
     </>
   );
 }
@@ -250,6 +222,30 @@ export default function AdminCampaignDetail() {
             />
           </div>
         </div>
+
+        {/* 버튼 영역 */}
+        {detail?.sttsCd === "2001" && (
+          <>
+            <div className="btn-area">
+              <button
+                type="button"
+                className="campaign-yn-btn-group reject-btn"
+                data-action="reject"
+                onClick={handleRejectClick}
+              >
+                반려
+              </button>
+              <button
+                type="button"
+                className="campaign-yn-btn-group approve-btn"
+                data-action="approve"
+                onClick={handleApproveClick}
+              >
+                승인
+              </button>
+            </div>
+          </>
+        )}
       </div>
 
       <CampaignRejectModal

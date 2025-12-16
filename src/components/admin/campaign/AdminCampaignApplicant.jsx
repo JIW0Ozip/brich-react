@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState, useCallback } from "react";
+import { useContext, useEffect, useState, useCallback, useRef } from "react";
 import { useParams } from "react-router-dom";
 import AdminCampaignTab from "./AdminCampaignTab.jsx";
 import { CampaignContext } from "../../../contexts/CampaignContext.jsx";
@@ -11,6 +11,130 @@ import StyledPaginator from "../../common/StyledPaginator.jsx";
 import paginatorStyle from "../../common/Paginator.module.css";
 import "@/styles/campaign/campaignmain.css";
 import "@/styles/admin/admin_campaign_detail.css";
+
+function AdminApplicantHeader({
+  rcrtEndDt,
+  onSort,
+  onSearch,
+  adptCnt,
+  rcrtPrsnn,
+}) {
+  const keywordRef = useRef();
+
+  const [sort, setSort] = useState({
+    PNLT_CNT: "asc",
+    AVRG_VSTR_CNT: "desc",
+    BLG_NGHBR_CNT: "desc",
+    SCRP_CNT: "desc",
+    TTL_VSTR_CNT: "desc",
+    ADPT_YN: "desc",
+  });
+
+  const [changeKey, setChangeKey] = useState();
+
+  const onOrderChangeHandler = (col) => {
+    setChangeKey(col);
+    setSort((prev) => ({
+      ...prev, // 기존 정렬 상태 유지
+      [col]: prev[col] === "asc" ? "desc" : "asc",
+    }));
+  };
+
+  useEffect(() => {
+    // changeKey가 null이 아닐 때만 onSort 호출
+    if (changeKey) {
+      onSort({ col: changeKey, ord: sort[changeKey] });
+    }
+  }, [sort, onSort, changeKey]);
+
+  return (
+    <>
+      <div className="campaign-title">
+        <div>캠페인 신청자</div>
+        <span className="enddate">~{rcrtEndDt}</span>
+        {/* 채택 인원 표시 */}
+        <span className="adopt-count">
+          {/* 채택 인원: {adptCnt} / {rcrtPrsnn} */}
+        </span>
+      </div>
+
+      <div className="id-search">
+        <input type="text" placeholder="ID를 입력하세요." ref={keywordRef} />
+        <img
+          src="/img/Search.png"
+          onClick={onSearch.bind(this, keywordRef)}
+          alt="Search"
+        />
+      </div>
+
+      <div className="list-header grid-list-header list-applicant">
+        {/* 신뢰도 */}
+        <div onClick={onOrderChangeHandler.bind(this, "PNLT_CNT")}>
+          신뢰도
+          <img
+            className={sort["PNLT_CNT"]}
+            src="/img/arrow-bottom.png"
+            alt="sort"
+          />
+        </div>
+
+        {/* 블로거 정보 */}
+        <div>블로거 정보</div>
+
+        {/* 전체 방문자 수 */}
+        <div onClick={onOrderChangeHandler.bind(this, "TTL_VSTR_CNT")}>
+          전체 방문자 수
+          <img
+            className={sort["TTL_VSTR_CNT"]}
+            src="/img/arrow-bottom.png"
+            alt="sort"
+          />
+        </div>
+
+        {/* 평균 방문자 수 */}
+        <div onClick={onOrderChangeHandler.bind(this, "AVRG_VSTR_CNT")}>
+          평균 방문자 수
+          <img
+            className={sort["AVRG_VSTR_CNT"]}
+            src="/img/arrow-bottom.png"
+            alt="sort"
+          />
+        </div>
+
+        {/* 이웃 수 */}
+        <div onClick={onOrderChangeHandler.bind(this, "BLG_NGHBR_CNT")}>
+          이웃 수
+          <img
+            className={sort["BLG_NGHBR_CNT"]}
+            src="/img/arrow-bottom.png"
+            alt="sort"
+          />
+        </div>
+
+        {/* 스크랩 수 */}
+        <div onClick={onOrderChangeHandler.bind(this, "SCRP_CNT")}>
+          스크랩 수
+          <img
+            className={sort["SCRP_CNT"]}
+            src="/img/arrow-bottom.png"
+            alt="sort"
+          />
+        </div>
+
+        {/* 채택 여부 */}
+        <div onClick={onOrderChangeHandler.bind(this, "ADPT_YN")}>
+          채택 여부
+          {/* <span class="total-adpt-yn"></span> 는 CSS로 처리될 가능성이 높음 */}
+          <img
+            className={sort["ADPT_YN"]}
+            src="/img/arrow-bottom.png"
+            alt="sort"
+          />
+        </div>
+      </div>
+    </>
+  );
+}
 
 function AdminApplicantItem({
   cmpnPstAdptId,
@@ -36,6 +160,7 @@ function AdminApplicantItem({
         {pnltCnt === 1 && <img src="/img/pnt_1.png" alt="PNT 1" />}
         {pnltCnt === 2 && <img src="/img/pnt_2.png" alt="PNT 2" />}
       </div>
+
       {/* 블로거 정보 */}
       <div className="user">
         <div className="logId" data-cmpn-apply-id={cmpnPstAdptId}>
@@ -51,16 +176,24 @@ function AdminApplicantItem({
           </button>
         </div>
         <div>
-          <a href={blgAddrs} target="_blank" rel="noopener noreferrer">
+          <a href={blgAddrs} target="_blank">
             {blgAddrs}
           </a>
         </div>
       </div>
-      {/* 통계 정보 */}
+
+      {/* 전체 방문자 수 */}
       <div>{ttlVstrCnt}</div>
+
+      {/* 평균 방문자 수 */}
       <div>{avrgVstrCnt}</div>
+
+      {/* 이웃 수 */}
       <div>{blgNghbrCnt}</div>
+
+      {/* 스크랩 수 */}
       <div>{scrpCnt}</div>
+
       {/* 채택 여부 */}
       <div className="adpt-yn">
         <div>{adptYn}</div>
@@ -103,6 +236,8 @@ export default function AdminCampaignApplicant() {
       try {
         // Context 초기화 (캠페인 상세 정보)
         const detail = await fetchGetAdminCampaignDetail({ cmpnId });
+
+        console.log("AdminCampaignApplicant - detail: ", detail);
         campaignInfo.init(detail);
 
         // 신청자 목록 Fetch
@@ -114,7 +249,19 @@ export default function AdminCampaignApplicant() {
           searchKeyword: keyword,
         });
 
-        setApplicantData(fetchResult.body);
+        setApplicantData({
+          // 1. campaignInfo: body 내부의 campaignInfo를 저장
+          campaignInfo: fetchResult.body.campaignInfo,
+
+          // 2. list: body 내부의 applicantList를 list라는 이름으로 매핑하여 저장
+          list: fetchResult.body.applicantList,
+
+          // 3. paginator: fetchResult 객체 최상위의 paginator를 저장
+          paginator: fetchResult.paginator,
+
+          // (선택) adoptCount 등 body의 다른 필드가 필요한 경우:
+          adoptCount: fetchResult.body.adoptCount,
+        });
       } catch (e) {
         console.error("캠페인 신청자/상세 정보 로드 오류:", e);
 
@@ -157,24 +304,23 @@ export default function AdminCampaignApplicant() {
           </div>
           <div className="cmpn-title-offrCn">{campaignInfoBody?.offrCn}</div>
           <div className="cmpn-title-person flex-space-between">
-            <div>
+            {/* <div>
               신청자 {campaignInfoBody?.adptCnt} / 모집 인원{" "}
               {campaignInfoBody?.rcrtPrsnn}
-            </div>
+            </div> */}
           </div>
         </div>
 
         <div className="cmpn-bottom-area">
           <div className="cmpn-content-area full-width">
             <ApplicantList>
-              <ApplicantList.header
+              <AdminApplicantHeader
                 rcrtEndDt={campaignInfoBody?.rcrtEndDt}
                 adptCnt={campaignInfoBody?.adptCnt}
                 rcrtPrsnn={campaignInfoBody?.rcrtPrsnn}
                 onSort={onClickSortHandler}
                 onSearch={onClickSearchHandler}
               />
-
               {safeList.length > 0 ? (
                 safeList.map((blogger) => (
                   <AdminApplicantItem
