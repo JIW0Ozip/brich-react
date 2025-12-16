@@ -961,6 +961,9 @@ input[name="offrPrc"] {
 }
 
 .cmpn-title-content {
+  font-size: 36px;
+  font-weight: bold;
+  color: #5a67ba;
   & span {
     font-size: 1.25rem;
   }

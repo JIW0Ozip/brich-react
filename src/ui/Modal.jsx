@@ -1372,10 +1372,12 @@ export function SubmitCampaignPost({ show, onCancel, cmpnId, onSuccess }) {
   );
   return <>{createPortal(SubmitPost, document.querySelector("#modals"))}</>;
 }
+
 export function ReSubmitCampaignPost({ show, onCancel, cmpnId, onSuccess }) {
   const [postTitle, setPostTitle] = useState("");
   const [postUrl, setPostUrl] = useState("");
   const [postSubmitChgCn, setPostSubmitChgCn] = useState("");
+  const [files, setFiles] = useState([]);
 
   if (!show) return null;
 
@@ -1396,10 +1398,15 @@ export function ReSubmitCampaignPost({ show, onCancel, cmpnId, onSuccess }) {
         return;
       }
     }
-
     // fetch 호출
     try {
-      await fetchRePostSubmit({ postSubmitChgCn, postUrl, postTitle, cmpnId });
+      await fetchRePostSubmit({
+        postSubmitChgCn,
+        postUrl,
+        postTitle,
+        cmpnId,
+        files,
+      });
       onSuccess?.();
     } catch (error) {
       alert("포스팅 제출 실패: " + error);
@@ -1456,7 +1463,7 @@ export function ReSubmitCampaignPost({ show, onCancel, cmpnId, onSuccess }) {
               <input
                 type="file"
                 multiple
-                // onChange={(e) => setFiles(Array.from(e.target.files || []))}
+                onChange={(e) => setFiles(Array.from(e.target.files || []))}
               />
               <img
                 className="file-insert"

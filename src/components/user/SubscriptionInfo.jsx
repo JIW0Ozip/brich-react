@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { fetchGetSubscriptionInfo } from "../../http/user/userFetch";
-import { useNavigate } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 
 export default function SubscriptionInfo() {
   const [subInfo, setSubInfo] = useState(null);
@@ -33,12 +33,9 @@ export default function SubscriptionInfo() {
         <div>블로그 관리 {subInfo.cdNm} 이용권</div>
         <div className="sub-info-bottom">
           <div className="expire-date">만료일 : {subInfo.expireDate}</div>
-          <div
-            className="go-expand-page"
-            onClick={() => navigate("/blgr/pay/subscribe")}
-          >
-            연장하기
-          </div>
+          <NavLink to={"/account/subscription/pay"} state={{}}>
+            <div className="go-expand-page">연장하기</div>
+          </NavLink>
         </div>
       </div>
     </div>

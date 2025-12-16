@@ -57,6 +57,7 @@ import AdminCampaignDetail from "../components/admin/campaign/AdminCampaignDetai
 import AdminCampaignApplicant from "../components/admin/campaign/AdminCampaignApplicant.jsx";
 import AdminCampaignAdopters from "../components/admin/campaign/AdminCampaignAdopters.jsx";
 import CampaignContextProvider from "../contexts/CampaignContextProvider.jsx";
+import SubscriptionPay from "../components/common/SubscriptionPay.jsx";
 
 const routes = createBrowserRouter([
   {
@@ -186,6 +187,7 @@ const routes = createBrowserRouter([
           },
         ],
       },
+      { path: "account/subscription/pay", element: <SubscriptionPay /> },
       {
         path: "help",
         element: <HelpApp />,
