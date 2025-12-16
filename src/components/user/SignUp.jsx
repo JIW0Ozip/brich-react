@@ -412,9 +412,11 @@ export default function SignUp() {
 
       const res = await fetchCreateUser(formData, role);
 
-      console.log("회원가입 성공:", res);
-      alert("회원가입이 완료되었습니다.");
-
+      if (role === "blogger") {
+        alert("회원가입이 완료되었습니다.");
+      } else {
+        alert("회원가입 신청이 완료되었습니다.");
+      }
       // 성공 시 Redux 지역 정보 초기화
       if (res) {
         dispatcher({ type: actionTypes.AREA_CLEAN });
