@@ -1,0 +1,8 @@
+.logoImg {
+  margin-top: 5px;
+  width: 320px;
+  height: 58px;
+  &:hover {
+    transform: scale(1.05);
+  }
+}

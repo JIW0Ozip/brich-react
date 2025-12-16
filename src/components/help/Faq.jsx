@@ -40,7 +40,7 @@ export default function Faq() {
   };
 
   if (!faqData) {
-    return <div>로딩 중...</div>;
+    return <div></div>;
   }
 
   return (

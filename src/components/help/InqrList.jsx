@@ -43,7 +43,7 @@ export default function InqrList() {
 
   //로딩 전 오류 현상 방지 위해
   if (!inqrList) {
-    return <div>로딩 중...</div>;
+    return <div></div>;
   }
 
   const inqrItems = inqrList.body?.inqrList || [];

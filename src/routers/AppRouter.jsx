@@ -39,6 +39,13 @@ import ManageApp from "../components/blog/ManageApp.jsx";
 import CategoryManage from "../components/campaign/CategoryManage.jsx";
 import AdminInqrList from "../components/admin/inqr/AdminInqrList.jsx";
 import AdminInqrDetail from "../components/admin/inqr/AdminInqrDetail.jsx";
+import OAuthCallback from "../components/user/OAuthCallback.jsx";
+import OAuthRoleSelect from "../components/user/OAuthRoleSelect.jsx";
+import AccountApp from "../components/user/AccountApp.jsx";
+import SubscriptionInfo from "../components/user/SubscriptionInfo.jsx";
+import AccountPasswordReset from "../components/user/AccountPasswordReset.jsx";
+import AccountInfo from "../components/user/AccountInfo.jsx";
+import OAuthAdvertiserRegist from "../components/user/OAuthAdvertiserRegist.jsx";
 import AdminReportList from "../components/admin/report/AdminReportList.jsx";
 import AdminReportDetail from "../components/admin/report/AdminReportDetail.jsx";
 import AdminCampaignMain from "../components/admin/campaign/AdminCampaignMain.jsx";
@@ -144,16 +151,38 @@ const routes = createBrowserRouter([
         element: <ChatApp />,
         children: [
           {
-            path: "",
+            path: "rooms",
             element: <ChatRoomList />,
           },
           {
-            path: "campaigns",
+            path: "",
             element: <CampaignList />,
           },
           {
             path: "room",
             element: <ChatRoom />,
+          },
+        ],
+      },
+      {
+        path: "account",
+        element: <AccountApp />,
+        children: [
+          {
+            path: "subscription",
+            element: <SubscriptionInfo />,
+          },
+          {
+            path: "reset-password",
+            element: <AccountPasswordReset />,
+          },
+          {
+            path: "",
+            element: (
+              <ReduxProvider>
+                <AccountInfo />
+              </ReduxProvider>
+            ),
           },
         ],
       },
@@ -258,7 +287,11 @@ const routes = createBrowserRouter([
       },
       {
         path: ":role",
-        element: <SignUp />,
+        element: (
+          <ReduxProvider>
+            <SignUp />
+          </ReduxProvider>
+        ),
       },
     ],
   },
@@ -283,6 +316,30 @@ const routes = createBrowserRouter([
         element: <FindResult />,
       },
     ],
+  },
+  {
+    path: "/oauth/callback",
+    element: (
+      <UserContextProvider>
+        <OAuthCallback />
+      </UserContextProvider>
+    ),
+  },
+  {
+    path: "/oauth/select-role",
+    element: (
+      <UserContextProvider>
+        <OAuthRoleSelect />
+      </UserContextProvider>
+    ),
+  },
+  {
+    path: "/oauth/advertiser",
+    element: (
+      <UserContextProvider>
+        <OAuthAdvertiserRegist />
+      </UserContextProvider>
+    ),
   },
 ]);
 

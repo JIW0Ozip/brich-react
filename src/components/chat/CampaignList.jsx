@@ -58,7 +58,7 @@ export default function CampaignList() {
 
   // 캠페인 클릭
   const handleCampaignClick = (cmpnId) => {
-    navigate("/chat", { state: { cmpnId } });
+    navigate("/chat/rooms", { state: { cmpnId } });
   };
 
   // 페이지네이션 렌더링
@@ -182,7 +182,8 @@ export default function CampaignList() {
                   )}
                 </div>
                 <Link
-                  to={`/campaign/main/detail/${item.cmpnId}`}
+                  to="/campaign/main/detail"
+                  state={{ cmpnId: item?.cmpnId }}
                   className="campaign-link"
                   onClick={handleLinkClick}
                 >
@@ -191,7 +192,7 @@ export default function CampaignList() {
               </div>
             ))
           ) : loading ? (
-            <div className="loading">로딩중...</div>
+            <div className="loading"></div>
           ) : (
             <div className="no-data">캠페인이 없습니다.</div>
           )}
