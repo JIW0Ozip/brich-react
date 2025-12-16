@@ -1,23 +1,6 @@
 export default function AdminCampaignRightBar({ detail }) {
   console.log("- AdminCampaignRightBar 렌더링 완료");
 
-  function addDaysToMmDd(mmdd, days) {
-    if (!mmdd) return "";
-
-    const [month, day] = mmdd.split("-").map(Number);
-    const year = new Date().getFullYear(); // 임시로 현재 연도 사용
-
-    const date = new Date(year, month - 1, day);
-    date.setDate(date.getDate() + days);
-
-    const m = String(date.getMonth() + 1).padStart(2, "0");
-    const d = String(date.getDate()).padStart(2, "0");
-
-    console.log(`날짜 : ${m}-${d}`);
-
-    return `${m}-${d}`;
-  }
-
   return (
     <>
       <div className="right-bar-top">
@@ -33,7 +16,7 @@ export default function AdminCampaignRightBar({ detail }) {
             )}
             <li>
               <label for="">선정자 발표일</label>
-              <div>{addDaysToMmDd(detail.rcrtEndDt, 3)}</div>
+              <div>{detail.cmpnPrsnnSelectDay}</div>
             </li>
             {detail?.cmpnEndDt && (
               <li>

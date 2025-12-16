@@ -8,6 +8,8 @@ export default function AdminCampaignTab() {
 
   const campaignInfo = useContext(CampaignContext);
 
+  console.log("AdminCampaignTab - campaignInfo: ", campaignInfo);
+
   const sttsCd = campaignInfo?.campaign?.sttsCd;
   const cmpnId = campaignInfo?.campaign?.cmpnId;
 

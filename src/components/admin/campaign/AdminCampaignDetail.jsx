@@ -8,7 +8,6 @@ import {
   fetchApproveCampaign,
   fetchGetAdminCampaignDetail,
 } from "../../../http/admin/campaign/adminCampaignFetch.js";
-import "@/styles/campaign/campaignmain.css";
 import "@/styles/admin/admin_campaign_detail.css";
 import { CampaignRejectModal } from "../../../ui/Modal.jsx";
 

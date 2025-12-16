@@ -9,7 +9,6 @@ import {
 import ApplicantList from "../../campaign/applicant/ApplicantList.jsx";
 import StyledPaginator from "../../common/StyledPaginator.jsx";
 import paginatorStyle from "../../common/Paginator.module.css";
-import "@/styles/campaign/campaignmain.css";
 import "@/styles/admin/admin_campaign_detail.css";
 
 function AdminApplicantHeader({
@@ -49,87 +48,89 @@ function AdminApplicantHeader({
 
   return (
     <>
-      <div className="campaign-title">
-        <div>캠페인 신청자</div>
-        <span className="enddate">~{rcrtEndDt}</span>
-        {/* 채택 인원 표시 */}
-        <span className="adopt-count">
-          {/* 채택 인원: {adptCnt} / {rcrtPrsnn} */}
-        </span>
-      </div>
+      <div>
+        <div className="campaign-title">
+          <div>캠페인 신청자</div>
+          <span className="enddate">~{rcrtEndDt}</span>
+          {/* 채택 인원 표시 */}
+          <span className="adopt-count">
+            {/* 채택 인원: {adptCnt} / {rcrtPrsnn} */}
+          </span>
+        </div>
 
-      <div className="id-search">
-        <input type="text" placeholder="ID를 입력하세요." ref={keywordRef} />
-        <img
-          src="/img/Search.png"
-          onClick={onSearch.bind(this, keywordRef)}
-          alt="Search"
-        />
-      </div>
-
-      <div className="list-header grid-list-header list-applicant">
-        {/* 신뢰도 */}
-        <div onClick={onOrderChangeHandler.bind(this, "PNLT_CNT")}>
-          신뢰도
+        <div className="id-search">
+          <input type="text" placeholder="ID를 입력하세요." ref={keywordRef} />
           <img
-            className={sort["PNLT_CNT"]}
-            src="/img/arrow-bottom.png"
-            alt="sort"
+            src="/img/Search.png"
+            onClick={onSearch.bind(this, keywordRef)}
+            alt="Search"
           />
         </div>
 
-        {/* 블로거 정보 */}
-        <div>블로거 정보</div>
+        <div className="list-header grid-list-header list-applicant">
+          {/* 신뢰도 */}
+          <div onClick={onOrderChangeHandler.bind(this, "PNLT_CNT")}>
+            신뢰도
+            <img
+              className={sort["PNLT_CNT"]}
+              src="/img/arrow-bottom.png"
+              alt="sort"
+            />
+          </div>
 
-        {/* 전체 방문자 수 */}
-        <div onClick={onOrderChangeHandler.bind(this, "TTL_VSTR_CNT")}>
-          전체 방문자 수
-          <img
-            className={sort["TTL_VSTR_CNT"]}
-            src="/img/arrow-bottom.png"
-            alt="sort"
-          />
-        </div>
+          {/* 블로거 정보 */}
+          <div>블로거 정보</div>
 
-        {/* 평균 방문자 수 */}
-        <div onClick={onOrderChangeHandler.bind(this, "AVRG_VSTR_CNT")}>
-          평균 방문자 수
-          <img
-            className={sort["AVRG_VSTR_CNT"]}
-            src="/img/arrow-bottom.png"
-            alt="sort"
-          />
-        </div>
+          {/* 전체 방문자 수 */}
+          <div onClick={onOrderChangeHandler.bind(this, "TTL_VSTR_CNT")}>
+            전체 방문자 수
+            <img
+              className={sort["TTL_VSTR_CNT"]}
+              src="/img/arrow-bottom.png"
+              alt="sort"
+            />
+          </div>
 
-        {/* 이웃 수 */}
-        <div onClick={onOrderChangeHandler.bind(this, "BLG_NGHBR_CNT")}>
-          이웃 수
-          <img
-            className={sort["BLG_NGHBR_CNT"]}
-            src="/img/arrow-bottom.png"
-            alt="sort"
-          />
-        </div>
+          {/* 평균 방문자 수 */}
+          <div onClick={onOrderChangeHandler.bind(this, "AVRG_VSTR_CNT")}>
+            평균 방문자 수
+            <img
+              className={sort["AVRG_VSTR_CNT"]}
+              src="/img/arrow-bottom.png"
+              alt="sort"
+            />
+          </div>
 
-        {/* 스크랩 수 */}
-        <div onClick={onOrderChangeHandler.bind(this, "SCRP_CNT")}>
-          스크랩 수
-          <img
-            className={sort["SCRP_CNT"]}
-            src="/img/arrow-bottom.png"
-            alt="sort"
-          />
-        </div>
+          {/* 이웃 수 */}
+          <div onClick={onOrderChangeHandler.bind(this, "BLG_NGHBR_CNT")}>
+            이웃 수
+            <img
+              className={sort["BLG_NGHBR_CNT"]}
+              src="/img/arrow-bottom.png"
+              alt="sort"
+            />
+          </div>
 
-        {/* 채택 여부 */}
-        <div onClick={onOrderChangeHandler.bind(this, "ADPT_YN")}>
-          채택 여부
-          {/* <span class="total-adpt-yn"></span> 는 CSS로 처리될 가능성이 높음 */}
-          <img
-            className={sort["ADPT_YN"]}
-            src="/img/arrow-bottom.png"
-            alt="sort"
-          />
+          {/* 스크랩 수 */}
+          <div onClick={onOrderChangeHandler.bind(this, "SCRP_CNT")}>
+            스크랩 수
+            <img
+              className={sort["SCRP_CNT"]}
+              src="/img/arrow-bottom.png"
+              alt="sort"
+            />
+          </div>
+
+          {/* 채택 여부 */}
+          <div onClick={onOrderChangeHandler.bind(this, "ADPT_YN")}>
+            채택 여부
+            {/* <span class="total-adpt-yn"></span> 는 CSS로 처리될 가능성이 높음 */}
+            <img
+              className={sort["ADPT_YN"]}
+              src="/img/arrow-bottom.png"
+              alt="sort"
+            />
+          </div>
         </div>
       </div>
     </>
@@ -149,6 +150,7 @@ function AdminApplicantItem({
   pnltCnt,
 }) {
   const handleBlogDetailClick = () => {
+    // TODO Modal.jsx ==> BlogDataDetailModal
     window.open(`/admin/blog-info/${usrId}`, "_blank");
   };
 
@@ -272,7 +274,7 @@ export default function AdminCampaignApplicant() {
 
   if (!applicantData) {
     return (
-      <div className="main">
+      <div className="campaign-wrapper">
         <AdminCampaignTab />
         <div className="campaign-detail-wrapper">
           <div className="loading-message">신청자 목록을 로드 중입니다...</div>
@@ -289,19 +291,13 @@ export default function AdminCampaignApplicant() {
   const safePaginator = paginator;
 
   return (
-    <div className="main">
+    <div className="campaign-wrapper">
       <AdminCampaignTab />
 
-      <div className="campaign-detail-wrapper">
+      <div className="campaign-list-wrapper">
         <div className="cmpn-top-area">
           {/* 상단 제목 영역 */}
-          <div className="cmpn-title flex-space-between">
-            <div className="cmpn-title-content">
-              {campaignInfoBody?.parentArea &&
-                `[ ${campaignInfoBody?.parentArea} ]`}
-              {campaignInfoBody?.cmpnTitle}
-            </div>
-          </div>
+          <div className="cmpn-title flex-space-between"></div>
           <div className="cmpn-title-offrCn">{campaignInfoBody?.offrCn}</div>
           <div className="cmpn-title-person flex-space-between">
             {/* <div>
@@ -312,7 +308,8 @@ export default function AdminCampaignApplicant() {
         </div>
 
         <div className="cmpn-bottom-area">
-          <div className="cmpn-content-area full-width">
+          {/* cmpn-content-area css 겹쳐서 뺌 */}
+          <div className="cmpn-content-area-admin full-width">
             <ApplicantList>
               <AdminApplicantHeader
                 rcrtEndDt={campaignInfoBody?.rcrtEndDt}
