@@ -176,7 +176,7 @@
         }
       }
 
-      & > .cmpn-content-area1 {
+      & > .cmpn-content-area {
         flex-grow: 1;
         font-size: 24px;
         width: 1020px;
