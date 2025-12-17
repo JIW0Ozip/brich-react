@@ -38,18 +38,18 @@ export default function BlogInfo() {
           <div className="section-header">
             <div className="dashboard-title">{logId} 블로그 지수</div>
 
-            <button
+            {/* <button
               id="blog-index-detail"
               className="dashboard-detail-btn"
               onClick={() => detailModalRef?.current?.open()}
             >
               자세히 보기
-            </button>
+            </button> */}
           </div>
           <div className="dashboard-detail">
             ※블로그 지수는 포스트 등록 후 5일 후 집계됩니다.
           </div>
-          <BlogDataDetailModal modalRef={detailModalRef} />
+          {/* <BlogDataDetailModal modalRef={detailModalRef} /> */}
 
           <div>
             현재 블로그 지수: <span className="blog-index">{recentIndex}</span>
