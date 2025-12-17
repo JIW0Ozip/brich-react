@@ -55,6 +55,7 @@ details[open] summary::after {
 .btn-area {
   text-align: right;
   margin-right: 28em;
+  margin-bottom: 3em;
 }
 
 .approve-btn {
@@ -92,4 +93,14 @@ details[open] summary::after {
 
 .reject-btn:active {
   background-color: rgba(190, 59, 61);
+}
+
+.campaign-modify-data {
+  width: 120vw;
+  font-family: inherit;
+  font-size: inherit;
+}
+
+.campaign-modify-long-data {
+  height: 25vh;
 }

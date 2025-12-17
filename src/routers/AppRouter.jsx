@@ -62,6 +62,7 @@ import Checkout from "../components/pay/Checkout.jsx";
 import Success from "../components/pay/Success.jsx";
 import Fail from "../components/pay/Fail.jsx";
 
+import BlogInfo from "../components/campaign/BlogInfo.jsx";
 
 const routes = createBrowserRouter([
   {
@@ -243,7 +244,14 @@ const routes = createBrowserRouter([
         children: [
           { path: "", element: <UserList /> },
           { path: "user-list", element: <UserList /> },
-          { path: "user-detail/:usrId", element: <UserDetail /> },
+          {
+            path: "user-detail/:usrId",
+            element: (
+              <ReduxProvider>
+                <UserDetail />
+              </ReduxProvider>
+            ),
+          },
           { path: "inqr-list", element: <AdminInqrList /> },
           { path: "inqr-detail/:inqrId", element: <AdminInqrDetail /> },
           { path: "report-list", element: <AdminReportList /> },
@@ -356,6 +364,7 @@ const routes = createBrowserRouter([
       </UserContextProvider>
     ),
   },
+  { path: "/blog-info", element: <BlogInfo /> },
 ]);
 
 export default function AppRouter() {

@@ -12,6 +12,9 @@ import { UserContext } from "../../../contexts/UserContext.jsx";
 import BloggerDetail from "./BloggerDetail.jsx";
 import AdvertiserDetail from "./AdvertiserDetail.jsx";
 import { BlogAddressCrtfctn } from "@/ui/Modal.jsx";
+import { useDispatch, useSelector } from "react-redux";
+import { actionTypes } from "../../../store/redux/AreaReduxStore.jsx";
+import { Area } from "../../../ui/Modal.jsx";
 
 export default function UserDetail() {
   console.log("UserDetail 렌더링 완료");
@@ -25,7 +28,7 @@ export default function UserDetail() {
 
   // 관리자 usrId
   const CURRENT_ADMIN_ID = user?.usrId;
-  console.log("관리자: ", CURRENT_ADMIN_ID);
+  // console.log("관리자: ", CURRENT_ADMIN_ID);
 
   const { usrId } = useParams();
 
@@ -33,7 +36,7 @@ export default function UserDetail() {
   const [userInfo, setUserInfo] = useState({});
 
   // 수정 상태 체크용
-  const [isModify, setIsmodify] = useState(false);
+  const [isModify, setIsModify] = useState(false);
 
   // 수정 상태 때 사용할 로컬 상태
   const [localModifiedData, setLocalModifiedData] = useState();
@@ -65,7 +68,7 @@ export default function UserDetail() {
       try {
         const fetchResult = await fetchGetUserDetail(usrId);
         setUserInfo(fetchResult);
-        console.log("UserDetail fetch: ", fetchResult);
+        // console.log("UserDetail fetch: ", fetchResult);
       } catch (err) {
         setError(err.message);
       } finally {
@@ -188,6 +191,12 @@ export default function UserDetail() {
       formData.append("usrBlgCtg", cdId);
     });
 
+    // 지역?
+    // 지역 추가 (현재 Redux에 있는 지역들)
+    // checkedCity.forEach((city) => {
+    //   formData.append("area", city.id);
+    // });
+
     // 파일 처리
     // 새 파일 처리
     if (modifiedData.newFiles && modifiedData.newFiles.length > 0) {
@@ -215,10 +224,10 @@ export default function UserDetail() {
       alert(
         `회원 정보 수정이 정상적으로 완료되었습니다.\n수정 관리자 ID: ${CURRENT_ADMIN_ID}`
       );
-      console.log("UserDetail - handleRunSaveFetch: ", fetchResult);
+      // console.log("UserDetail - handleRunSaveFetch: ", fetchResult);
       setUserInfo(fetchResult);
-      setIsmodify(false);
-      console.log("수정 fetch 끝난 뒤 userInfo 값: ", userInfo.autr);
+      setIsModify(false);
+      // console.log("수정 fetch 끝난 뒤 userInfo 값: ", userInfo.autr);
     } catch (err) {
       console.log("회원 정보 수정 실패: ", err);
       alert(`수정 실패: ${err.message}`);
@@ -234,7 +243,7 @@ export default function UserDetail() {
 
   // 징계 "처리" 버튼 클릭 핸들러
   const handlePenaltySubmit = async () => {
-    console.log(selectedPenalty);
+    // console.log(selectedPenalty);
     if (!selectedPenalty) {
       alert("징계 처리 유형을 선택해 주세요.");
       return;
@@ -300,6 +309,55 @@ export default function UserDetail() {
     }
   };
 
+  // 지역?
+  const areaRef = useRef();
+  const checkedCity = useSelector((store) => store.area);
+  const [common, setCommon] = useState(null);
+  const dispatcher = useDispatch();
+  const [isInitialized, setIsInitialized] = useState(false);
+
+  const onAreaResetClick = () => {
+    areaRef.current.open();
+  };
+
+  useEffect(() => {
+    let isMounted = true;
+
+    (async () => {
+      //  초기화
+      dispatcher({ type: actionTypes.AREA_CLEAN });
+
+      // 대기
+      await new Promise((resolve) => setTimeout(resolve, 50));
+
+      if (!isMounted) return;
+
+      // 전체 지역 정보 들어가야 함 TODO
+      setCommon(null);
+
+      // 기존 지역 설정
+      if (userInfo.areaList && userInfo.areaList.length > 0) {
+        // 한 번에 최대 3개까지만 추가
+        const areasToAdd = userInfo.areaList.slice(0, 3);
+
+        areasToAdd.forEach((area) => {
+          dispatcher({
+            type: actionTypes.AREA_ADD,
+            payload: { id: area.cdId, name: area.cdNm },
+          });
+        });
+      }
+
+      setIsInitialized(true);
+    })();
+
+    return () => {
+      isMounted = false;
+      // 초기화
+      dispatcher({ type: actionTypes.AREA_CLEAN });
+    };
+  }, []); // 빈 배열 - dispatcher 제거
+
   // 로딩 중일 경우
   if (loading) {
     return <div className="loading-msg">회원 정보를 불러오는 중입니다...</div>;
@@ -327,7 +385,7 @@ export default function UserDetail() {
     <>
       <div className="wrapper">
         <div className="admin-title">회원 상세</div>
-        <div className="container">
+        <div className="detail-container">
           <div className="detail-info">
             <div className="detail-row">
               <div className="detail-key">아이디</div>
@@ -392,6 +450,7 @@ export default function UserDetail() {
                 isModify={isModify}
                 handleInputBlur={handleInputBlur}
                 openCrtfctnModal={openCrtfctnModal}
+                onAreaResetClick={onAreaResetClick}
               />
             )}
             {/* 광고주 전용 정보 */}
@@ -463,7 +522,7 @@ export default function UserDetail() {
                     type="button"
                     className="control-btn modify-btn"
                     onClick={() => {
-                      setIsmodify(true);
+                      setIsModify(true);
                     }}
                   >
                     수정
@@ -476,7 +535,7 @@ export default function UserDetail() {
                   type="button"
                   className="control-btn cancel-btn"
                   onClick={() => {
-                    setIsmodify(false);
+                    setIsModify(false);
                   }}
                 >
                   취소
@@ -521,6 +580,15 @@ export default function UserDetail() {
         userInfo={userInfo}
         adminId={CURRENT_ADMIN_ID}
         onCrtfctnSuccess={handleCrtfctnSuccess} // 성공 콜백 함수
+      />
+
+      <Area
+        areaRef={areaRef}
+        // common?.doAndCityList
+        cityList={userInfo.usrAr}
+        onClose={() => {
+          areaRef.current.close();
+        }}
       />
     </>
   );

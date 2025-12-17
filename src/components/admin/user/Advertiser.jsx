@@ -23,7 +23,7 @@ export default function Advertiser() {
       try {
         const fetchResult = await fetchGetAdvertiserList();
         setUserList(fetchResult);
-        console.log("list fetch: " + fetchResult);
+        // console.log("list fetch: " + fetchResult);
       } catch (err) {
         setError(err.message);
       } finally {
