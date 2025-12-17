@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import { fetchSubscribePayPage } from "../../http/campaign/campaignFetch";
+import { NavLink } from "react-router-dom";
+import { fetchSubscribePayPage } from "../../http/pay/payFetch";
 
-export default function SubscriptionPay() {
+export default function SubscriptionPay(cmpnId) {
   const [payInfoList, setPayInfoList] = useState([]);
 
   useEffect(() => {
@@ -46,15 +47,14 @@ export default function SubscriptionPay() {
                 <span className="pay-day"> {p0?.cdNm ?? ""} </span>
               </div>
             </div>
-
-            <a href={p0?.cdId ? `/blgr/pay/${p0.cdId}` : "#"}>
+            <NavLink to={`/account/subscription/payment`} state={{ amount : p0?.value1, cdNm : p0?.cdNm , cdId: p0?.cdId, cmpnId : cmpnId }}>
               <div
                 className="product-submit-area middle-center"
                 data-product-price={p0?.value1 ?? ""}
               >
                 <div className="product-submit middle-center">구매하기</div>
               </div>
-            </a>
+            </NavLink>
           </div>
 
           <div className="flex-column subscribe-box">
@@ -87,14 +87,14 @@ export default function SubscriptionPay() {
               </div>
             </div>
 
-            <a href={p1?.cdId ? `/blgr/pay/${p1.cdId}` : "#"}>
+             <NavLink to={`/account/subscription/payment`} state={{ amount : p1?.value1, cdNm : p1?.cdNm , cdId: p1?.cdId }}>
               <div
                 className="product-submit-area middle-center"
                 data-product-price={p1?.value1 ?? ""}
               >
                 <div className="product-submit middle-center">구매하기</div>
               </div>
-            </a>
+            </NavLink>
           </div>
         </div>
       </div>
