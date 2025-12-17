@@ -22,7 +22,7 @@ export default function UserList() {
   const onChangeTabOptionHandler = (event) => {
     let checkedTab = event.target.id;
     setCurrentTab(checkedTab);
-    console.log("onChangeTabOptionHandler: ", checkedTab);
+    // console.log("onChangeTabOptionHandler: ", checkedTab);
   };
 
   return (

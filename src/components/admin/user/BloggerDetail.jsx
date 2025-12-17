@@ -7,6 +7,7 @@ export default function BloggerDetail({
   setModifiedData,
   isModify,
   openCrtfctnModal,
+  onAreaResetClick,
 }) {
   console.log("-BloggerDetail 렌더링 완료");
 
@@ -165,7 +166,14 @@ export default function BloggerDetail({
           ) : (
             // 회원 지역 설정 모달 필요
             <>
-              <button type="button">지역 선택</button>
+              <div>
+                {userInfo?.usrAr.map((area) => (
+                  <span key={area.cdId}>[{area.cdNm}]&nbsp;</span>
+                ))}
+              </div>
+              <button type="button" onClick={onAreaResetClick}>
+                지역 선택
+              </button>
             </>
           )}
         </div>
@@ -186,7 +194,7 @@ export default function BloggerDetail({
               )}
             </>
           ) : (
-            // 2. 수정 모드
+            // 수정 모드
             blogCategory.map((category) => (
               <span key={category.cdId}>
                 <input

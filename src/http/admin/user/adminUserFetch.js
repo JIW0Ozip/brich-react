@@ -91,7 +91,7 @@ export const fetchGetUserDetail = async (usrId) => {
   if (json.error) {
     throw new Error(JSON.stringify(json.error));
   }
-  console.log(json.body);
+  // console.log(json.body);
   return json.body;
 };
 
@@ -114,7 +114,7 @@ export const fetchGetBlogCategoryList = async () => {
   if (json.error) {
     throw new Error(JSON.stringify(json.error));
   }
-  console.log(json.body);
+  // console.log(json.body);
   return json.body;
 };
 
@@ -135,12 +135,12 @@ export async function fetchUpdateUser(formData) {
   }
 
   const json = await fetchResult.json();
-  console.log(json);
 
   if (json.error) {
     throw new Error(JSON.stringify(json.error));
   }
-  console.log(json.body);
+
+  // console.log(json.body);
   return json.body;
 }
 

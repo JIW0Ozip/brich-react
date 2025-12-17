@@ -23,7 +23,7 @@ export default function Blogger() {
       try {
         const fetchResult = await fetchGetBloggerList();
         setUserList(fetchResult);
-        console.log("list fetch: " + fetchResult);
+        // console.log("list fetch: " + fetchResult);
       } catch (err) {
         setError(err.message);
       } finally {
