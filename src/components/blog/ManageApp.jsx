@@ -5,7 +5,7 @@ import "../../styles/blog/manage.css";
 import LoginApp from "../user/LoginApp";
 import { AccessDenied } from "../error/ErrorPage";
 import { PostRejectReasonModal, VerifyModal } from "../../ui/Modal";
-import { fetchBlogManagePosts } from "../../http/blog/blogFetch";
+import { fetchBlogInfo, fetchBlogManagePosts } from "../../http/blog/blogFetch";
 import { Link } from "react-router-dom";
 
 export default function ManageApp() {
@@ -37,6 +37,7 @@ export default function ManageApp() {
 export function Manage() {
   const { user } = useContext(UserContext);
   const [postList, setPostList] = useState([]);
+  const [blogInfo, setBlogInfo] = useState(null);
   const modalRef = useRef(null);
   useEffect(() => {
     const campaignPost = async () => {
@@ -47,10 +48,58 @@ export function Manage() {
     campaignPost();
   }, []);
 
+  useEffect(() => {
+    const blogInfo = async () => {
+      const info = await fetchBlogInfo(user.usrId);
+      console.log("blogInfo:", info);
+      setBlogInfo(info);
+    };
+    blogInfo();
+  }, [user.usrId]);
+
   return (
     <>
       <div className="manage-container">
         <div className="header-title">포스팅 관리</div>
+        <div className="blog-info-container">
+          <div className="info-box">
+            <Link className="blog-link" to={blogInfo?.blgAddrs}>
+              {blogInfo?.nm}님의 블로그
+            </Link>
+          </div>
+          {blogInfo?.ttlVstrCnt ? (
+            <div className="info-box">
+              <div>총 방문자 수</div>{" "}
+              <div className="info-data">{blogInfo?.ttlVstrCnt}</div>
+            </div>
+          ) : (
+            <div className="info-box">
+              {" "}
+              <div>총 방문자 수 </div> <div>비공개</div>
+            </div>
+          )}
+          {blogInfo?.blgNghbrCnt ? (
+            <div className="info-box">
+              <div>서로이웃 수</div>{" "}
+              <div className="info-data">{blogInfo?.blgNghbrCnt}</div>
+            </div>
+          ) : (
+            <div className="info-box">
+              서로이웃 수 <div className="info-data">비공개 </div>{" "}
+            </div>
+          )}
+          {blogInfo?.scrapCnt ? (
+            <div className="info-box">
+              스크랩 수 <div className="info-data">{blogInfo?.scrapCnt}회</div>
+            </div>
+          ) : (
+            <div className="info-box">
+              <div>스크랩 수</div>
+              <div className="info-data">비공개</div>
+            </div>
+          )}
+        </div>
+
         <div className="manage-table-container">
           <table className="table table-bordered table-hover dt-responsive">
             <thead>
