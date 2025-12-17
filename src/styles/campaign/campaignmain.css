@@ -176,7 +176,7 @@
         }
       }
 
-      & > .cmpn-content-area {
+      & > .cmpn-content-area1 {
         flex-grow: 1;
         font-size: 24px;
         width: 1020px;
@@ -623,4 +623,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
+}
+.profile-star {
+  font-weight: 450;
+  color: #333;
 }

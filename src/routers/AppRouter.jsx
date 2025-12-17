@@ -57,6 +57,11 @@ import AdminCampaignDetail from "../components/admin/campaign/AdminCampaignDetai
 import AdminCampaignApplicant from "../components/admin/campaign/AdminCampaignApplicant.jsx";
 import AdminCampaignAdopters from "../components/admin/campaign/AdminCampaignAdopters.jsx";
 import CampaignContextProvider from "../contexts/CampaignContextProvider.jsx";
+import SubscriptionPay from "../components/pay/SubscriptionPay.jsx";
+import Checkout from "../components/pay/Checkout.jsx";
+import Success from "../components/pay/Success.jsx";
+import Fail from "../components/pay/Fail.jsx";
+
 import BlogInfo from "../components/campaign/BlogInfo.jsx";
 
 const routes = createBrowserRouter([
@@ -187,6 +192,7 @@ const routes = createBrowserRouter([
           },
         ],
       },
+      { path: "account/subscription/pay", element: <SubscriptionPay /> },
       {
         path: "help",
         element: <HelpApp />,
@@ -281,6 +287,15 @@ const routes = createBrowserRouter([
     ],
   },
   // MainLayout공유 안함
+  { path: "account/subscription/payment", element: <Checkout /> },
+  {
+  path: "/success",
+  element: <Success />,
+  },
+  {
+  path: "/fail",
+  element: <Fail />,
+  },
   {
     path: "/regist",
     element: <RegistApp />,

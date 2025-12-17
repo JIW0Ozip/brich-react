@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { fetchGetSubscriptionInfo } from "../../http/user/userFetch";
-import { useNavigate } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 
 export default function SubscriptionInfo() {
   const [subInfo, setSubInfo] = useState(null);

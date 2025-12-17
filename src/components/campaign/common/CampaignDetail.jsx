@@ -59,7 +59,7 @@ export default function CampaignDetail() {
         <div className="campaign-detail-wrapper">
           <div className="cmpn-top-area">
             <div className="cmpn-title flex-space-between">
-              <div className="cmpn-title-content">
+              <div className="cmpn-title-content px36blue">
                 {detail.parentArea && `[ ${detail.parentArea} ]`}
                 {detail.cmpnTitle}
 
@@ -111,7 +111,7 @@ export default function CampaignDetail() {
             </div>
           </div>
           <div className="cmpn-bottom-area">
-            <div className="cmpn-content-area">
+            <div className="cmpn-content-area1">
               <ul className="campaign-detail-table">
                 <li>
                   {detail?.fileVoList.length > 0 && (
@@ -182,13 +182,12 @@ export default function CampaignDetail() {
         onSuccess={refreshDetail}
       />
       {/* 포스팅 재제출 모달 */}
-      {/* <ReSubmitCampaignPost
+      <ReSubmitCampaignPost
         show={showReSubmitPostModal}
         onCancel={() => setShowReSubmitPostModal(false)}
         cmpnId={detail?.cmpnId}
         onSuccess={refreshDetail}
-      /> */}
-      {/* <jsp:include page="/WEB-INF/views/layout/footer.jsp"/> */}
+      />
     </>
   );
 }

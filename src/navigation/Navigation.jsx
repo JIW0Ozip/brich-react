@@ -234,7 +234,9 @@ export function LeftNavigation({ children }) {
             )}
 
             <li className="others-menu">
-              <span>OTHERS</span>
+              {(roles.includes("ROLE_BLG") || roles.includes("ROLE_ADV")) && (
+                <span>OTHERS</span>
+              )}
               <ul className="menu-content">
                 {roles.includes("ROLE_ADV") &&
                   !roles.includes("ROLE_ADMIN") && (
@@ -249,12 +251,16 @@ export function LeftNavigation({ children }) {
                     </li>
                   )}
 
-                <li className="menu-help-selected other-item">
-                  <MenuItem to="/help">HELP</MenuItem>
-                </li>
-                <li className="menu-report-selected other-item">
-                  <MenuItem to="/report">신고</MenuItem>
-                </li>
+                {(roles.includes("ROLE_BLG") || roles.includes("ROLE_ADV")) && (
+                  <>
+                    <li className="menu-help-selected other-item">
+                      <MenuItem to="/help">HELP</MenuItem>
+                    </li>
+                    <li className="menu-report-selected other-item">
+                      <MenuItem to="/report">신고</MenuItem>
+                    </li>
+                  </>
+                )}
               </ul>
             </li>
           </ul>
