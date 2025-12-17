@@ -12,6 +12,13 @@ export default function ChatbotWidget({ isOpen }) {
 
   useEffect(() => {
     const container = document.getElementById("chatbot-container");
+    const appendInput = document.getElementsByClassName("append-input");
+    if (appendInput.length > 0) {
+      for (let i = 0; i < appendInput.length; i++) {
+        container.removeChild(appendInput[i]);
+      }
+    }
+
     container.scrollTop = container.scrollHeight;
   }, [isOpen]);
 
@@ -23,6 +30,7 @@ export default function ChatbotWidget({ isOpen }) {
       const queryDiv = document.createElement("div");
       queryDiv.classList.add(ChatbotStyle.chatting);
       queryDiv.classList.add(ChatbotStyle.query);
+      queryDiv.classList.add("append-input");
 
       const queryText = document.createElement("div");
       queryText.classList.add(ChatbotStyle.queryText);
@@ -53,6 +61,7 @@ export default function ChatbotWidget({ isOpen }) {
 
       const answerDiv = document.createElement("div");
       answerDiv.classList.add(ChatbotStyle.chatting);
+      answerDiv.classList.add("append-input");
 
       const answerText = document.createElement("div");
       answerText.classList.add(ChatbotStyle.answerText);
