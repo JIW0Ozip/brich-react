@@ -39,7 +39,7 @@ export default function LoginApp() {
       [];
     console.log(roles);
 
-    if (roles.includes("ROLE_BLG")) {
+    if (roles.includes("ROLE_BLG") && !roles.includes("ROLE_ADMIN")) {
       console.log("블로거 로그인 성공");
       navigate("/blog/dashboard");
       return;
@@ -49,7 +49,7 @@ export default function LoginApp() {
       navigate("/admin/user-list");
       return;
     }
-    if (roles.includes("ROLE_ADV")) {
+    if (roles.includes("ROLE_ADV") && !roles.includes("ROLE_ADMIN")) {
       console.log("광고주 로그인 성공");
       navigate("/campaign/main");
       return;

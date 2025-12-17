@@ -111,7 +111,7 @@ export default function CampaignDetail() {
             </div>
           </div>
           <div className="cmpn-bottom-area">
-            <div className="cmpn-content-area1">
+            <div className="cmpn-content-area">
               <ul className="campaign-detail-table">
                 <li>
                   {detail?.fileVoList.length > 0 && (

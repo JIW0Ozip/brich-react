@@ -16,7 +16,7 @@ export default function FaqCategory({ codeList, currentCategory }) {
   return (
     <div className="faq-category">
       <div
-        className={`category-item ${
+        className={`category-item-c ${
           currentCategory === "" ? "current-url" : ""
         }`}
         onClick={() => handleCategoryClick("")}
@@ -26,7 +26,7 @@ export default function FaqCategory({ codeList, currentCategory }) {
       {codeList?.map((code) => (
         <div
           key={code.cdId}
-          className={`category-item ${
+          className={`category-item-c ${
             currentCategory === code.cdId ? "current-url" : ""
           }`}
           onClick={() => handleCategoryClick(code.cdId)}
