@@ -1,5 +1,5 @@
-// src/components/admin/category/CategoryModal.jsx
 import React from "react";
+import "@/styles/campaign/campaign_category_modal.css";
 
 const CategoryModal = ({
   open,
@@ -28,24 +28,37 @@ const CategoryModal = ({
     }
   };
 
+  const titleClass =
+    type === "ADD"
+      ? "title-add"
+      : type === "DIV"
+      ? "title-split"
+      : type === "MERGE"
+      ? "title-merge"
+      : "";
+
   return (
     <div
       id="categoryModal"
-      className="modal"
+      className="category-modal-overlay"
       onClick={(e) => {
-        if (e.target.id === "categoryModal") {
-          onClose();
-        }
+        if (e.target.id === "categoryModal") onClose();
       }}
     >
-      <div id="modalContentWrapper" onClick={(e) => e.stopPropagation()}>
-        <div id="titleArea">
-          <h3 id="title">{renderTitle()}</h3>
+      <div
+        id="modalContentWrapper"
+        className="category-modal-content"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div id="titleArea" className="category-modal-header">
+          <h3 id="modalTitle" className={`category-modal-title ${titleClass}`}>
+            {renderTitle()}
+          </h3>
         </div>
 
         {/* ADD */}
         {type === "ADD" && (
-          <div id="addCategoryArea">
+          <div id="addCategoryArea" className="category-modal-body">
             <span>카테고리 </span>
             <input
               type="text"
@@ -61,7 +74,7 @@ const CategoryModal = ({
 
         {/* DIV */}
         {type === "DIV" && targetCategory && (
-          <div id="divCategoryArea">
+          <div id="divCategoryArea" className="category-modal-body">
             <span className="targetCategoryName">{targetCategory.cdNm}</span>
             <span>에서 </span>
             <select
@@ -90,7 +103,7 @@ const CategoryModal = ({
 
         {/* MERGE */}
         {type === "MERGE" && targetCategory && (
-          <div id="mergeCategoryArea">
+          <div id="mergeCategoryArea" className="category-modal-body">
             <span className="targetCategoryName">{targetCategory.cdNm}</span>
             <span>을(를) </span>
             <select
@@ -117,7 +130,7 @@ const CategoryModal = ({
           </div>
         )}
 
-        <div id="buttonArea" className="modal">
+        <div id="buttonArea" className="category-modal-footer">
           <button type="button" className="modal-close-btn" onClick={onClose}>
             닫기
           </button>

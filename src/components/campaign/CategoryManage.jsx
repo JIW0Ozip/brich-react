@@ -1,4 +1,3 @@
-// src/components/admin/category/AdminCategoryManage.jsx
 import React, { useEffect, useState, useCallback } from "react";
 import CategoryList from "./CategoryList.jsx";
 import CategoryModal from "./CategoryModal.jsx";
@@ -11,6 +10,7 @@ import {
   fetchMergeCampaignCategory,
   fetchChangeOrderCampaignCategory,
 } from "../../http/admin/campaign/adminCategoryFetch";
+import "@/styles/campaign/campaign_category.css";
 
 function arraysEqual(a, b) {
   if (!a || !b) return false;
