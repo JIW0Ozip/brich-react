@@ -400,7 +400,7 @@ export default function ChatRoom() {
       lastScrollTop.current === null ||
       currentScrollTop < lastScrollTop.current;
 
-    if (isScrollingUp && currentScrollTop === 0) {
+    if (isScrollingUp && currentScrollTop < 20) {
       console.log("위로 스크롤 + 상단 근처 - 이전 메시지 로드");
       loadChatMessages(currentPage + 1);
 
