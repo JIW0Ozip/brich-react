@@ -2,12 +2,21 @@ import { useEffect, useMemo, useRef, useState, useId, useContext } from "react";
 import { useLocation } from "react-router-dom";
 import "./style.css";
 import { UserContext } from "../../contexts/UserContext";
-import { fetchPrepay } from "../../http/pay/payFetch.js";
+import { fetchPrepay, fetchSubscribePayAdd } from "../../http/pay/payFetch.js";
 
 export default function Checkout(props) {
+
+
   const { login, user } = useContext(UserContext);
   const { state } = useLocation();
 
+  useEffect(()=>{
+    (async() => {
+      const fetchResult = await fetchSubscribePayAdd();
+      console.log(fetchResult);
+    })()
+  },[])
+  
   const amount = state?.amount ?? props.amount;
   const cdNm = state?.cdNm ?? props.cdNm;
   const cdId = state?.cdId ?? props.cdId;

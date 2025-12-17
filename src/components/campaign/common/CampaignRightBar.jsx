@@ -1,7 +1,7 @@
 import { useContext, useState } from "react";
 import { UserContext } from "../../../contexts/UserContext";
 import { fetchApplyCampaign } from "../../../http/campaign/campaignFetch";
-import { useNavigate } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import { API_PORT } from "../../../common/commonVariables";
 import BulletChart from "../../../ui/BulletChart";
 
@@ -313,6 +313,62 @@ export default function CampaignRightBar({
                            </div>
 	                  </c:if>
       </c:if> */}
+      {/* 광고주(작성자) 전용 영역: 결제/반려사유/수정/취소 */}
+{roles.includes("ROLE_ADV") &&
+  !roles.includes("ROLE_ADMIN") &&
+  user?.usrId &&
+  detail?.usrId === user.usrId && (
+    <>
+      {/* sttsCd = 2002 : 결제 */}
+      {detail?.sttsCd === "2002" && (
+        <div className="middle-center">
+          <NavLink
+              to="/adv/pay/campaign/payment"
+              state={{ details : detail }}
+            >
+            <button type="button" className="button_200_30 button-payment">
+              결제
+            </button>
+            </NavLink>
+        </div>
+      )}
+
+      {/* sttsCd = 2003 : 반려 사유 + 수정 */}
+      {detail?.sttsCd === "2003" && (
+        <>
+          <div className="deny-reason">
+            <div className="font-red">반려 사유</div>
+            <div>
+              {detail?.rtrnRsn ?? detail?.returnReason ?? "반려 사유가 없습니다."}
+            </div>
+          </div>
+          <div className="middle-center">
+            <button
+              type="button"
+              className="button_200_30 button-campaign-modify"
+              onClick={moveModify}
+            >
+              수정
+            </button>
+          </div>
+        </>
+      )}
+
+      {/* sttsCd = 2004 : 취소 */}
+      {detail?.sttsCd === "2004" && (
+        <div className="middle-center">
+          <button
+            type="button"
+            className="button_200_30 button-report"
+            // onClick={cancelCampaign} // 너 취소 API 있으면 연결
+          >
+            취소
+          </button>
+        </div>
+      )}
+    </>
+  )}
+
     </>
   );
 }

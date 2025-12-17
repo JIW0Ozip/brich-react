@@ -63,12 +63,15 @@ import Success from "../components/pay/Success.jsx";
 import Fail from "../components/pay/Fail.jsx";
 
 import BlogInfo from "../components/campaign/BlogInfo.jsx";
+import CampaignPayment from "../components/pay/CampaignPayment.jsx";
 
 const routes = createBrowserRouter([
   {
     path: "/",
     element: <MainLayout />,
     children: [
+        { path: "adv/pay/campaign/payment", element: <CampaignPayment /> },
+
       {
         path: "blog",
         children: [
@@ -365,6 +368,7 @@ const routes = createBrowserRouter([
     ),
   },
   { path: "/blog-info", element: <BlogInfo /> },
+  
 ]);
 
 export default function AppRouter() {
