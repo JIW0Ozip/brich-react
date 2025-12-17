@@ -84,19 +84,45 @@ table.dataTable thead th.sorting_desc:after {
   margin: 0 auto;
   margin-bottom: 20px;
 }
-.info-container {
+.blog-info-container {
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
-  padding: 20px 0 20px;
   border-radius: 10px;
   width: 100%;
   max-width: 1200px; /* ✅ 테이블이 이 이상 커지지 않음 */
   overflow-x: auto; /* ✅ 좁은 화면에서는 스크롤 생김 */
-  margin: 20px auto;
+  margin: 10px auto;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-evenly;
 }
 
+th {
+  text-align: center;
+  vertical-align: middle;
+  background-color: #f4f2ff;
+  padding: 12px 15px;
+  color: #6e6893;
+}
 .info-box {
-  padding: 20px;
+  display: inline-block;
+  padding: 10px;
   margin: 20px;
+  text-align: center;
+  font-size: 1.2rem;
+  font-weight: 500;
+  vertical-align: middle;
+  & > .blog-link {
+    display: block;
+    padding: 30px 0;
+  }
+  & > .info-data {
+    background-color: #f6f6fb;
+    padding: 15px 25px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 1rem;
+    margin-top: 10px;
+  }
 }
 .status-review {
   color: #aeb47e;
