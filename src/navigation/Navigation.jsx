@@ -1,5 +1,5 @@
 import { Children, useState, useContext, useEffect } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import MenuItem from "../navigation/MenuItem.jsx";
 
 import { UserContext } from "../contexts/UserContext";
@@ -8,6 +8,7 @@ import ChatbotWidget from "../components/chatbot/Chatbot.jsx";
 export default function TopNavigation() {
   const { login, logout, user } = useContext(UserContext);
   const [isBotOpen, setIsBotOpen] = useState(false);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const token = localStorage.getItem("_token_");
@@ -15,6 +16,11 @@ export default function TopNavigation() {
       login();
     }
   }, [user, login]);
+
+  const handleLogout = () => {
+    logout();
+    navigate("/login");
+  };
 
   return (
     // <nav classNameName="menu-navigation">
@@ -56,7 +62,7 @@ export default function TopNavigation() {
             <ChatbotWidget isOpen={isBotOpen} />
 
             {user && (
-              <button className="logout" onClick={logout.bind(this)}>
+              <button className="logout" onClick={handleLogout}>
                 로그아웃
               </button>
             )}
