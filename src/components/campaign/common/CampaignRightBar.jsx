@@ -3,6 +3,7 @@ import { UserContext } from "../../../contexts/UserContext";
 import { fetchApplyCampaign } from "../../../http/campaign/campaignFetch";
 import { useNavigate } from "react-router-dom";
 import { API_PORT } from "../../../common/commonVariables";
+import BulletChart from "../../../ui/BulletChart";
 
 export default function CampaignRightBar({
   detail,
@@ -91,6 +92,11 @@ export default function CampaignRightBar({
         </div>
       </div>
 
+      {detail?.stats.overallAvg ? (
+        <BulletChart stats={detail?.stats} className="bullet-chart" />
+      ) : (
+        <div className="bullet-chart-placeholder">신청자가 없습니다.</div>
+      )}
       {/* <!-- 신청 버튼 영역 --> */}
       {(roles.includes("ROLE_BLG") || roles.includes("ROLE_BLG_SUB")) &&
         !roles.includes("ROLE_ADMIN") &&

@@ -48,7 +48,7 @@ export default function TopNavigation() {
             </div>
 
             <img
-              src="..\img\bot.png"
+              src="../../public/img/bot.png"
               onClick={() => {
                 isBotOpen ? setIsBotOpen(false) : setIsBotOpen(true);
               }}
