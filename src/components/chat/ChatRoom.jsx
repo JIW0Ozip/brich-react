@@ -184,7 +184,7 @@ export default function ChatRoom() {
             }
 
             const newMessages = [...prev, chatMessage];
-            setTimeout(() => scrollToBottom(), 50);
+            setTimeout(() => scrollToBottom(), 500);
             return newMessages;
           });
 

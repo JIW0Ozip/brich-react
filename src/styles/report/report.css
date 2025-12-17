@@ -67,7 +67,7 @@ select {
 .textarea-c {
   font-size: 18px;
   padding: 10px;
-  height: 250px;
+  height: 150px;
   overflow: auto;
   resize: none;
   outline: none;
