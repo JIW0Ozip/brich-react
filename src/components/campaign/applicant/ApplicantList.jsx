@@ -31,6 +31,12 @@ ApplicantList.header = function ApplicantHeader({
     }));
   };
 
+  const onSearchEnter = (event) => {
+    if (event.key === "Enter") {
+      onSearch(keywordRef);
+    }
+  };
+
   useEffect(() => {
     onSort({ col: changeKey, ord: sort[changeKey] });
   }, [sort]);
@@ -43,7 +49,12 @@ ApplicantList.header = function ApplicantHeader({
       </div>
 
       <div className="id-search">
-        <input type="text" placeholder="ID를 입력하세요." ref={keywordRef} />
+        <input
+          type="text"
+          placeholder="ID를 입력하세요."
+          ref={keywordRef}
+          onKeyDown={onSearchEnter}
+        />
         <img src="/img/Search.png" onClick={onSearch.bind(this, keywordRef)} />
       </div>
 
@@ -80,7 +91,7 @@ ApplicantList.header = function ApplicantHeader({
   );
 };
 
-ApplicantList.item = function applicantItem({
+ApplicantList.item = function ApplicantItem({
   pnltCnt,
   cmpnPstAdptId,
   logId,
@@ -110,6 +121,14 @@ ApplicantList.item = function applicantItem({
     }
   };
 
+  const onBlogDetailClick = () => {
+    const url = `/blog-info?usrId=${usrId}&logId=${logId}`;
+    const name = `유저 정보`;
+    const option = `width=900, height=400, left=300, top=300, resizable=no`;
+
+    window.open(url, name, option);
+  };
+
   return (
     <>
       <div className="grid-list-header list-applicant applicant">
@@ -124,8 +143,7 @@ ApplicantList.item = function applicantItem({
             <button
               type="button"
               name="blog-detail-info"
-              data-blog-id={usrId}
-              data-blog-name={logId}
+              onClick={onBlogDetailClick}
             >
               !
             </button>

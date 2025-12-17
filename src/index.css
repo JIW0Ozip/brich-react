@@ -1036,9 +1036,13 @@ input[name="offrPrc"] {
 
 .user-detail-container {
   display: grid;
-  grid-template-columns: repeat(2, 425px);
+  grid-template-columns: repeat(2, 625px);
   gap: 20px;
   padding: 15px;
+
+  & > .blog-info-section {
+    height: fit-content;
+  }
 }
 
 button[name="blog-detail-info"] {

@@ -267,7 +267,7 @@ export default function DashboardApp() {
   );
 }
 
-function DailyVisitorChart({ dashboardData }) {
+export function DailyVisitorChart({ dashboardData, height = 260 }) {
   const getArray = (v) => {
     if (!v) return [];
     if (Array.isArray(v)) return v;
@@ -302,7 +302,7 @@ function DailyVisitorChart({ dashboardData }) {
   }
 
   return (
-    <div style={{ width: "100%", height: 260 }}>
+    <div style={{ width: "100%", height: height }}>
       <ResponsiveContainer width="100%" height="100%">
         <BarChart
           data={chartData}
@@ -332,7 +332,7 @@ function DailyVisitorChart({ dashboardData }) {
   );
 }
 
-function BlogIndexChart({ dashboardData }) {
+export function BlogIndexChart({ dashboardData }) {
   const data = dashboardData?.blogIndexList ?? [];
   return (
     <div style={{ width: "100%", maxWidth: 600 }}>

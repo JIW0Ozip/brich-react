@@ -57,6 +57,7 @@ import AdminCampaignDetail from "../components/admin/campaign/AdminCampaignDetai
 import AdminCampaignApplicant from "../components/admin/campaign/AdminCampaignApplicant.jsx";
 import AdminCampaignAdopters from "../components/admin/campaign/AdminCampaignAdopters.jsx";
 import CampaignContextProvider from "../contexts/CampaignContextProvider.jsx";
+import BlogInfo from "../components/campaign/BlogInfo.jsx";
 
 const routes = createBrowserRouter([
   {
@@ -341,6 +342,7 @@ const routes = createBrowserRouter([
       </UserContextProvider>
     ),
   },
+  { path: "/blog-info", element: <BlogInfo /> },
 ]);
 
 export default function AppRouter() {

@@ -14,7 +14,7 @@ import ReduxProvider, {
 import { useLocation, useNavigate } from "react-router-dom";
 import { UserContext } from "../../contexts/UserContext.jsx";
 
-export default function CampaignWrite({ isModify = false }) {
+export default function CampaignWrite() {
   const inputRef = useRef({
     cmpnTitle: null,
     category: null,
@@ -42,6 +42,7 @@ export default function CampaignWrite({ isModify = false }) {
 
   const navi = useNavigate();
   const location = useLocation();
+  const isModify = location.state?.isModify;
 
   let formData = new FormData();
 
