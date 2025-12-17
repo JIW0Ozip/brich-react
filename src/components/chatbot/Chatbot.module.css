@@ -1,0 +1,74 @@
+.chatbotWidget {
+  --input-area-height: 50px;
+  border: 2px solid #333;
+  border-radius: 10px;
+  width: 300px;
+  height: 500px;
+  background-color: #fff;
+
+  position: absolute;
+  top: 55px;
+  right: 30px;
+
+  .chattingContainer {
+    overflow: auto;
+    height: calc(100% - var(--input-area-height));
+    padding: 10px 10px 0 10px;
+  }
+
+  .chattingContainer::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  .chattingContainer::-webkit-scrollbar-thumb {
+    background-color: gray;
+    border-radius: 5px;
+  }
+
+  .chatting {
+    display: flex;
+    margin: 5px 0;
+  }
+
+  .query {
+    justify-content: flex-end;
+  }
+
+  .queryText {
+    background-color: #5a67ba;
+    color: #fff;
+    border-radius: 5px;
+    padding: 3px 5px;
+    width: fit-content;
+  }
+
+  .answerText {
+    width: fit-content;
+    max-width: 200px;
+    border: 1px solid #333;
+    border-radius: 5px;
+    padding: 3px 5px;
+  }
+
+  .inputContainer {
+    bottom: 0;
+    height: var(--input-area-height);
+    display: flex;
+
+    & > textarea {
+      flex-grow: 1;
+      border-top-left-radius: 5px;
+      border-bottom-left-radius: 5px;
+      resize: none;
+    }
+
+    & > button {
+      width: 50px;
+      height: 100%;
+      border-top-right-radius: 5px;
+      border-bottom-right-radius: 5px;
+      background-color: #5a67ba;
+      color: #fff;
+    }
+  }
+}

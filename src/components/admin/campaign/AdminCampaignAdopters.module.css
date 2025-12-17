@@ -1,0 +1,34 @@
+.br-button-base {
+  cursor: pointer;
+}
+
+.list-applicant {
+  grid-template-columns: 160px auto repeat(3, 200px);
+}
+
+.button_50_30 {
+  width: 80px;
+  height: 30px;
+
+  box-sizing: border-box;
+  margin: 0 auto;
+  font-size: 0.75rem;
+  font-weight: normal;
+
+  border: 0;
+  border-radius: 5px;
+  vertical-align: middle;
+}
+
+.table-top-item {
+  display: flex;
+  box-sizing: border-box;
+}
+
+.posting-approve-adopter-count {
+  font-size: 1rem;
+  font-weight: normal;
+
+  box-sizing: border-box;
+  margin-top: 20px;
+}

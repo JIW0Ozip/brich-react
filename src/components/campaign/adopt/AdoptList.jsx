@@ -1,0 +1,142 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
+
+export default function AdoptList({ children }) {
+  return <div>{children}</div>;
+}
+
+AdoptList.header = function AdoptHeader({ cmpnEndDt, onSort }) {
+  const [order, setOrder] = useState("desc");
+
+  const onClickSttsOrderHandler = () => {
+    setOrder(order === "desc" ? "asc" : "desc");
+    onSort({ col: "PST_STTS_CD", ord: order });
+  };
+
+  return (
+    <>
+      <div className="campaign-title">
+        <div>채택 블로거</div>
+        <span className="enddate">~{cmpnEndDt}</span>
+      </div>
+
+      <div className="list-container">
+        <div className="list-header grid-list-header list-adopt">
+          <div>블로거</div>
+          <div>포스팅</div>
+          <div onClick={onClickSttsOrderHandler}>
+            상태
+            <img className={order} src="/img/arrow-bottom.png" />
+          </div>
+          <div>마감일</div>
+          <div>1:1 채팅</div>
+          <div>신고</div>
+        </div>
+      </div>
+    </>
+  );
+};
+
+AdoptList.item = function AdoptItem({
+  cmpnPstAdptId,
+  usrId,
+  logId,
+  blgAddrs,
+  pstSttsCd,
+  postCdNm,
+  pstDdln,
+  chtRmId,
+  pstUrl,
+  denyCount,
+  onShow,
+}) {
+  return (
+    <div className="grid-list-header list-adopt applicant">
+      <div className="user">
+        <div
+          className="logId"
+          data-cmpn-apply-id={cmpnPstAdptId}
+          data-user-id={usrId}
+        >
+          {logId}
+        </div>
+        <div>
+          <a href={blgAddrs} target="_blank">
+            {blgAddrs}
+          </a>
+        </div>
+      </div>
+      <button
+        className={
+          pstUrl ? "button_50_30 abled view-post" : "button_50_30 disabled"
+        }
+        onClick={
+          pstUrl &&
+          onShow.bind(this, {
+            cmpnPstAdptId,
+            pstUrl,
+            denyCount,
+            pstSttsCd,
+          })
+        }
+      >
+        보기
+      </button>
+      {pstSttsCd === "6001" && (
+        <button
+          type="button"
+          name="postState"
+          className="button_50_30 submit-before"
+        >
+          {postCdNm}
+        </button>
+      )}
+      {pstSttsCd === "6002" && (
+        <button
+          type="button"
+          name="postState"
+          className="button_50_30 submit-check"
+        >
+          {postCdNm}
+        </button>
+      )}
+      {pstSttsCd === "6003" && (
+        <button
+          type="button"
+          name="postState"
+          className="button_50_30 submit-deny"
+        >
+          {postCdNm}
+        </button>
+      )}
+      {pstSttsCd === "6004" && (
+        <button
+          type="button"
+          name="postState"
+          className="button_50_30 submit-approve"
+        >
+          {postCdNm}
+        </button>
+      )}
+      <div>{pstDdln}</div>
+      <div>
+        <Link
+          className="button_50_30 abled button_a_50_30 go-chat"
+          to="/chat/room"
+          state={{ chtRmId: chtRmId }}
+        >
+          채팅
+        </Link>
+      </div>
+      <div>
+        <Link
+          className="button_50_30 button-report button_a_50_30"
+          to="/report/write"
+          state={{ targetUsrId: usrId }}
+        >
+          신고
+        </Link>
+      </div>
+    </div>
+  );
+};
