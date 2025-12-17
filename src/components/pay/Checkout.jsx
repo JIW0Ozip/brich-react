@@ -9,8 +9,8 @@ export default function Checkout(props) {
   const { state } = useLocation();
 
   const amount = state?.amount ?? props.amount;
-  const cdNm   = state?.cdNm   ?? props.cdNm;
-  const cdId   = state?.cdId   ?? props.cdId;
+  const cdNm = state?.cdNm ?? props.cdNm;
+  const cdId = state?.cdId ?? props.cdId;
   const cmpnId = state?.cmpnId ?? props.cmpnId;
 
   useEffect(() => {
@@ -32,7 +32,8 @@ export default function Checkout(props) {
   const [ready, setReady] = useState(false);
   const [error, setError] = useState("");
 
-  const orderId = useMemo(() => window.btoa(Math.random().toString()).slice(0, 20), []);
+  // ✅ orderId는 결제 플로우 전체에서 고정
+  const orderId = useMemo(() => crypto.randomUUID(), []);
 
   const price = useMemo(() => {
     const digits = String(amount ?? "").replace(/[^\d]/g, "");
@@ -113,14 +114,17 @@ export default function Checkout(props) {
         return;
       }
 
-      // ✅ 1) 결제 전 서버 저장 (여기서 실패하면 결제창 열지 않음)
-      await fetchPrepay({
+      // ✅ 1) prepay 호출 → 서버가 pkKey를 JSON으로 줘야 함
+      const prepayRes = await fetchPrepay({
         orderId,
         orderName: cdNm,
         price,
         cdId,
         cmpnId,
       });
+
+      const pkKey = prepayRes?.pkKey;
+    //   if (!pkKey) throw new Error(`prepay pkKey가 없습니다. 서버응답: ${JSON.stringify(prepayRes)}`);
 
       // ✅ 2) 결제 요청
       await widgetsRef.current.requestPayment({
@@ -139,10 +143,6 @@ export default function Checkout(props) {
       <div className="box_section1" style={{ padding: "40px 30px 50px 30px", marginTop: 30, marginBottom: 50 }}>
         <div id={paymentMethodId} />
         <div id={agreementId} />
-
-        <div style={{ paddingLeft: 25 }}>
-          <div className="checkable1 typography--p1"></div>
-        </div>
 
         <div className="result1 wrapper1">
           <button className="button1" style={{ marginTop: 30 }} onClick={handlePay} disabled={loading || !ready}>

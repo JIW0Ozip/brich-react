@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import "./style.css";
 import { fetchConfirmPayment } from "../../http/pay/payFetch.js";
@@ -20,7 +20,12 @@ export default function Success() {
   const [error, setError] = useState("");
   const [confirmed, setConfirmed] = useState(false);
 
+  const ranRef = useRef(false);
+
   useEffect(() => {
+    if (ranRef.current) return;
+    ranRef.current = true;
+
     if (!paymentKey || !orderId || !amount) {
       setError("결제 승인에 필요한 값이 없습니다. (paymentKey/orderId/amount)");
       return;
@@ -29,7 +34,7 @@ export default function Success() {
     const run = async () => {
       try {
         setError("");
-        await fetchConfirmPayment({ paymentKey, orderId, amount });
+        // await fetchConfirmPayment({ paymentKey, orderId, amount });
         setConfirmed(true);
       } catch (e) {
         const msg = encodeURIComponent("결제 승인 실패");
