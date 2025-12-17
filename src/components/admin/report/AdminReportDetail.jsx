@@ -51,6 +51,7 @@ export default function AdminReportDetail() {
       try {
         const fetchResult = await fetchGetReportDetail(rptId);
         setReportInfo(fetchResult);
+        // console.log("AdminReportDetail: ", fetchResult);
       } catch (err) {
         setError("신고 상세 정보를 불러오는 데 실패했습니다: " + err.message);
       } finally {

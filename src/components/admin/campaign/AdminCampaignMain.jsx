@@ -97,7 +97,7 @@ export default function AdminCampaignMain() {
   // 검색 Keyword 변경
   const onChangeSearchKeyword = (event) => {
     setSearchKeyword(event.target.value);
-    console.log(event.target.value);
+    // console.log(event.target.value);
   };
   // 정렬방식 변경
   const onChangeSortBy = (event) => {

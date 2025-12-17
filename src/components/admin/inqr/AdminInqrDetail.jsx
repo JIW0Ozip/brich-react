@@ -54,7 +54,7 @@ export default function AdminInqrDetail() {
       try {
         const fetchResult = await fetchGetInqrDetail(inqrId);
         setInqrInfo(fetchResult);
-        console.log("AdminInqrDetail fetch: ", fetchResult);
+        // console.log("AdminInqrDetail fetch: ", fetchResult);
       } catch (err) {
         setError(err.message);
       } finally {

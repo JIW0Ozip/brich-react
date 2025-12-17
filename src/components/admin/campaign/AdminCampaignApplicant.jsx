@@ -149,7 +149,7 @@ function AdminApplicantItem({
   adptYn,
   pnltCnt,
 }) {
-  // 신청자 블로그 지수 모달 핸들러 (TODO: merge 하고 테스트 필요할 듯)
+  // 신청자 블로그 지수 모달 핸들러
   const handleBlogDetailClick = () => {
     const url = `/blog-info?usrId=${usrId}&logId=${logId}`;
     const name = `유저 정보`;
@@ -243,7 +243,7 @@ export default function AdminCampaignApplicant() {
         // Context 초기화 (캠페인 상세 정보)
         const detail = await fetchGetAdminCampaignDetail({ cmpnId });
 
-        console.log("AdminCampaignApplicant - detail: ", detail);
+        // console.log("AdminCampaignApplicant - detail: ", detail);
         campaignInfo.init(detail);
 
         // 신청자 목록 Fetch

@@ -982,6 +982,9 @@ export function PostRejectReasonModal({ modalRef, postId }) {
   return <>{createPortal(rejectReason, document.querySelector("#modals"))}</>;
 }
 
+/**
+ * 블로그 주소 수동 인증
+ */
 export function BlogAddressCrtfctn({
   crtfctnModalRef,
   userInfo,
@@ -1186,9 +1189,10 @@ export function CampaignRejectModal({
 
   // 2단계: "확인" 버튼 클릭 핸들러 (최종 fetch 실행)
   const handleSave = async () => {
-    if (!confirm("아래와 같은 사유로 정말 반려하시겠습니까?")) {
-      return;
-    }
+    // 어차피 한 번 물어봤으니까 없앰
+    // if (!confirm("아래와 같은 사유로 정말 반려하시겠습니까?")) {
+    //   return;
+    // }
 
     // 전송 데이터 준비
     const requestData = {

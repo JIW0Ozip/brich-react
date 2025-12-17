@@ -237,7 +237,14 @@ const routes = createBrowserRouter([
         children: [
           { path: "", element: <UserList /> },
           { path: "user-list", element: <UserList /> },
-          { path: "user-detail/:usrId", element: <UserDetail /> },
+          {
+            path: "user-detail/:usrId",
+            element: (
+              <ReduxProvider>
+                <UserDetail />
+              </ReduxProvider>
+            ),
+          },
           { path: "inqr-list", element: <AdminInqrList /> },
           { path: "inqr-detail/:inqrId", element: <AdminInqrDetail /> },
           { path: "report-list", element: <AdminReportList /> },

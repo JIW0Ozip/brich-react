@@ -155,7 +155,7 @@ export const fetchGetApplicants = async ({
     throw new Error(JSON.stringify(json.error));
   }
 
-  console.log("fetchGetApplicants: ", json);
+  // console.log("fetchGetApplicants: ", json);
 
   return json;
 };
@@ -189,7 +189,7 @@ export const fetchGetAdopters = async ({
     throw new Error(JSON.stringify(json.error));
   }
 
-  console.log("fetchGetAdopters: ", json);
+  // console.log("fetchGetAdopters: ", json);
   return json;
 };
 
@@ -216,7 +216,7 @@ export async function fetchGetReturnReasonList(postId) {
     throw new Error(JSON.stringify(json.error));
   }
 
-  console.log("fetchGetReturnReasonList: ", json);
+  // console.log("fetchGetReturnReasonList: ", json);
   return json.body;
 }
 
@@ -244,6 +244,6 @@ export async function fetchGetReSubmitContentList(postId) {
     throw new Error(JSON.stringify(json.error));
   }
 
-  console.log("fetchGetReSubmitContentList: ", json);
+  // console.log("fetchGetReSubmitContentList: ", json);
   return json.body;
 }

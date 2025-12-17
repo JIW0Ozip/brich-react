@@ -34,7 +34,7 @@ export default function AdvertiserDetail({
   const handleNewFileChange = (event) => {
     const files = Array.from(event.target.files);
 
-    console.log("handleNewFileChange: ", files);
+    // console.log("handleNewFileChange: ", files);
 
     if (files.length === 0) {
       // 파일 선택 취소 시,
