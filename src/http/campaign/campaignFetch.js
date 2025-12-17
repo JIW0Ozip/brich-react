@@ -150,9 +150,9 @@ export const fetchPostPostDeny = async ({
 
 export const fetchGetCreatePage = async () => {
   const fetchResult = await fetch(API_PORT + "/api/v1/campaign/write", {
-    headers: {
-      Authorization: localStorage.getItem("_token_"),
-    },
+    // headers: {
+    //   Authorization: localStorage.getItem("_token_"),
+    // },
   });
 
   const json = await fetchResult.json();
