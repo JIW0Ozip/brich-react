@@ -35,7 +35,7 @@ export default function SubscriptionInfo() {
           <div className="expire-date">만료일 : {subInfo.expireDate}</div>
           <div
             className="go-expand-page"
-            onClick={() => navigate("/blgr/pay/subscribe")}
+            onClick={() => navigate("/account/subscription/pay")}
           >
             연장하기
           </div>
@@ -47,7 +47,7 @@ export default function SubscriptionInfo() {
       <div className="sub-alert">현재 이용중인 이용권이 없습니다.</div>
       <div
         className="go-sub-page"
-        onClick={() => navigate("/blgr/pay/subscribe")}
+        onClick={() => navigate("/account/subscription/pay")}
       >
         이용권 구매로 이동
       </div>

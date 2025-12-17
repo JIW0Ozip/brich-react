@@ -17,6 +17,8 @@ export default function ChatRoom() {
   const chtRmId = state?.chtRmId;
   const navigate = useNavigate();
   const { user } = useContext(UserContext);
+  const lastScrollTop = useRef(null);
+  const canLoadMore = useRef(true);
 
   // 상태 관리
   const [campaign, setCampaign] = useState(null);
@@ -52,6 +54,11 @@ export default function ChatRoom() {
     }
 
     console.log("ChatRoom 초기화 시작 - myId:", myId);
+
+    if (isLoading || messages.length > 0) {
+      console.log("이미 로딩 중이거나 메시지 있음 - 중복 방지");
+      return;
+    }
 
     loadCampaignInfo();
     loadChatMessages(0);
@@ -184,7 +191,12 @@ export default function ChatRoom() {
             }
 
             const newMessages = [...prev, chatMessage];
-            setTimeout(() => scrollToBottom(), 500);
+
+            // 파일이 있으면 500ms, 없으면 50ms 지연
+            const hasFiles =
+              chatMessage.fileList && chatMessage.fileList.length > 0;
+            const delay = hasFiles ? 400 : 150;
+            setTimeout(() => scrollToBottom(), delay);
             return newMessages;
           });
 
@@ -378,9 +390,27 @@ export default function ChatRoom() {
   // 스크롤 이벤트 - 상단 도달 시 이전 메시지 로드
   const handleScroll = () => {
     const container = messageContainerRef.current;
-    if (container.scrollTop === 0 && !isLoading && hasMoreMessages) {
-      loadChatMessages(currentPage + 1);
+    if (!container || isLoading || !hasMoreMessages || !canLoadMore.current) {
+      return;
     }
+
+    const currentScrollTop = container.scrollTop;
+
+    const isScrollingUp =
+      lastScrollTop.current === null ||
+      currentScrollTop < lastScrollTop.current;
+
+    if (isScrollingUp && currentScrollTop === 0) {
+      console.log("위로 스크롤 + 상단 근처 - 이전 메시지 로드");
+      loadChatMessages(currentPage + 1);
+
+      canLoadMore.current = false;
+      setTimeout(() => {
+        canLoadMore.current = true;
+      }, 1000);
+    }
+
+    lastScrollTop.current = currentScrollTop;
   };
 
   // Enter 키 처리
