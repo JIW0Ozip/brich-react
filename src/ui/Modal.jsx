@@ -908,6 +908,8 @@ export function PostRejectReasonModal({ modalRef, postId }) {
       try {
         const fetchResult = await fetchReturnReason(postId);
         if (!mounted) return;
+        console.log("fetchResult:", fetchResult);
+        console.log("postId:", postId);
         setPostReturn(fetchResult);
       } catch (error) {
         console.error("반려 사유 조회 중 오류 발생:", error);

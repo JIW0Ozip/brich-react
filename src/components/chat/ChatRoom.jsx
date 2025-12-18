@@ -163,7 +163,7 @@ export default function ChatRoom() {
     console.log("=== WebSocket 연결 시작 ===");
     console.log("myId:", myId);
 
-    const wsUrl = `ws://3.38.95.135/ws-chat`;
+    const wsUrl = `ws:///3.38.95.135:8080/ws-chat`;
     console.log(wsUrl);
 
     const stompClient = new Client({

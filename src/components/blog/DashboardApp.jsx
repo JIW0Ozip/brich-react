@@ -6,7 +6,7 @@ import {
   fetchReturnReason,
 } from "../../http/blog/blogFetch";
 import { UserContext } from "../../contexts/UserContext";
-import { Link } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 
 import {
   AreaChart,
@@ -63,7 +63,7 @@ export default function DashboardApp() {
     expirePage * expirePageSize + expirePageSize
   );
 
-  const truncate = (str, max = 28) =>
+  const truncate = (str, max = 24) =>
     typeof str === "string" && str.length > max
       ? str.slice(0, max) + "..."
       : str;
@@ -96,15 +96,15 @@ export default function DashboardApp() {
                 renderItem={(item, idx) => (
                   <tr className="expire-row" key={item.cmpnId}>
                     <td>
-                      <Link
-                        to={`/campaigndetail/${item.cmpnId}`}
+                      <NavLink
+                        to={`/campaign/main/detail/`}
                         className="btn-view"
+                        state={{ cmpnId: item.cmpnId }}
                       >
-                        <span aria-label="캠페인 상세보기" role="img"></span>
-                      </Link>
-                      <span className="cmpn-title">
-                        {truncate(item.cmpnTitle)}
-                      </span>
+                        <span className="cmpn-title">
+                          {truncate(item.cmpnTitle)}
+                        </span>
+                      </NavLink>
                     </td>
                     <td className="expire">마감 {item.rcrtEndDt}일 전</td>
                     <td className="right-align">{item.offrPrc} 원</td>
@@ -123,13 +123,15 @@ export default function DashboardApp() {
                 recommendArray.map((item) => (
                   <tr className="recommend-row" key={item.cmpnId}>
                     <td>
-                      <Link
-                        to={`/campaigndetail/${item.cmpnId}`}
+                      <NavLink
+                        to={`/campaign/main/detail/`}
                         className="btn-view"
-                      />
-                      <span className="cmpn-title">
-                        {truncate(item.cmpnTitle)}
-                      </span>
+                        state={{ cmpnId: item.cmpnId }}
+                      >
+                        <span className="cmpn-title">
+                          {truncate(item.cmpnTitle)}
+                        </span>
+                      </NavLink>
                     </td>
                     <td className="right-align">{item.offrPrc} 원</td>
                   </tr>
