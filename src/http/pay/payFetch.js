@@ -72,7 +72,7 @@ export async function fetchPrepay({ orderId, orderName, price, cdId = null, cmpn
   if (price === undefined || price === null || Number(price) <= 0)
     throw new Error("price가 올바르지 않습니다.");
 
-  return await request(`/orders/prepay`, {
+  return await request(`/api/pay/orders/prepay`, {
     method: "POST",
     body: JSON.stringify({
       orderId,
@@ -99,3 +99,63 @@ export async function fetchConfirmPayment({ paymentKey, orderId, amount }) {
     }),
   });
 }
+
+export async function fetchSubscribePayAdd() {
+  const token = localStorage.getItem("_token_");
+
+  const res = await fetch(`${API_PORT}/api/v1/pay/subscribe/add`, {
+    method: "POST",
+    headers: {
+      ...(token ? { Authorization: token } : {}),
+      "Content-Type": "application/json",
+    },
+    // 쿠키 기반이면 아래 주석 해제
+    // credentials: "include",
+  });
+
+  if (!res.ok) {
+    const text = await res.text().catch(() => "");
+    throw new Error(`subscribe/add failed: ${res.status} ${text}`);
+  }
+
+  // AjaxResponse { body: ... } 라고 가정
+  const data = await res.json();
+  return data.body; // commonCodeVoList (int) 반환
+}
+
+export async function fetchCampaignPayInfoSave({
+  rcrtStrtDt,
+  prgrssDrtn,
+  rcrtEndDt,
+  pstEndDt,
+  cmpnId,
+}) {
+  const token = localStorage.getItem("_token_");
+
+  const res = await fetch(`${API_PORT}/api/v1/pay/adv/pay/InfoSave`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `${token}` } : {}), 
+    },
+    credentials: "include", // 세션/쿠키도 같이 쓰는 구조면 유지
+    body: JSON.stringify({
+      rcrtStrtDt,
+      prgrssDrtn,
+      rcrtEndDt,
+      pstEndDt,
+      cmpnId,
+    }),
+  });
+
+  // 실패면 에러 뱉기
+  if (!res.ok) {
+    const text = await res.text().catch(() => "");
+    throw new Error(`pay/InfoSave failed: ${res.status} ${text}`);
+  }
+
+  // AjaxResponse { body: ... } 라고 가정
+  const data = await res.json();
+  return data.body;
+}
+
