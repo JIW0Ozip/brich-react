@@ -124,7 +124,7 @@ ApplicantList.item = function ApplicantItem({
   const onBlogDetailClick = () => {
     const url = `/blog-info?usrId=${usrId}&logId=${logId}`;
     const name = `유저 정보`;
-    const option = `width=900, height=400, left=300, top=300, resizable=no`;
+    const option = `width=1250, height=500, left=300, top=300, resizable=no`;
 
     window.open(url, name, option);
   };

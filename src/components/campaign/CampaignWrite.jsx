@@ -54,6 +54,7 @@ export default function CampaignWrite() {
         try {
           fetchResult = await fetchGetModify(cmpnId);
           setCommon(fetchResult.common);
+          console.log(fetchResult);
         } catch (e) {
           if (e.message.startsWith("{")) {
             const errors = JSON.parse(e.message).error;

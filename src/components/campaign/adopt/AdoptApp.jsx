@@ -163,6 +163,8 @@ export default function AdoptApp() {
         denyHist={denyHist}
         onResponse={onPostResponse}
         cmpnId={adoptList?.body.campaignInfo.cmpnId}
+        cmpnFlGrpId={cmpnInfo.attchGrpId}
+        cmpnFlId={cmpnInfo.fileVoList}
       />
     </>
   );

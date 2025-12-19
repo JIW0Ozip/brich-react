@@ -55,6 +55,7 @@ export default function MyCamapignApp({ isDeny = false }) {
         try {
           const fetchResult = await fetchGetCampaignDenyHistory(cmpnId);
           setCampaign(fetchResult);
+          console.log(fetchResult);
         } catch (e) {
           if (e.message.startsWith("{")) {
             const errors = JSON.parse(e.message).error;
@@ -163,6 +164,8 @@ function CampaignList({ campaign, onMove }) {
             cmpnCdNm={camp.sttsCdNm}
             cmpnCdId={camp.sttsCd}
             cmpnId={camp.cmpnId}
+            cmpnFlGrpId={camp.attchGrpId}
+            cmpnFlId={camp.fileVoList}
           />
         ))}
       </div>

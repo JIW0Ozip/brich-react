@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import { API_PORT } from "../../common/commonVariables";
 
 export default function CampaignBlock({
   title,
@@ -9,8 +10,12 @@ export default function CampaignBlock({
   cmpnCdNm,
   cmpnCdId,
   cmpnId,
+  cmpnFlGrpId,
+  cmpnFlId,
 }) {
   const navi = useNavigate();
+  console.log(cmpnFlGrpId);
+  console.log(cmpnFlId);
 
   const onClickMoveDetail = async () => {
     if (cmpnCdNm === "임시저장") {
@@ -24,7 +29,13 @@ export default function CampaignBlock({
   return (
     <>
       <div className="campaign-block" onClick={onClickMoveDetail}>
-        <img src="/img/logo.png" />
+        {!cmpnFlGrpId && <img src="/img/logo.png" />}
+        {cmpnFlGrpId && (
+          <img
+            src={`${API_PORT}/file/${cmpnId}/${cmpnFlGrpId}/${cmpnFlId[0]?.flId}`}
+          />
+        )}
+
         <div className="flex-grow-1">
           <div>{title}</div>
           {cmpnCdNm === "승인" && (

@@ -188,6 +188,8 @@ export function ViewPost({
   denyHist,
   onResponse,
   cmpnId,
+  cmpnFlGrpId,
+  cmpnFlId,
 }) {
   const denyRef = useRef({
     reason: undefined,
@@ -345,6 +347,8 @@ export function ViewPost({
           cnfmDt={cnfmDt}
           cmpnCdNm={cmpnCdNm}
           cmpnId={cmpnId}
+          cmpnFlGrpId={cmpnFlGrpId}
+          cmpnFlId={cmpnFlId}
         />
         <div>포스팅 보기</div>
         <div>
